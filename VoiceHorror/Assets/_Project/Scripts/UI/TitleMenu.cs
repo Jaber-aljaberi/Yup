@@ -27,12 +27,15 @@ namespace VoiceHorror.UI
         public float drift = 1f;
         float _fade = 1f;
         Vector3 _camStart;
+        Persistence.SaveGame _save;
 
         void Start()
         {
             Core.GameState.Reset();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            _save = Persistence.SaveGame.Load();
+            if (_save != null && !Application.CanStreamedLevelBeLoaded(_save.scene)) _save = null;
             if (cameraRig != null) _camStart = cameraRig.position;
         }
 
@@ -57,6 +60,15 @@ namespace VoiceHorror.UI
             Ui.Text(new Rect(x, 140f, 540f, 140f), Loc.T("game.title"), 120, TextAnchor.UpperLeft, new Color(0.95f, 0.9f, 0.8f), true, false);
             Ui.Text(new Rect(x, 290f, 540f, 40f), Loc.T("game.tagline"), 24, TextAnchor.UpperLeft, Ui.InkDim);
             float y = 380f;
+            if (_save != null)
+            {
+                if (Ui.Button(new Rect(x, y, 420f, 58f), Loc.T("btn.resume_story"), 26))
+                {
+                    Core.GameFlow.ResumeSave(_save);
+                    return;
+                }
+                y += 70f;
+            }
             foreach (var e in entries)
             {
                 if (Ui.Button(new Rect(x, y, 420f, 58f), ar ? e.labelAr : e.labelEn, 26))

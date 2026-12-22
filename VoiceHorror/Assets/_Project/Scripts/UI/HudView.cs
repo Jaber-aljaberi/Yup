@@ -4,6 +4,7 @@ using VoiceHorror.Core;
 using VoiceHorror.Dsp;
 using VoiceHorror.Gameplay.Noise;
 using VoiceHorror.Gameplay.Player;
+using VoiceHorror.Gameplay.Puzzles;
 using VoiceHorror.Gameplay.Weapons;
 using VoiceHorror.Gameplay.World;
 
@@ -45,6 +46,7 @@ namespace VoiceHorror.UI
             if (showHealth && _health != null) DrawHealth();
             if (showWeapons && _weapons != null) DrawWeapons();
             if (showObjective) DrawObjective();
+            DrawPuzzle();
             DrawCenter();
         }
 
@@ -190,6 +192,35 @@ namespace VoiceHorror.UI
             var r = new Rect(Ui.Rtl ? Ui.W - 560f : 30f, 70f, 530f, 80f);
             Ui.Text(new Rect(r.x, r.y, r.width, 24), Loc.T("hud.objective"), 18, TextAnchor.UpperLeft, Color.Lerp(Ui.InkDim, Ui.Gold, fresh));
             Ui.Text(new Rect(r.x, r.y + 26, r.width, 54), Loc.T(Objectives.CurrentKey), 24, TextAnchor.UpperLeft, Ui.Ink);
+        }
+
+        // ------------------------------------------------------------ Voice puzzle / the cave's breath (top centre, under the threat bar)
+
+        void DrawPuzzle()
+        {
+            var p = VoicePuzzle.Active;
+            var cave = CaveBreath.Here;
+            if (p == null && cave == null) return;
+            var r = new Rect((Ui.W - 640f) / 2f, 84f, 640f, 112f);
+            Ui.Panel(r, new Color(0.03f, 0.03f, 0.04f, 0.7f), false);
+            var bar = new Rect(r.x + 20, r.yMax - 22, r.width - 40, 8);
+            if (p == null)
+            {
+                bool draws = cave.Now != CaveBreath.Phase.Out;
+                Color c = cave.Now == CaveBreath.Phase.In ? Ui.Threat : cave.Now == CaveBreath.Phase.Warn ? Ui.Gold : Ui.Voice;
+                Ui.Text(new Rect(r.x + 20, r.y + 10, r.width - 40, 34), Loc.T(draws ? "breath.in" : "breath.out"), 28, TextAnchor.UpperCenter, c, true);
+                Ui.Text(new Rect(r.x + 20, r.y + 48, r.width - 40, 30), Loc.T(draws ? "breath.in_hint" : "breath.out_hint"), 20, TextAnchor.UpperCenter, Ui.InkDim);
+                Ui.Bar(bar, cave.Left01, c, null, false);
+                return;
+            }
+            Ui.Text(new Rect(r.x + 20, r.y + 8, r.width - 40, 26), Loc.T(p.titleKey), 18, TextAnchor.UpperCenter, Ui.InkDim);
+            Ui.Text(new Rect(r.x + 20, r.y + 34, r.width - 40, 48), Loc.T(p.HintKey), 24, TextAnchor.UpperCenter, Ui.Ink);
+            Ui.Bar(bar, p.Progress01, Ui.Voice);
+            for (int i = 0; i < p.StepsTotal; i++)
+            {
+                float x = (Ui.Rtl ? r.xMax - 32f - i * 18f : r.x + 20f + i * 18f);
+                Ui.Fill(new Rect(x, r.y + 14, 12, 12), i < p.StepsDone ? Ui.Voice : new Color(1, 1, 1, 0.15f));
+            }
         }
 
         // ------------------------------------------------------------ Centre: crosshair, prompt, performance, score

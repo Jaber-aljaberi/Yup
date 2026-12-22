@@ -17,6 +17,8 @@ namespace VoiceHorror.Gameplay.World
         public string radioKey = "";
         public bool setCheckpoint = true;
         public bool once = true;
+        [Tooltip("Does nothing once this story flag is set (empty = always works).")]
+        public string unlessFlag = "";
         bool _done;
 
         void Reset() => GetComponent<BoxCollider>().isTrigger = true;
@@ -26,6 +28,7 @@ namespace VoiceHorror.Gameplay.World
             if (_done && once) return;
             var pc = other.GetComponentInParent<PlayerController>();
             if (pc == null) return;
+            if (!string.IsNullOrEmpty(unlessFlag) && Persistence.StoryProgress.Has(unlessFlag)) return;
             _done = true;
             if (!string.IsNullOrEmpty(objectiveKey)) Objectives.Set(objectiveKey);
             if (!string.IsNullOrEmpty(radioKey)) RadioView.Say(radioKey);
@@ -49,6 +52,20 @@ namespace VoiceHorror.Gameplay.World
             Rotation = r;
             ObjectiveKey = Objectives.CurrentKey;
             SceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            Stored?.Invoke();
+        }
+
+        /// <summary>Raised after every checkpoint; GameFlow writes the save file.</summary>
+        public static event System.Action Stored;
+
+        /// <summary>Puts back a checkpoint read from disk.</summary>
+        public static void Restore(Vector3 p, Quaternion r, string objectiveKey, string scene)
+        {
+            Has = true;
+            Position = p;
+            Rotation = r;
+            ObjectiveKey = objectiveKey;
+            SceneName = scene;
         }
 
         public static void Clear() { Has = false; SceneName = null; }

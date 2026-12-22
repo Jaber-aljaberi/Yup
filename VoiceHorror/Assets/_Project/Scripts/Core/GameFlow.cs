@@ -27,6 +27,7 @@ namespace VoiceHorror.Core
     /// Scene controller: privacy notice → microphone → calibration → intro → weapon recording → play,
     /// then death / victory. Each test scene uses the same flow with a different <see cref="mode"/>.
     /// </summary>
+    [DefaultExecutionOrder(-50)] // restores the night before anything else asks what has happened
     public sealed class GameFlow : MonoBehaviour
     {
         public SceneMode mode = SceneMode.VerticalSlice;
@@ -38,6 +39,35 @@ namespace VoiceHorror.Core
         public static bool RestartFromCheckpoint;
         static readonly HashSet<string> SessionUnlocked = new HashSet<string>();
 
+        /// <summary>Loads the saved night (title screen: "continue").</summary>
+        public static void ResumeSave(SaveGame save)
+        {
+            Adopt(save);
+            RestartFromCheckpoint = true;
+            SceneManager.LoadScene(save.scene);
+        }
+
+        public const string StartFromSaveKey = "VoiceHorror.StartFromSave";
+
+        static void Adopt(SaveGame save)
+        {
+            StoryProgress.Restore(save.flags);
+            Journal.Restore(save.tapes);
+            SessionUnlocked.Clear();
+            foreach (var w in save.weapons) SessionUnlocked.Add(w);
+            Checkpoint.Restore(save.position, save.rotation, save.objective, save.scene);
+        }
+
+        void WriteSave()
+        {
+            if (mode != SceneMode.VerticalSlice || _ended) return;
+            new SaveGame
+            {
+                scene = Checkpoint.SceneName, position = Checkpoint.Position, rotation = Checkpoint.Rotation, objective = Checkpoint.ObjectiveKey,
+                flags = new List<string>(StoryProgress.All), tapes = new List<string>(Journal.Items), weapons = new List<string>(SessionUnlocked),
+            }.Write();
+        }
+
         public bool Playing { get; private set; }
         public float BestScore { get; private set; }
         public float PeakThreat { get; private set; }
@@ -47,11 +77,20 @@ namespace VoiceHorror.Core
         PauseMenuView _pause;
         WeaponController _weapons;
         PlayerHealth _health;
-        bool _ended;
+        bool _ended, _restoring;
 
         void Awake()
         {
             GameState.Reset();
+#if UNITY_EDITOR
+            // Tools/VoiceHorror/Start Story From: the chapter was written as a save file just before Play.
+            if (UnityEditor.SessionState.GetBool(StartFromSaveKey, false))
+            {
+                UnityEditor.SessionState.EraseBool(StartFromSaveKey);
+                var save = SaveGame.Load();
+                if (save != null) { Adopt(save); RestartFromCheckpoint = true; }
+            }
+#endif
             _calibration = FindFirstObjectByType<CalibrationView>();
             _recording = FindFirstObjectByType<RecordingView>();
             _pause = FindFirstObjectByType<PauseMenuView>();
@@ -63,11 +102,13 @@ namespace VoiceHorror.Core
         void OnEnable()
         {
             CreatureBrain.AnyDied += OnCreatureDied;
+            Checkpoint.Stored += WriteSave;
         }
 
         void OnDisable()
         {
             CreatureBrain.AnyDied -= OnCreatureDied;
+            Checkpoint.Stored -= WriteSave;
         }
 
         void Start()
@@ -95,6 +136,7 @@ namespace VoiceHorror.Core
             if (!fromCheckpoint)
             {
                 Journal.Reset();
+                StoryProgress.Clear();
                 Objectives.Reset();
                 Checkpoint.Clear();
                 SessionUnlocked.Clear();
@@ -105,7 +147,9 @@ namespace VoiceHorror.Core
 
         void RestoreSession(bool fromCheckpoint)
         {
-            if (_weapons != null) foreach (var id in SessionUnlocked) _weapons.Unlock(id);
+            _restoring = true;
+            if (_weapons != null) foreach (var id in new List<string>(SessionUnlocked)) _weapons.Unlock(id);
+            _restoring = false;
             foreach (var tape in FindObjectsByType<TapeLog>(FindObjectsSortMode.None))
             {
                 bool collected = false;
@@ -209,6 +253,7 @@ namespace VoiceHorror.Core
 
         void OnWeaponUnlocked(WeaponDefinition def)
         {
+            if (_restoring) return; // Sequence asks for every missing recording at once
             SessionUnlocked.Add(def.id);
             // A new relic is recorded where it is found: the world is paused while the recorder is open.
             if (!ReferenceStore.Has(def.id)) OpenRecording(new List<WeaponDefinition> { def }, null, false);
@@ -269,6 +314,7 @@ namespace VoiceHorror.Core
             GameState.Block(this, true);
             var ending = FinalCall.Ending.Silent;
             yield return call.Run(e => ending = e);
+            SaveGame.Delete(); // the night is over
             string key = ending == FinalCall.Ending.Answered ? "end.answered" : ending == FinalCall.Ending.Sang ? "end.sang" : "end.silent";
             if (ending == FinalCall.Ending.Answered)
             {
@@ -278,10 +324,10 @@ namespace VoiceHorror.Core
                 yield return new WaitForSecondsRealtime(VoiceEcho.SayAt(ears + Vector3.forward * 2f, 0, 1f, 0.9f, 30f, true) + 1.5f);
             }
             else yield return new WaitForSecondsRealtime(2.5f);
-            MessageView.Show(Loc.T(key + "_title"), Loc.T(key + "_body") + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: ending == FinalCall.Ending.Answered ? Ui.Threat : Ui.Gold);
+            MessageView.Show(Loc.T(key + "_title"), Loc.T(key + (StoryProgress.KnowsTheEmir ? "_body_truth" : "_body")) + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: ending == FinalCall.Ending.Answered ? Ui.Threat : Ui.Gold);
         }
 
-        string Stats() => Loc.F("end.stats", BestScore, PeakThreat, Journal.Items.Count, Story.Tapes.Count);
+        string Stats() => Loc.F("end.stats", BestScore, PeakThreat, Journal.Items.Count, Story.Tapes.Count, StoryProgress.Evidence, StoryProgress.EvidenceTotal);
 
         void Reload(bool fromCheckpoint)
         {
