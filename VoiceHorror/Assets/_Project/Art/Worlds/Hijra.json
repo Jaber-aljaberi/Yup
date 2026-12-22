@@ -85,6 +85,69 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_Ash.001",
+   "source": "Ash.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.04500000178813934,
+    0.041999999433755875,
+    0.03999999910593033
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Brass",
+   "source": "Brass",
+   "albedo": "Hijra_Brass_A.jpg",
+   "normal": "Hijra_Brass_N.jpg",
+   "smooth": "Hijra_Brass_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 1.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Iron",
+   "source": "Iron",
+   "albedo": "Hijra_Iron_A.jpg",
+   "normal": "Hijra_Iron_N.jpg",
+   "smooth": "Hijra_Iron_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_Wood",
    "source": "Wood",
    "albedo": "Hijra_Wood_A.jpg",
@@ -127,6 +190,69 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_Clay",
+   "source": "Clay",
+   "albedo": "Hijra_Clay_A.jpg",
+   "normal": "Hijra_Clay_N.jpg",
+   "smooth": "Hijra_Clay_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Cardboard",
+   "source": "Cardboard",
+   "albedo": "Hijra_Cardboard_A.jpg",
+   "normal": "Hijra_Cardboard_N.jpg",
+   "smooth": "Hijra_Cardboard_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_CharcoalLine",
+   "source": "CharcoalLine",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.012000000104308128,
+    0.009999999776482582,
+    0.008999999612569809
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_Ember",
    "source": "Ember",
    "albedo": "",
@@ -145,27 +271,6 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_Brass",
-   "source": "Brass",
-   "albedo": "Hijra_Brass_A.jpg",
-   "normal": "Hijra_Brass_N.jpg",
-   "smooth": "Hijra_Brass_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 1.0,
-   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -195,27 +300,6 @@
    "albedo": "Hijra_Hide_A.jpg",
    "normal": "Hijra_Hide_N.jpg",
    "smooth": "Hijra_Hide_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_Iron",
-   "source": "Iron",
-   "albedo": "Hijra_Iron_A.jpg",
-   "normal": "Hijra_Iron_N.jpg",
-   "smooth": "Hijra_Iron_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -274,6 +358,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_Ember.001",
+   "source": "Ember.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.10000000149011612,
+    0.019999999552965164,
+    0.004999999888241291
+   ],
+   "emission": [
+    9.0,
+    1.4399999678134918,
+    0.17999999597668648
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_Rope",
    "source": "Rope",
    "albedo": "",
@@ -313,6 +418,48 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Chalk.001",
+   "source": "Chalk.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.41999998688697815,
+    0.3799999952316284,
+    0.3199999928474426
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Blanket",
+   "source": "Blanket",
+   "albedo": "Hijra_Blanket_A.jpg",
+   "normal": "Hijra_Blanket_N.jpg",
+   "smooth": "Hijra_Blanket_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -499,14 +646,14 @@
   },
   {
    "name": "LGT_1",
-   "kind": "LanternLight",
+   "kind": "Hearth",
    "type": "POINT",
    "color": [
     1.0,
-    0.5,
-    0.18000000715255737
+    0.30000001192092896,
+    0.07000000029802322
    ],
-   "energy": 60.0,
+   "energy": 130.0,
    "angle": 0.0
   },
   {
@@ -518,7 +665,7 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 38.0,
+   "energy": 60.0,
    "angle": 0.0
   },
   {
@@ -530,7 +677,7 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 45.0,
+   "energy": 90.0,
    "angle": 0.0
   },
   {
@@ -542,11 +689,71 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 30.0,
+   "energy": 70.0,
    "angle": 0.0
   },
   {
    "name": "LGT_5",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 60.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_6",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 80.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_7",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 38.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_8",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 45.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_9",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 30.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_10",
    "kind": "LanternLight",
    "type": "POINT",
    "color": [

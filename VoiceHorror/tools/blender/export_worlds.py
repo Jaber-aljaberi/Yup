@@ -1,22 +1,23 @@
 """Turn a world from worlds.py into game assets: decimated + merged geometry, tileable baked textures,
-marker/light empties and a JSON side-car.  python export_worlds.py <station|hijra|dahl> <Name> <outdir>
+marker/light empties and a JSON side-car.  python export_worlds.py <station|hijra|dahl|nakhl|masarib> <Name> <outdir>
 
 Object name prefixes read by the Unity scene builder:
   BD_ invisible blocker · OC_ solid and muffles sound (walls) · CO_ solid · NC_ visual only
+  an object called KEEP_<name> is exported on its own as <name> (doors that open, things that move)
   every marker NAME also has NAME__F one metre ahead of it, so facing survives any axis conversion."""
 import bpy, bmesh, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import garments as C, human as H, scene as S, worlds as W
+import garments as C, human as H, scene as S, worlds as W, places
 from mathutils import Vector, Matrix
 
-OCC = ("W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
-NOCOL = ("Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "WellVoid", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin")
-RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "WellRing": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
+OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
+NOCOL = ("PalmLeaf", "PalmDry", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "WellVoid", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin")
+RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "WellRing": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "PalmTrunk": 0.7, "PalmLeaf": 1.0, "PalmDry": 1.0, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FAM_TRIS = 150000
-FLOORLIKE = ("Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
-TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "MouthRock": 3.0, "PitRock": 5.0, "DryStone": 2.0, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
-BIG = ("Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
+FLOORLIKE = ("Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
+TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "MouthRock": 3.0, "PitRock": 5.0, "DryStone": 2.0, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+BIG = ("TunnelRock", "Soil", "Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
 CELL = 16.0
 
 
@@ -33,7 +34,7 @@ def decimate(o):
     if b == "FamAlDahl":
         r = min(1, FAM_TRIS / (2 * n))
     else:
-        r = RATIO.get(b, 0.6)
+        r = RATIO.get("KEEP_OC_TUNNEL_" if b.startswith("KEEP_OC_TUNNEL") else b, 0.6)
     if n < 160 or r >= 1:
         return
     m = o.modifiers.new("D", "DECIMATE"); m.ratio = r
@@ -106,6 +107,13 @@ def materials(used, name, out):
     return rep
 
 
+def pivot(o):
+    """Things that move turn about their hinge, hang from their top, or stand on their base."""
+    who = o.name.split("_")[-1]; h = bpy.data.objects.get("HINGE_" + who) if "LEAF" in o.name else None; b = np.array([v[:] for v in o.bound_box])
+    c = h.location.copy() if h else Vector((*((b.min(0) + b.max(0)) / 2)[:2], b[:, 2].max() if "THREAD" in o.name or "CRADLE" in o.name else b[:, 2].min()))
+    o.data.transform(Matrix.Translation(-c)); o.location = c
+
+
 def main(world, name, outdir):
     H.reset(); S.setup(64, 64, 1); W.BUILD[world](); tex = os.path.join(outdir, "Textures"); os.makedirs(tex, exist_ok=True); bpy.context.view_layer.update()
     lights = []
@@ -117,7 +125,7 @@ def main(world, name, outdir):
     for o in [o for o in bpy.data.objects if o.type == "EMPTY" and not o.name.startswith("LGT_")]:
         f = bpy.data.objects.new(o.name + "__F", None); C.link(f); a = o.rotation_euler.z; f.location = o.location + Vector((math.sin(a), -math.cos(a), 0))
         o.rotation_euler = (0, 0, 0)
-    groups = {}
+    groups, kept = {}, set()
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         if base(o) == "Haze":
             bpy.data.objects.remove(o); continue
@@ -129,6 +137,8 @@ def main(world, name, outdir):
             o.data.uv_layers[0].name = "UVMap"
         b = base(o); pre = "BD" if b == "Bound" else "OC" if starts(b, OCC) else "NC" if starts(b, NOCOL) else "CO"; c = np.array([v[:] for v in o.bound_box]).mean(0)
         k = f"{pre}_{b}" if b in ("Sand", "Desert", "Road", "Cave", "FamAlDahl", "Water", "PitMouth", "Flame", "LanternGlass") else f"{pre}_{int(c[0] // CELL)}_{int(c[1] // CELL)}"
+        if o.name.startswith("KEEP_"):
+            k = o.name[5:]; kept.add(k)
         groups.setdefault(k, []).append(o)
     used = []
     for k, obs in groups.items():
@@ -136,6 +146,8 @@ def main(world, name, outdir):
         for m in o.data.materials:
             if m and m not in used:
                 used.append(m)
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and o.name in kept and "TUNNEL" not in o.name]:
+        pivot(o)
     ms = [o for o in bpy.data.objects if o.type == "MESH"]; tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms}; print("tris", sum(tris.values()), "objects", len(ms), sorted(tris.items(), key=lambda x: -x[1])[:6], flush=True)
     for o in ms:
         o.hide_render = True                 # every bake would otherwise reload the whole world for one quad

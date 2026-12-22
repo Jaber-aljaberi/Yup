@@ -1,0 +1,447 @@
+{
+ "materials": [
+  {
+   "name": "Nakhl_Wood",
+   "source": "Wood",
+   "albedo": "Nakhl_Wood_A.jpg",
+   "normal": "Nakhl_Wood_N.jpg",
+   "smooth": "Nakhl_Wood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_DryStone",
+   "source": "DryStone",
+   "albedo": "Nakhl_DryStone_A.jpg",
+   "normal": "Nakhl_DryStone_N.jpg",
+   "smooth": "Nakhl_DryStone_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_PalmBark",
+   "source": "PalmBark",
+   "albedo": "Nakhl_PalmBark_A.jpg",
+   "normal": "Nakhl_PalmBark_N.jpg",
+   "smooth": "Nakhl_PalmBark_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Leather",
+   "source": "Leather",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.054999999701976776,
+    0.029999999329447746,
+    0.017999999225139618
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_DarkHole",
+   "source": "DarkHole",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.004000000189989805,
+    0.003000000026077032,
+    0.0020000000949949026
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Rope",
+   "source": "Rope",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.1599999964237213,
+    0.10999999940395355,
+    0.05999999865889549
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_PalmDry",
+   "source": "PalmDry",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.13500000536441803,
+    0.0949999988079071,
+    0.05000000074505806
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_PalmLeaf",
+   "source": "PalmLeaf",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.03999999910593033,
+    0.05000000074505806,
+    0.026000000536441803
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.19999998807907104,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Cardboard",
+   "source": "Cardboard",
+   "albedo": "Nakhl_Cardboard_A.jpg",
+   "normal": "Nakhl_Cardboard_N.jpg",
+   "smooth": "Nakhl_Cardboard_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_CharcoalLine",
+   "source": "CharcoalLine",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.012000000104308128,
+    0.009999999776482582,
+    0.008999999612569809
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Tin",
+   "source": "Tin",
+   "albedo": "Nakhl_Tin_A.jpg",
+   "normal": "Nakhl_Tin_N.jpg",
+   "smooth": "Nakhl_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Flame",
+   "source": "Flame",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    1.0,
+    0.5,
+    0.10000000149011612
+   ],
+   "emission": [
+    12.0,
+    5.039999842643738,
+    1.2000000178813934
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Glass",
+   "source": "Glass",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    0.9,
+    0.8,
+    0.6
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "opacity": 0.18
+  },
+  {
+   "name": "Nakhl_Mud",
+   "source": "Mud",
+   "albedo": "Nakhl_Mud_A.jpg",
+   "normal": "Nakhl_Mud_N.jpg",
+   "smooth": "Nakhl_Mud_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Sadu1",
+   "source": "Sadu1",
+   "albedo": "Nakhl_Sadu1_A.jpg",
+   "normal": "Nakhl_Sadu1_N.jpg",
+   "smooth": "Nakhl_Sadu1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_BlackWater",
+   "source": "BlackWater",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.004000000189989805,
+    0.004999999888241291,
+    0.006000000052154064
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9700000006705523,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Soil",
+   "source": "Soil",
+   "albedo": "Nakhl_Soil_A.jpg",
+   "normal": "Nakhl_Soil_N.jpg",
+   "smooth": "Nakhl_Soil_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  }
+ ],
+ "lights": [
+  {
+   "name": "LGT_0",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 34.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_1",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 42.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_2",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 42.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_3",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 42.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_4",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 42.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_5",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 42.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_6",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 42.0,
+   "angle": 0.0
+  }
+ ]
+}

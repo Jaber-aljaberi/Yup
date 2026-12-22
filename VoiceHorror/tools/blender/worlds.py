@@ -164,12 +164,12 @@ def marker(name, loc, rz=0.0, size=0.4):
     return C.link(o)
 
 
-def bound(*pts, h=4.0):
+def bound(*pts, h=4.0, z0=-1.0):
     """Invisible collider ribbon along a path; the exporter tags it BD_."""
     bm = bmesh.new()
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        f = [bm.verts.new(p) for p in ((ax, ay, -1), (bx, by, -1), (bx, by, h), (ax, ay, h))]; bm.faces.new(f)
-        f = [bm.verts.new(p) for p in ((ax, ay, h), (bx, by, h), (bx, by, -1), (ax, ay, -1))]; bm.faces.new(f)
+        f = [bm.verts.new(p) for p in ((ax, ay, z0), (bx, by, z0), (bx, by, h), (ax, ay, h))]; bm.faces.new(f)
+        f = [bm.verts.new(p) for p in ((ax, ay, h), (bx, by, h), (bx, by, z0), (ax, ay, z0))]; bm.faces.new(f)
     o = new("Bound", bm, DARK()); o.hide_render = True; return o
 
 
@@ -314,6 +314,13 @@ def ORN(c, k):
     return _get("orn" + k, lambda: paint("Orn" + k, c, 0.55))
 
 
+def name_door(q, who, c, w, rz):
+    q[0].name = f"KEEP_CO_LEAF_{who}"
+    if len(q) > 2:
+        q[2].name = f"KEEP_OC_SEAL_{who}"
+    marker(f"DOOR_{who}", (c[0], c[1], 0.05), rz); marker(f"HINGE_{who}", (c[0] - math.cos(rz) * w / 2, c[1] - math.sin(rz) * w / 2, 0), rz)
+
+
 def house(x0, y0, x1, y1, h, doors=(), roof=True, shurfa=True):
     """doors: {side: [(pos, w, h, kind)]}, side in s,n,w,e; kind open|closed|sealed|gap"""
     obs = []; D = dict(doors)
@@ -324,8 +331,10 @@ def house(x0, y0, x1, y1, h, doors=(), roof=True, shurfa=True):
         for p, w, dh, k in ds:
             if k == "gap":
                 continue
-            c = A + d * p
-            obs += door((c.x, c.y, 0), w, dh, rz, {"open": 1.9, "ajar": 0.45}.get(k, 0.0), k == "sealed")
+            c = A + d * p; k, _, who = k.partition(":")
+            q = door((c.x, c.y, 0), w, dh, rz, {"open": 1.9, "ajar": 0.45}.get(k, 0.0), k == "sealed"); obs += q
+            if who:              # a door the game can open: kept as its own objects, with its hinge
+                name_door(q, who, c, w, rz)
     if roof:
         obs.append(box("Roof", ((x0 + x1) / 2, (y0 + y1) / 2, h - 1.0), (x1 - x0 - 0.3, y1 - y0 - 0.3, 0.22), MUD(), 0.4, 0.03, 0.02))
         n = int((x1 - x0) / 0.55)
@@ -335,7 +344,7 @@ def house(x0, y0, x1, y1, h, doors=(), roof=True, shurfa=True):
     return obs
 
 
-def tower(c, r, h, mat=None):
+def tower(c, r, h, mat=None, crown=True):
     """Marqab: the tapering watch tower."""
     mat = mat or MUD(); obs = [cyl("Tower", c, r, h, mat, 40, r * 0.68, 24, 0.05)]
     for z in (0.32, 0.6, 0.86):
@@ -344,6 +353,8 @@ def tower(c, r, h, mat=None):
             a = 2 * math.pi * i / 12; d = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-d.y, d.x, 0)); q = Vector(c) + d * (rr + 0.035) + Vector((0, 0, h * z))
             bm.faces.new([bm.verts.new(q + t * x0 + Vector((0, 0, z0))) for x0, z0 in ((-0.12, 0), (0.12, 0), (0, 0.24))])
         obs.append(new("Vents", bm, DARK()))
+    if not crown:
+        return obs
     rt = r * 0.68; obs.append(cyl("Rim", (c[0], c[1], c[2] + h), rt + 0.10, 0.18, mat, 40, rt + 0.13, 2, 0.02)); n = 14
     for i in range(n):
         a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
@@ -644,24 +655,28 @@ def _sadu(c, i):
 
 
 def hijra(rows=None):
-    dune = lambda x, y: (max(0, abs(x) - 15) * 0.06 + noise.fractal(Vector((x * 0.05, y * 0.05, 3)), 0.9, 2, 5) * 1.4 * min(1, max(0, max(abs(x) - 13, -y - 2, y - 62)) / 10)) + noise.noise(Vector((x * 0.8, y * 0.8, 2))) * 0.05 + noise.noise(Vector((x * 0.25, y * 0.25, 9))) * 0.05
+    import places as P
+    def flat(x, y):          # the two big houses on the square stand on level ground
+        d = min(max(abs(x + 15) - 4.6, abs(y - 35.5) - 10), max(abs(x - 15) - 4.6, abs(y - 31.2) - 7.4)); return min(1, max(0, d / 2.5))
+    dune = lambda x, y: flat(x, y) * (max(0, abs(x) - 15) * 0.06 + noise.fractal(Vector((x * 0.05, y * 0.05, 3)), 0.9, 2, 5) * 1.4 * min(1, max(0, max(abs(x) - 13, -y - 2, y - 62)) / 10)) + noise.noise(Vector((x * 0.8, y * 0.8, 2))) * 0.05 + noise.noise(Vector((x * 0.25, y * 0.25, 9))) * 0.05
     pit = lambda x, y: math.hypot(x, y - 76)
     ground("Sand", (90, 110), 0.5, lambda x, y: dune(x, y) * min(1, max(0, pit(x, y) - 4.2) / 4) - (9 if pit(x, y) < 3.0 else 0), sand("SandHijra"), (0, 38))
     H_ = 3.7
     # Alley.
-    house(-10, 2, -1.5, 11, H_, {"e": [(4.0, 1.15, 2.05, "sealed")], "s": [(6.4, 1.1, 2.0, "sealed")]})
+    house(-10, 2, -1.5, 11, H_, {"e": [(4.0, 1.15, 2.05, "sealed:muznah")], "s": [(6.4, 1.1, 2.0, "sealed")]})
     house(1.5, 2, 9.5, 9.5, H_ - 0.3, {"w": [(3.2, 1.15, 2.05, "sealed")], "s": [(1.9, 1.1, 2.0, "closed")]})
-    house(1.5, 10.6, 10, 23, H_ + 0.4, {"w": [(3.0, 1.15, 2.05, "sealed"), (9.4, 1.15, 2.05, "ajar")]})
+    house(1.5, 10.6, 10, 23, H_ + 0.4, {"w": [(3.0, 1.15, 2.05, "sealed:saud"), (9.4, 1.15, 2.05, "ajar")]})
     # Manahi's house.
     house(-10, 12.2, -1.5, 22.5, H_ + 0.2, {"e": [(5.0, 1.2, 2.1, "open")]}); majlis(-9.7, 12.5, -1.8, 22.2)
     # Square.
-    house(-19, 26, -11, 45, H_, {"e": [(4, 1.2, 2.1, "sealed"), (13, 1.2, 2.1, "sealed")]})
-    house(11, 24.5, 19, 38, H_ + 0.3, {"w": [(5, 1.2, 2.1, "sealed"), (10, 1.2, 2.1, "closed")]})
+    house(-19, 26, -11, 45, H_, {"e": [(4, 1.2, 2.1, "sealed"), (13, 1.2, 2.1, "sealed:fahd")]}); wall((-18.8, 35.2), (-11.2, 35.2), H_ - 0.9, MUD(), shurfa=False, band=False)
+    house(11, 24.5, 19, 38, H_ + 0.3, {"w": [(5, 1.2, 2.1, "closed:emir"), (10, 1.2, 2.1, "closed")]})
+    P.house_muznah(-9.7, 2.3, -1.8, 10.7); P.house_saud(1.8, 10.9, 9.7, 22.7); P.house_fahd(-18.7, 35.5, -11.3, 44.7); P.house_emir(11.3, 24.8, 18.7, 37.7)
     house(-11, 23.6, -8.4, 26, H_ - 0.4); 
     for a, b in (((-11, 47), (-1.0, 47)), ((1.0, 47), (12, 47)), ((10, 23), (12, 24.5))):
         wall(a, b, H_ - 0.5, MUD())
-    for o in tower((8.0, 42.5, 0), 1.9, 9.5):
-        pass
+    tower((8.0, 42.5, 0), 1.9, 9.5, crown=False); P.tower_stair((8.0, 42.5), 1.9, 9.5, 2.7)
+    name_door(door((0, 47, 0), 1.75, 2.3, 0.0), "alley", (0, 47), 1.75, 0.0); box("W", (0, 47, 2.45), (2.2, 0.5, H_ - 2.95), MUD(), 0.28, 0.03, 0.04)
     well((-6.8, 41.5, 0))
     # The narrow alley to the sinkhole.
     wall((-1.0, 47), (-1.0, 63), H_ + 0.6, MUD()); wall((1.0, 63), (1.0, 47), H_ + 0.3, MUD())
@@ -686,11 +701,11 @@ def hijra(rows=None):
     lantern((-1.12, 12.0, dune(-1.1, 12)), 38); lantern((0.0, 29.6, dune(0, 29.6)), 45); lantern((0.1, 41.2, dune(0, 41.2)), 30); lantern((3.7, 74.2, 0.15), 30)
     for i, ((x, y, z), rz) in enumerate(samri_rows()):
         marker(f"CREATURE_radeed_{i:02d}", (x, y, dune(x, y)), rz)
-    marker("SPAWN_player", (0, -6, 0.1), math.pi); marker("TAPE_02", (0.9, 8.2, 0.1)); marker("CREATURE_munadi", (8.0, 42.5, 9.55), math.radians(-35)); marker("CREATURE_siluwa", (0, 58, 0.1)); marker("EXIT_dahl", (0, 76, 0))
+    marker("SPAWN_player", (0, -6, 0.1), math.pi); marker("TAPE_02", (0.9, 8.2, 0.1)); marker("CREATURE_siluwa", (0, 58, 0.1)); marker("EXIT_dahl", (0, 76, 0))
     for n, x, y in (("PATROL_a0", 0, 4), ("PATROL_a1", 0, 22), ("PATROL_b0", -7, 28), ("PATROL_b1", 8.5, 28), ("PATROL_b2", 5, 45.5), ("PATROL_b3", -8, 45), ("PATROL_c0", 0, 49), ("PATROL_c1", 0, 62), ("DIRECTOR_0", 0, 21.5), ("DIRECTOR_1", -9.5, 36), ("DIRECTOR_2", 9.5, 30), ("DIRECTOR_3", 0, 5), ("DIRECTOR_4", -5, 66), ("DIRECTOR_5", 5, 66),
-                    ("TRIG_gate", 0, 1.0), ("TRIG_house", -0.6, 17.2), ("TRIG_square", 0, 26), ("TRIG_mid", 0, 35.4), ("TRIG_alley", 0, 48.5), ("TRIG_pit", 0, 64), ("KNOCK_door", -1.5, 17.2), ("RELIC_tar", 0, 60), ("TAPE_04", 9.5, 36.5), ("TAPE_05", 3.2, 66)):
+                    ("TRIG_gate", 0, 1.0), ("TRIG_house", -0.6, 17.2), ("TRIG_square", 0, 26), ("TRIG_mid", 0, 35.4), ("TRIG_alley", 0, 48.5), ("TRIG_pit", 0, 64), ("KNOCK_door", -1.5, 17.2), ("EXIT_nakhl", -7.0, 69), ("SPAWN_pit", -5.2, 69.5), ("TAPE_04", 9.5, 36.5), ("TAPE_05", 3.2, 66)):
         marker(n, (x, y, dune(x, y) + 0.05), math.pi)
-    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9))
+    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9)); P.drag_marks(dune)
     for i, p in enumerate(((-1.0, 24.5), (9.5, 26), (-10.2, 44), (0.6, 62))):
         marker(f"HIDE_{i}", (*p, 0))
     night(0.06, 1.7, (-0.55, 0.5, -0.62)); return dune
