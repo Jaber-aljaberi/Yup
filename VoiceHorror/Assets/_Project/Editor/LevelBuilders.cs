@@ -298,7 +298,7 @@ namespace VoiceHorror.EditorTools
             chorus.standingTemplate = radeedT.gameObject;
             chorus.midPoint = hijra["TRIG_mid"];
 
-            var down = Gate(k, hijra, "EXIT_dahl", new Vector3(5f, 3f, 3f), dahl, "obj.break_wall");
+            var down = Gate(k, hijra, "EXIT_dahl", new Vector3(10f, 3f, 10f), dahl, "obj.break_wall");
             down.requiredWeaponId = "w_tar";
             down.missingKey = "self.no_drum";
 
