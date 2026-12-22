@@ -84,7 +84,7 @@ bash tools/blender/fetch_assets.sh ~/voicehorror-art
 ```bash
 cd VoiceHorror/dsp-tests && dotnet test
 ```
-المتوقع: `Passed! - Failed: 0, Passed: 67`.
+المتوقع: `Passed! - Failed: 0, Passed: 68`.
 
 **يدوي:** **Build Score Lab (M1)** ثم Play.
 1. «سجّل المرجع» ← دندن لحن 2–4 ث واسكت (يوقف تلقائياً بعد 0.4 ث صمت).
