@@ -18,9 +18,10 @@ namespace VoiceHorror.Art
         public const string ReemArms = "reem_arms";
         public const string PropLantern = "prop_lantern";
         public const string PropShell = "prop_shell";
+        public const string PropStick = "prop_stick";
         public const string PropDrum = "prop_drum";
 
-        public static readonly string[] All = { Maskut, Siluwa, BuDaryah, Summah, Nahham, Mubarak, ReemArms, PropLantern, PropShell, PropDrum };
+        public static readonly string[] All = { Maskut, Siluwa, BuDaryah, Summah, Nahham, Mubarak, ReemArms, PropLantern, PropShell, PropStick, PropDrum };
 
         public static Blueprint Create(string id, int seed = 1)
         {
@@ -35,6 +36,7 @@ namespace VoiceHorror.Art
                 case ReemArms: return BuildReemArms(seed);
                 case PropLantern: return BuildLantern();
                 case PropShell: return BuildShell(seed);
+                case PropStick: return BuildStick(seed);
                 case PropDrum: return BuildDrum();
                 default: throw new ArgumentException("Unknown blueprint " + id);
             }
@@ -619,6 +621,30 @@ namespace VoiceHorror.Art
             }
             bp.Add("Root", Slot.Shell, Shapes.Tube(pts, r, r, 10, true, true, 0.05f, seed));
             bp.Add("Root", Slot.Glow, Shapes.Blob(new V3(0.04f, -0.01f, 0.01f), new V3(0.03f, 0.012f, 0.03f), 6, 8));
+            return bp;
+        }
+
+        /// <summary>المشعاب: a camel-herder's stick, thumb-thick, with the hooked head it is named for.</summary>
+        static Blueprint BuildStick(int seed)
+        {
+            var bp = new Blueprint { Id = PropStick, Height = 0.95f };
+            bp.AddBone("Root", null, V3.Zero);
+            var pts = new List<V3>();
+            var r = new List<float>();
+            for (int i = 0; i < 12; i++)
+            {
+                float t = i / 11f;
+                pts.Add(new V3((float)Math.Sin(t * 5f) * 0.006f, -0.30f + t * 0.88f, (float)Math.Cos(t * 4f) * 0.005f));
+                r.Add(0.011f + 0.003f * t);
+            }
+            for (int i = 1; i <= 7; i++)
+            {
+                float a = i / 7f * 2.2f; // the hook
+                pts.Add(new V3(0f, 0.58f + (float)Math.Sin(a) * 0.055f, 0.055f - (float)Math.Cos(a) * 0.055f));
+                r.Add(0.0145f - 0.0008f * i);
+            }
+            bp.Add("Root", Slot.Wood, Shapes.Tube(pts, r, r, 9, true, true, 0.04f, seed));
+            bp.Add("Root", Slot.Cloth, Shapes.Tube(new List<V3> { new V3(0, -0.06f, 0), new V3(0, 0.06f, 0) }, new List<float> { 0.0165f, 0.0165f }, new List<float> { 0.0165f, 0.0165f }, 9));
             return bp;
         }
 

@@ -21,7 +21,7 @@ namespace VoiceHorror.EditorTools
         [MenuItem(Root + "Build Creature Greybox (M3)", priority = 4)]
         public static void BuildGreybox() => Run(LevelBuilders.CreatureGreybox);
 
-        [MenuItem(Root + "Build Vertical Slice - Al-Summah Island (M4)", priority = 5)]
+        [MenuItem(Root + "Build Story - Ad-Dahl (M4)", priority = 5)]
         public static void BuildVerticalSlice() => Run(LevelBuilders.VerticalSlice);
 
         [MenuItem(Root + "Build Character Gallery", priority = 6)]
@@ -41,8 +41,8 @@ namespace VoiceHorror.EditorTools
             LevelBuilders.WeaponRange(false);
             LevelBuilders.CreatureGreybox(false);
             LevelBuilders.VerticalSlice(false);
-            SceneKit.SetBuildOrder("Title", "M4_VerticalSlice_AlSummah", "M2_WeaponRange", "CharacterGallery", "M0_MicTest", "M1_ScoreLab", "M3_CreatureGreybox");
-            EditorUtility.DisplayDialog("VoiceHorror", "All scenes were built into Assets/_Project/Scenes and added to Build Settings (Title first).\nThe Vertical Slice is open now — or open CharacterGallery to see every character animate.", "OK");
+            SceneKit.SetBuildOrder("Title", "M4_AdDahl", "M2_WeaponRange", "CharacterGallery", "M0_MicTest", "M1_ScoreLab", "M3_CreatureGreybox");
+            EditorUtility.DisplayDialog("VoiceHorror", "All scenes were built into Assets/_Project/Scenes and added to Build Settings (Title first).\nThe story (M4_AdDahl) is open now. Open CharacterGallery to see every character animate.", "OK");
         }
 
         [MenuItem(Root + "Create or Update Config Assets", priority = 40)]

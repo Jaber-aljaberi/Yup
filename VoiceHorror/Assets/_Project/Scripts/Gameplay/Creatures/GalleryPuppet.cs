@@ -4,10 +4,9 @@ using VoiceHorror.Config;
 namespace VoiceHorror.Gameplay.Creatures
 {
     /// <summary>
-    /// Character gallery: drives a <see cref="CreatureBody"/> through every animation in a loop
+    /// Character gallery: drives a <see cref="ICreatureVisual"/> through every animation in a loop
     /// (walk, listen, hunt, attack, recoil, wail, dormant, waking, death) without any AI.
     /// </summary>
-    [RequireComponent(typeof(CreatureBody))]
     public sealed class GalleryPuppet : MonoBehaviour
     {
         public CreatureDefinition definition;
@@ -23,7 +22,7 @@ namespace VoiceHorror.Gameplay.Creatures
         public Act Current { get; private set; }
         public float ActProgress => _timer / stepSeconds;
 
-        CreatureBody _body;
+        ICreatureVisual _body;
         Vector3 _center;
         Quaternion _startRot;
         float _timer, _angle, _strikeTimer;
@@ -31,8 +30,8 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void Start()
         {
-            _body = GetComponent<CreatureBody>();
-            _body.externalControl = true;
+            _body = GetComponent<ICreatureVisual>();
+            _body.ExternalControl = true;
             _center = transform.position;
             _startRot = transform.rotation;
             Enter(0);
@@ -54,15 +53,15 @@ namespace VoiceHorror.Gameplay.Creatures
             _angle = 0f;
             switch (Current)
             {
-                case Act.Listen: _body.externalPose = CreatureBody.Pose.Listen; break;
-                case Act.Hunt: _body.externalPose = CreatureBody.Pose.Hunt; break;
-                case Act.Stagger: _body.externalPose = CreatureBody.Pose.Stagger; _body.Flinch(0.6f); break;
-                case Act.Wail: _body.externalPose = CreatureBody.Pose.Wail; break;
-                case Act.Dormant: _body.externalPose = CreatureBody.Pose.Dormant; break;
-                case Act.Waking: _body.externalPose = CreatureBody.Pose.Waking; break;
-                case Act.Death: _body.externalPose = CreatureBody.Pose.Dead; break;
-                case Act.Attack: _body.externalPose = mobile ? CreatureBody.Pose.Hunt : CreatureBody.Pose.Listen; break;
-                default: _body.externalPose = CreatureBody.Pose.Idle; break;
+                case Act.Listen: _body.ExternalPose = CreatureBody.Pose.Listen; break;
+                case Act.Hunt: _body.ExternalPose = CreatureBody.Pose.Hunt; break;
+                case Act.Stagger: _body.ExternalPose = CreatureBody.Pose.Stagger; _body.Flinch(0.6f); break;
+                case Act.Wail: _body.ExternalPose = CreatureBody.Pose.Wail; break;
+                case Act.Dormant: _body.ExternalPose = CreatureBody.Pose.Dormant; break;
+                case Act.Waking: _body.ExternalPose = CreatureBody.Pose.Waking; break;
+                case Act.Death: _body.ExternalPose = CreatureBody.Pose.Dead; break;
+                case Act.Attack: _body.ExternalPose = mobile ? CreatureBody.Pose.Hunt : CreatureBody.Pose.Listen; break;
+                default: _body.ExternalPose = CreatureBody.Pose.Idle; break;
             }
         }
 
@@ -77,7 +76,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
             // A sound source that circles the creature, so the head keeps turning toward it.
             float a = Time.time * 0.9f;
-            _body.externalLookTarget = _center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 4f;
+            _body.ExternalLookTarget = _center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 4f;
 
             if (Current == Act.Attack)
             {

@@ -4,7 +4,7 @@ using VoiceHorror.Gameplay.Player;
 namespace VoiceHorror.Gameplay.World
 {
     /// <summary>
-    /// The nahham's house: creatures cannot hear through its thick coral walls, so it is where the
+    /// Manahi's house: creatures cannot hear through its wool-lined walls, so it is where the
     /// player may record new weapon songs. While inside, voice noise is muffled to nothing.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]

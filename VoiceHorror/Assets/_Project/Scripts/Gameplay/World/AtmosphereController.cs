@@ -16,6 +16,8 @@ namespace VoiceHorror.Gameplay.World
         public float calmFogDensity = 0.035f;
         public float dangerFogDensity = 0.06f;
         public bool playWaves = true;
+        [Tooltip("1 = sea swell; about 0.5 turns the same swell into desert wind.")]
+        public float wavesPitch = 0.5f;
 
         AudioSource _drone, _heart, _waves;
 
@@ -28,6 +30,7 @@ namespace VoiceHorror.Gameplay.World
             if (playWaves)
             {
                 _waves = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Waves, true, 0.12f, 0f);
+                _waves.pitch = wavesPitch;
                 _waves.Play();
             }
             RenderSettings.fog = true;
@@ -46,8 +49,18 @@ namespace VoiceHorror.Gameplay.World
             _heart.volume = Mathf.Lerp(0f, 0.8f, heart);
             _heart.pitch = Mathf.Lerp(0.9f, 1.6f, heart);
 
-            RenderSettings.fogColor = Color.Lerp(calmFog, dangerFog, th);
-            RenderSettings.fogDensity = Mathf.Lerp(calmFogDensity, dangerFogDensity, th);
+            Color calm = calmFog;
+            float density = calmFogDensity;
+            var zone = PlayerController.Instance != null ? ZoneMood.At(PlayerController.Instance.transform.position) : null;
+            if (zone != null)
+            {
+                calm = zone.fogColor;
+                density = zone.fogDensity;
+                RenderSettings.ambientLight = zone.ambient;
+                if (RenderSettings.sun != null) RenderSettings.sun.intensity = zone.moon;
+            }
+            RenderSettings.fogColor = Color.Lerp(calm, dangerFog, th);
+            RenderSettings.fogDensity = Mathf.Lerp(density, Mathf.Max(density, dangerFogDensity), th);
             FlickerLight.GlobalInstability = th;
         }
     }

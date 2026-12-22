@@ -14,7 +14,7 @@ namespace VoiceHorror.UI
 
         public Entry[] entries =
         {
-            new Entry { labelAr = "ابدأ القصة", labelEn = "Begin the story", scene = "M4_VerticalSlice_AlSummah" },
+            new Entry { labelAr = "ابدأ القصة", labelEn = "Begin the story", scene = "M4_AdDahl" },
             new Entry { labelAr = "ساحة التدريب", labelEn = "Training yard", scene = "M2_WeaponRange" },
             new Entry { labelAr = "معرض الشخصيات", labelEn = "Character gallery", scene = "CharacterGallery" },
             new Entry { labelAr = "اختبار الميكروفون", labelEn = "Microphone test", scene = "M0_MicTest" },
@@ -23,6 +23,8 @@ namespace VoiceHorror.UI
 
         public Transform cameraRig;
         public Vector3 lookAt = new Vector3(40f, 8f, 140f);
+        [Tooltip("How far the camera drifts sideways (1 = open ground).")]
+        public float drift = 1f;
         float _fade = 1f;
         Vector3 _camStart;
 
@@ -40,7 +42,7 @@ namespace VoiceHorror.UI
             if (cameraRig != null)
             {
                 float t = Time.time;
-                cameraRig.position = _camStart + new Vector3(Mathf.Sin(t * 0.05f) * 3f, Mathf.Sin(t * 0.2f) * 0.15f, Mathf.Sin(t * 0.03f) * 2f);
+                cameraRig.position = _camStart + new Vector3(Mathf.Sin(t * 0.05f) * 3f, Mathf.Sin(t * 0.2f) * 0.15f, Mathf.Sin(t * 0.03f) * 2f) * drift;
                 cameraRig.rotation = Quaternion.Slerp(cameraRig.rotation, Quaternion.LookRotation(lookAt - cameraRig.position) * Quaternion.Euler(Mathf.Sin(t * 0.3f) * 0.6f, 0f, Mathf.Sin(t * 0.25f) * 0.8f), Time.deltaTime);
             }
         }

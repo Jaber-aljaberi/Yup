@@ -11,7 +11,7 @@ using VoiceHorror.Persistence;
 namespace VoiceHorror.Gameplay.Player
 {
     /// <summary>
-    /// Reem's arms in first person: the lantern in the left hand, the selected relic in the right.
+    /// Nayef's arms in first person: the lantern in the left hand, the selected relic in the right.
     /// Everything moves with the player: walk bob, mouse sway, fearful trembling with threat,
     /// the lantern breathing with the live voice level, and a gesture per weapon while singing
     /// (shell to the lips, drum raised, open palm for the Breath).
@@ -23,7 +23,7 @@ namespace VoiceHorror.Gameplay.Player
         public Light lanternLight;
         public float lanternIntensity = 1.4f;
 
-        ProceduralCharacter _arms, _lantern, _shell, _drum;
+        ProceduralCharacter _arms, _lantern, _stick, _drum;
         Transform _armL, _armR;
         Vector3 _restL, _restR;
         Quaternion _restRotL, _restRotR;
@@ -62,7 +62,8 @@ namespace VoiceHorror.Gameplay.Player
             lanternLight.transform.localPosition = Vector3.zero;
 
             var propR = _arms.Role("propR");
-            _shell = Spawn(propR, Blueprints.PropShell, "Shell");
+            _stick = Spawn(propR, Blueprints.PropStick, "Camel stick");
+            _stick.transform.localRotation = Quaternion.Euler(20f, 0f, -12f);
             _drum = Spawn(propR, Blueprints.PropDrum, "Drum");
             _drum.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             _drum.transform.localPosition = new Vector3(0f, 0.02f, 0.12f);
@@ -102,7 +103,7 @@ namespace VoiceHorror.Gameplay.Player
 
             // --- Which relic is in the right hand.
             string relic = _weapons != null && _weapons.Selected != null && _weapons.Selected.unlocked ? _weapons.Selected.def.id : "";
-            _shell.gameObject.SetActive(relic == "w_sadafa");
+            _stick.gameObject.SetActive(relic == "w_sadafa");
             _drum.gameObject.SetActive(relic == "w_tar");
             Color relicColor = _weapons?.Selected?.def != null ? _weapons.Selected.def.color : Color.white;
 
@@ -146,7 +147,7 @@ namespace VoiceHorror.Gameplay.Player
             // --- Right hand: the gesture for the selected relic.
             Vector3 gesturePos;
             Vector3 gestureRot;
-            if (relic == "w_sadafa") { gesturePos = new Vector3(-0.14f, 0.2f, -0.04f); gestureRot = new Vector3(-28f, 22f, 0f); }     // shell to the lips
+            if (relic == "w_sadafa") { gesturePos = new Vector3(-0.14f, 0.2f, -0.04f); gestureRot = new Vector3(-28f, 22f, 0f); }     // the stick raised, singing over it
             else if (relic == "w_tar") { gesturePos = new Vector3(-0.16f, 0.14f, 0.06f); gestureRot = new Vector3(-20f, 30f, -25f); } // drum raised before the face
             else { gesturePos = new Vector3(-0.12f, 0.19f, 0.02f); gestureRot = new Vector3(-35f, 15f, 0f); }                          // open palm before the mouth
             float drumBeat = relic == "w_tar" ? Mathf.Abs(Mathf.Sin(t * 7f)) * 0.012f * _perform * (0.3f + voice) : 0f;

@@ -16,9 +16,11 @@ namespace VoiceHorror.Gameplay.World
     {
         public Vector3 boundsCenter = Vector3.zero;
         public Vector3 boundsSize = new Vector3(200f, 30f, 200f);
+        [Tooltip("When set, one NavMesh is baked per zone instead of one for the bounds above.")]
+        public Bounds[] zones;
         public int agentTypeId = 0;
 
-        NavMeshDataInstance _instance;
+        readonly List<NavMeshDataInstance> _instances = new List<NavMeshDataInstance>();
 
         public static bool Baked { get; private set; }
 
@@ -29,14 +31,25 @@ namespace VoiceHorror.Gameplay.World
 
         void OnDestroy()
         {
-            if (_instance.valid) NavMesh.RemoveNavMeshData(_instance);
+            Clear();
             Baked = false;
         }
 
         public void Bake()
         {
-            if (_instance.valid) NavMesh.RemoveNavMeshData(_instance);
-            var bounds = new Bounds(boundsCenter, boundsSize);
+            Clear();
+            if (zones == null || zones.Length == 0) Bake(new Bounds(boundsCenter, boundsSize));
+            else foreach (var z in zones) Bake(z);
+        }
+
+        void Clear()
+        {
+            foreach (var i in _instances) if (i.valid) NavMesh.RemoveNavMeshData(i);
+            _instances.Clear();
+        }
+
+        void Bake(Bounds bounds)
+        {
             var sources = new List<NavMeshBuildSource>();
             var markups = new List<NavMeshBuildMarkup>();
             NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
@@ -60,7 +73,7 @@ namespace VoiceHorror.Gameplay.World
                 Debug.LogError("[NavMesh] Runtime bake failed.");
                 return;
             }
-            _instance = NavMesh.AddNavMeshData(data);
+            _instances.Add(NavMesh.AddNavMeshData(data));
             Baked = true;
         }
     }

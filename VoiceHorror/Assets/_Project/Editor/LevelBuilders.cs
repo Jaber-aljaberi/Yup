@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using VoiceHorror.Art;
-using VoiceHorror.Characters;
 using VoiceHorror.Core;
 using VoiceHorror.Gameplay.Creatures;
 using VoiceHorror.Gameplay.Weapons;
@@ -78,7 +77,8 @@ namespace VoiceHorror.EditorTools
             k.Box("Cover Wall", new Vector3(7f, 1.5f, 10f), new Vector3(4f, 3f, 0.4f), k.Coral, true);
             Dummy(k, new Vector3(7f, 0, 12f));
 
-            k.Relic("w_nafas", new Vector3(-3f, 0, 2f));
+            k.Relic("w_sadafa", new Vector3(-3f, 0.4f, 2f), Blueprints.PropStick, new Vector3(0f, 0f, 14f));
+            k.Relic("w_tar", new Vector3(-4.5f, 0.4f, 2f), Blueprints.PropDrum, new Vector3(70f, 0f, 0f));
             k.Systems(SceneMode.WeaponRange, true, false, false);
             k.UiRoot(true, false);
             k.Player(new Vector3(0, 0.05f, -4f), 0f);
@@ -154,197 +154,208 @@ namespace VoiceHorror.EditorTools
             SceneKit.Save("M3_CreatureGreybox");
         }
 
-        // ================================================================ M4 — Vertical Slice: جزيرة الصمّة
+        // ================================================================ M4 — «الدحل» (docs/STORY.md)
+
+        static readonly Vector3 StationAt = Vector3.zero, HijraAt = new Vector3(400f, 0f, 0f), DahlAt = new Vector3(800f, 0f, 0f);
+        static readonly Color NightFog = new Color(0.020f, 0.026f, 0.040f), NightAmbient = new Color(0.075f, 0.088f, 0.125f);
+
+        static bool HasWorlds()
+        {
+            if (ArtKit.HasWorld("Station") && ArtKit.HasWorld("Hijra") && ArtKit.HasWorld("Dahl")) return true;
+            Debug.LogError("[VoiceHorror] Assets/_Project/Art/Worlds is incomplete. Pull the repository again (the FBX, JSON and Textures are committed), or export them with tools/blender/export_worlds.py.");
+            return false;
+        }
+
+        static void Mood(Vector3 at, Color fog, float density, Color ambient, float moon)
+        {
+            var z = new GameObject("Zone Mood").AddComponent<ZoneMood>();
+            z.transform.position = at;
+            z.fogColor = fog;
+            z.fogDensity = density;
+            z.ambient = ambient;
+            z.moon = moon;
+        }
+
+        static ZoneGate Gate(SceneKit k, ArtKit.World from, string exit, Vector3 size, ArtKit.World to, string objective)
+        {
+            var go = new GameObject("Gate to " + to.root.name);
+            go.transform.SetParent(k.Geometry, false);
+            go.transform.position = from.Pos(exit) + Vector3.up * size.y / 2f;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = size;
+            var g = go.AddComponent<ZoneGate>();
+            var spawn = new GameObject("Arrival").transform;
+            spawn.SetParent(go.transform, false);
+            spawn.SetPositionAndRotation(to.Pos("SPAWN_player") + Vector3.up * 0.1f, to.Rot("SPAWN_player"));
+            g.destination = spawn;
+            g.objectiveKey = objective;
+            return g;
+        }
+
+        static EchoTrigger Echo(SceneKit k, Vector3 at, Vector3 size, Transform source, int count, float delay, bool cave)
+        {
+            var go = new GameObject("Echo");
+            go.transform.SetParent(k.Geometry, false);
+            go.transform.position = at + Vector3.up * size.y / 2f;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = size;
+            var e = go.AddComponent<EchoTrigger>();
+            e.source = source;
+            e.count = count;
+            e.delay = delay;
+            e.cave = cave;
+            return e;
+        }
+
+        static WorldSound Sound(GameObject on, WorldSound.Kind kind, float volume, float pitch, float distance)
+        {
+            var w = on.AddComponent<WorldSound>();
+            w.kind = kind;
+            w.volume = volume;
+            w.pitch = pitch;
+            w.maxDistance = distance;
+            return w;
+        }
 
         public static void VerticalSlice(bool prompt)
         {
+            if (!HasWorlds()) return;
             var k = Begin(prompt);
             if (k == null) return;
-            k.NightLighting(0.15f);
+            k.StoryNight(0.32f, NightFog, 0.012f, NightAmbient);
+            var station = ArtKit.Place("Station", StationAt, k.Geometry);
+            var hijra = ArtKit.Place("Hijra", HijraAt, k.Geometry);
+            var dahl = ArtKit.Place("Dahl", DahlAt, k.Geometry);
+            Mood(StationAt, NightFog, 0.012f, NightAmbient, 0.32f);
+            Mood(HijraAt, NightFog, 0.017f, NightAmbient, 0.34f);
+            Mood(DahlAt, new Color(0.012f, 0.010f, 0.012f), 0.030f, new Color(0.030f, 0.028f, 0.034f), 0f);
+            Vector3 Up(Vector3 p, float h) => p + Vector3.up * h;
 
-            // ---------------- Sea, land, pier
-            var sea = k.Box("Sea", new Vector3(0, -1.6f, 80), new Vector3(700, 1, 700), k.Sea);
-            Object.DestroyImmediate(sea.GetComponent<Collider>());
-            k.Floor("Island", new Vector3(0, 0, 77.5f), new Vector2(70, 125), k.Sand);
-            k.Box("Pier (dock)", new Vector3(0, -0.15f, 5f), new Vector3(4, 0.3f, 20), k.Wood);
-            k.Box("Boat", new Vector3(3.6f, -0.5f, 0f), new Vector3(2f, 0.8f, 5f), k.DarkWood);
-            k.Box("Pier (to dhow)", new Vector3(24, -0.15f, 155f), new Vector3(4, 0.3f, 30), k.Wood);
-            k.Box("Dhow deck", new Vector3(24, -0.15f, 176f), new Vector3(8, 0.3f, 12), k.Wood);
-            k.Box("Dhow hull L", new Vector3(19.8f, 0.2f, 176f), new Vector3(0.4f, 1f, 12), k.DarkWood);
-            k.Box("Dhow hull R", new Vector3(28.2f, 0.2f, 176f), new Vector3(0.4f, 1f, 12), k.DarkWood);
-            k.Box("Dhow bow", new Vector3(24, 0.2f, 182.2f), new Vector3(8.4f, 1f, 0.4f), k.DarkWood);
-            k.Cylinder("Mast", new Vector3(24, 5f, 179f), 0.2f, 10f, k.DarkWood);
+            // ---------------- 1. The station: an old man who will not speak
+            var keeper = new GameObject("Jar Allah");
+            keeper.transform.SetPositionAndRotation(station.Pos("CREATURE_jarallah"), station.Rot("CREATURE_jarallah"));
+            var body = keeper.AddComponent<CapsuleCollider>();
+            body.height = 1.7f; body.radius = 0.35f; body.center = new Vector3(0f, 0.85f, 0f);
+            keeper.AddComponent<SignKeeper>().model = ArtKit.Character("Jarallah", keeper.transform);
+            k.Cassette("tape_01", station.Pos("TAPE_01"));
+            k.Trigger("shop", Up(station.Pos("TRIG_shop"), 1.5f), new Vector3(7f, 3f, 5f), "obj.follow_road", "");
+            Echo(k, station.Pos("TRIG_shop"), new Vector3(7f, 3f, 5f), station["ECHO_pickup"], 1, 6f, false);
+            Sound(station["ECHO_pickup"].gameObject, WorldSound.Kind.Hum, 0.16f, 0.9f, 30f); // the chant from the tape, out there
+            Gate(k, station, "EXIT_hijra", new Vector3(3f, 3f, 10f), hijra, "obj.find_house");
 
-            // Invisible boundaries (not sound occluders).
-            Boundary(k, new Vector3(-35, 0, 15), new Vector3(-35, 0, 140));
-            Boundary(k, new Vector3(35, 0, 15), new Vector3(35, 0, 140));
-            Boundary(k, new Vector3(-35, 0, 15), new Vector3(-2, 0, 15));
-            Boundary(k, new Vector3(2, 0, 15), new Vector3(35, 0, 15));
-            Boundary(k, new Vector3(-2.1f, 0, -5), new Vector3(-2.1f, 0, 15));
-            Boundary(k, new Vector3(2.1f, 0, -5), new Vector3(2.1f, 0, 15));
-            Boundary(k, new Vector3(-2.1f, 0, -5), new Vector3(2.1f, 0, -5));
-            Boundary(k, new Vector3(-35, 0, 140), new Vector3(22, 0, 140));
-            Boundary(k, new Vector3(26, 0, 140), new Vector3(35, 0, 140));
-            Boundary(k, new Vector3(21.9f, 0, 140), new Vector3(21.9f, 0, 170));
-            Boundary(k, new Vector3(26.1f, 0, 140), new Vector3(26.1f, 0, 170));
-            Boundary(k, new Vector3(19.6f, 0, 170), new Vector3(21.9f, 0, 170));
-            Boundary(k, new Vector3(26.1f, 0, 170), new Vector3(28.4f, 0, 170));
-            Boundary(k, new Vector3(19.6f, 0, 170), new Vector3(19.6f, 0, 182.4f));
-            Boundary(k, new Vector3(28.4f, 0, 170), new Vector3(28.4f, 0, 182.4f));
+            // ---------------- 2. The village
+            k.Cassette("tape_02", hijra.Pos("TAPE_02"));
+            k.Cassette("tape_03", hijra.Pos("TAPE_03"));
+            k.Cassette("tape_04", hijra.Pos("TAPE_04"));
+            k.Cassette("tape_05", hijra.Pos("TAPE_05"));
+            k.Trigger("gate", Up(hijra.Pos("TRIG_gate"), 1.5f), new Vector3(7f, 3f, 1.2f), "", "radio.gate");
+            k.Trigger("house", Up(hijra.Pos("TRIG_house"), 1.5f), new Vector3(2.4f, 3f, 2.4f), "obj.take_mishaab", "radio.house");
+            k.Trigger("square", Up(hijra.Pos("TRIG_square"), 1.5f), new Vector3(20f, 3f, 1.2f), "obj.cross_square", "caller.names");
+            k.Trigger("alley", Up(hijra.Pos("TRIG_alley"), 1.5f), new Vector3(5f, 3f, 1.2f), "obj.alley", "radio.alley");
+            k.Trigger("pit", Up(hijra.Pos("TRIG_pit"), 1.5f), new Vector3(18f, 3f, 1.2f), "obj.reach_dahl", "radio.pit");
+            k.Relic("w_sadafa", hijra.Pos("RELIC_mishaab"), Blueprints.PropStick, new Vector3(0f, 0f, 14f));
+            k.SafeRoomVolume(hijra.Pos("SAFE_house"), new Vector3(7.8f, 3f, 9.6f));
+            for (int i = 0; hijra.Has("HIDE_" + i); i++) k.HideAt(hijra.Pos("HIDE_" + i), i * 90f);
 
-            // ---------------- Zone A: the quarter (الفريج) — alleys
-            // Blocks run wall-to-wall (x = ±35) so the only routes are the alleys.
-            k.Block("Houses W1", new Vector3(-18.4f, 0, 30), new Vector3(33.2f, 4.2f, 20));
-            k.Block("Houses E1", new Vector3(18.4f, 0, 30), new Vector3(33.2f, 4.6f, 20));
-            k.Block("Houses W2", new Vector3(-23.5f, 0, 53), new Vector3(23f, 3.8f, 18));
-            k.Block("Houses C2", new Vector3(-1.25f, 0, 53), new Vector3(14.5f, 4.4f, 18));
-            k.Block("Houses E2", new Vector3(22.25f, 0, 53), new Vector3(25.5f, 4f, 18));
-            k.Box("Barrels", new Vector3(-24f, 0.5f, 41f), new Vector3(1.2f, 1f, 1.2f), k.Wood);
-            k.Box("Crates", new Vector3(12f, 0.6f, 43f), new Vector3(2f, 1.2f, 1.4f), k.Wood);
-            k.Closet(new Vector3(-34.4f, 0, 42f), 90f);
-            k.Closet(new Vector3(34.4f, 0, 64f), -90f);
-            k.Closet(new Vector3(9.0f, 0, 47f), -90f);
+            k.Creature(k.Config.maskut, hijra.Pos("PATROL_b0"), 90f, new[] { hijra["PATROL_b0"], hijra["PATROL_b1"], hijra["PATROL_b2"], hijra["PATROL_b3"] }, true, "Radeed (square)");
+            k.Creature(k.Config.budaryah, hijra.Pos("CREATURE_munadi"), hijra.Yaw("CREATURE_munadi"), null, true, "Saad the Caller (watchtower)");
+            var wadha = k.Creature(k.Config.siluwa, hijra.Pos("CREATURE_siluwa"), hijra.Yaw("CREATURE_siluwa"), new[] { hijra["PATROL_c0"], hijra["PATROL_c1"] }, true, "Wadha (alley)");
+            Sound(wadha.gameObject, WorldSound.Kind.Hum, 0.3f, 1.5f, 20f); // the hujaini, high above your head
+            wadha.gameObject.AddComponent<SiluwaMercy>().gift = k.Relic("w_tar", hijra.Pos("RELIC_tar"), Blueprints.PropDrum, new Vector3(70f, 0f, 0f)).gameObject;
 
-            // ---------------- Zone B: the nahham's house (safe room) — the only way to the market
-            k.Block("Houses W3", new Vector3(-24f, 0, 75), new Vector3(22f, 4.4f, 18));
-            k.Block("Houses E3", new Vector3(18f, 0, 75), new Vector3(34f, 4.2f, 18));
-            // Front door faces the street, back door opens onto the market.
-            var house = new GameObject("Nahham's House").transform;
-            house.SetParent(k.Geometry, false);
-            WallWithDoor(k, new Vector3(-13, 0, 66), new Vector3(1, 0, 66), -6f, house);
-            WallWithDoor(k, new Vector3(-13, 0, 84), new Vector3(1, 0, 84), -6f, house);
-            k.Wall(new Vector3(-13, 0, 66), new Vector3(-13, 0, 84), 4f, 0.4f, k.Coral, house);
-            k.Wall(new Vector3(1, 0, 66), new Vector3(1, 0, 84), 4f, 0.4f, k.Coral, house);
-            k.Box("Roof", new Vector3(-6, 4.15f, 75), new Vector3(14.6f, 0.3f, 18.6f), k.DarkWood, true, house);
-            k.Box("Stairs 1", new Vector3(-11.5f, 0.25f, 78f), new Vector3(2f, 0.5f, 1f), k.Wood, false, house);
-            k.Box("Stairs 2", new Vector3(-11.5f, 0.75f, 79f), new Vector3(2f, 0.5f, 1f), k.Wood, false, house);
-            k.Box("Stairs 3", new Vector3(-11.5f, 1.25f, 80f), new Vector3(2f, 0.5f, 1f), k.Wood, false, house);
-            k.Box("Chest", new Vector3(-9.6f, 0.35f, 79.5f), new Vector3(1.2f, 0.7f, 0.8f), k.DarkWood, false, house);
-            k.Box("Mattress", new Vector3(-1.5f, 0.15f, 70f), new Vector3(2f, 0.3f, 3f), k.Cloth, false, house);
-            k.SafeRoomVolume(new Vector3(-6, 1.5f, 75), new Vector3(13f, 3f, 17f));
-            k.Relic("w_nafas", new Vector3(-9.6f, 0.7f, 79.5f));
-            k.Tape("tape_03", new Vector3(-1.2f, 0.9f, 77.6f));
-            k.LampPost(new Vector3(-6, 0, 74), 1.6f, 10f);
-            // The grandfather's echo sits by his radio, singing; he fades when you come close.
-            k.Nahham(new Vector3(-3.2f, 0, 79.5f), 200f);
-
-            // ---------------- Zone C: the market (السوق) and the well
-            for (int i = 0; i < 6; i++)
-            {
-                float x = i % 2 == 0 ? -16f : 14f;
-                float z = 94f + i * 6f;
-                k.Box("Stall", new Vector3(x + (i % 3) * 2f, 0.5f, z), new Vector3(3f, 1f, 1.4f), k.Wood);
-                var canopy = k.Box("Canopy", new Vector3(x + (i % 3) * 2f, 2.4f, z), new Vector3(3.4f, 0.1f, 2f), k.Cloth);
-                Object.DestroyImmediate(canopy.GetComponent<Collider>());
-            }
-            k.Box("Stall", new Vector3(-6f, 0.5f, 120f), new Vector3(3f, 1f, 1.4f), k.Wood);
-            k.Box("Stall", new Vector3(8f, 0.5f, 98f), new Vector3(1.4f, 1f, 3f), k.Wood);
-            k.Cylinder("Well", new Vector3(0, 0.5f, 108f), 1.4f, 1f, k.Stone);
-            k.Closet(new Vector3(-34.4f, 0, 100f), 90f);
-            k.Closet(new Vector3(34.4f, 0, 112f), -90f);
-            k.Closet(new Vector3(-12f, 0, 129.4f), 180f);
-            k.Tape("tape_04", new Vector3(-18f, 0.9f, 89f));
-            k.Tape("tape_05", new Vector3(28f, 0.9f, 126f));
-            // Market back wall with the gate to the pier.
-            k.Wall(new Vector3(-35, 0, 136), new Vector3(22, 0, 136), 3.6f);
-            k.Wall(new Vector3(26, 0, 136), new Vector3(35, 0, 136), 3.6f);
-
-            // ---------------- Zone D: the pier and the dhow
-            k.Tape("tape_06", new Vector3(25.4f, 0.9f, 143f));
-
-            // ---------------- Lights
-            k.LampPost(new Vector3(-1.6f, 0, 12f));
-            k.LampPost(new Vector3(1.4f, 0, 30f), 1.2f);
-            k.LampPost(new Vector3(-15f, 0, 41f));
-            k.LampPost(new Vector3(7.8f, 0, 55f), 1.1f);
-            k.LampPost(new Vector3(-3f, 0, 64f), 1.5f);
-            k.LampPost(new Vector3(-10f, 0, 100f));
-            k.LampPost(new Vector3(12f, 0, 115f));
-            k.LampPost(new Vector3(-22f, 0, 122f));
-            k.LampPost(new Vector3(24f, 0, 133f), 1.5f);
-            k.LampPost(new Vector3(25.6f, 0, 152f), 1.2f, 9f, new Color(0.7f, 0.8f, 1f));
-            k.LampPost(new Vector3(22.4f, 0, 165f), 1.2f, 9f, new Color(0.7f, 0.8f, 1f));
-
-            // Lighthouse (Mubarak's) on its rock — a landmark.
-            k.Cylinder("Lighthouse rock", new Vector3(62, -0.5f, 150f), 6f, 2f, k.Stone);
-            k.Cylinder("Lighthouse", new Vector3(62, 11f, 150f), 2.2f, 22f, k.Coral);
-            k.Cylinder("Lighthouse gallery", new Vector3(62, 22.1f, 150f), 3.4f, 0.3f, k.DarkWood);
-            k.Cylinder("Lighthouse lamp room", new Vector3(62, 23.6f, 150f), 1.4f, 2.6f, k.Lamp);
-            k.Mubarak(new Vector3(62, 22.25f, 150f), 2.7f);
-            var beamPivot = new GameObject("Lighthouse beam").transform;
-            beamPivot.position = new Vector3(62, 24.2f, 150f);
-            var beam = beamPivot.gameObject.AddComponent<Light>();
-            beam.type = LightType.Spot;
-            beam.range = 140f;
-            beam.spotAngle = 18f;
-            beam.intensity = 4f;
-            beam.color = new Color(1f, 0.92f, 0.75f);
-            beamPivot.rotation = Quaternion.Euler(8f, -90f, 0f);
-            beamPivot.gameObject.AddComponent<Rotator>().degreesPerSecond = new Vector3(0f, 18f, 0f);
-
-            // ---------------- Story triggers
-            k.Tape("tape_01", new Vector3(1.3f, 0.9f, 9f));
-            k.Tape("tape_02", new Vector3(-31.5f, 0.9f, 43.4f));
-            k.Trigger("dock end", new Vector3(0, 1.5f, 17f), new Vector3(4f, 3f, 2f), "obj.find_house", "radio.alleys");
-            k.Trigger("house door", new Vector3(-6, 1.5f, 67.2f), new Vector3(3f, 3f, 1.5f), "obj.take_breath", "radio.house");
-            k.Trigger("house back", new Vector3(-6, 1.5f, 85.5f), new Vector3(3f, 3f, 1.5f), "obj.cross_market", "radio.market");
-            k.Trigger("market gate", new Vector3(24, 1.5f, 138f), new Vector3(4f, 3f, 2f), "obj.reach_dhow", "radio.dhow");
-            k.Trigger("dhow", new Vector3(24, 1.5f, 169f), new Vector3(4f, 3f, 2f), "obj.break_hush", "");
-
-            // ---------------- Creatures
-            k.Creature(k.Config.maskut, new Vector3(-20, 0, 42), 90f, new[]
-            {
-                k.Point("P1a", new Vector3(-26, 0, 42)), k.Point("P1b", new Vector3(26, 0, 42)),
-                k.Point("P1c", new Vector3(7.7f, 0, 52)), k.Point("P1d", new Vector3(-10.2f, 0, 52)),
-            }, true, "Maskut (quarter)");
-            k.Creature(k.Config.maskut, new Vector3(18, 0, 64), -90f, new[]
-            {
-                k.Point("P2a", new Vector3(-10, 0, 64)), k.Point("P2b", new Vector3(26, 0, 64)), k.Point("P2c", new Vector3(-10.2f, 0, 48)),
-            }, true, "Maskut (street)", 2);
-            k.Creature(k.Config.maskut, new Vector3(-20, 0, 96), 0f, new[]
-            {
-                k.Point("P3a", new Vector3(-22, 0, 92)), k.Point("P3b", new Vector3(-22, 0, 128)),
-                k.Point("P3c", new Vector3(18, 0, 128)), k.Point("P3d", new Vector3(18, 0, 92)),
-            }, true, "Maskut (market)", 5);
-            k.Creature(k.Config.siluwa, new Vector3(22, 0, 104), 180f, new[]
-            {
-                k.Point("P4a", new Vector3(24, 0, 96)), k.Point("P4b", new Vector3(6, 0, 122)), k.Point("P4c", new Vector3(-26, 0, 116)),
-            }, true, "Si'luwa (market)");
-            k.Creature(k.Config.budaryah, new Vector3(0, 0, 111f), 180f, null, true, "Bu Daryah (well)");
-            // Dormant villagers: slumped against walls. Sneak past in silence or they wake.
-            k.Creature(k.Config.maskut, new Vector3(-1.3f, 0, 33f), 90f, null, true, "Maskut (dormant, alley)", 3, true);
-            k.Creature(k.Config.maskut, new Vector3(-12f, 0, 116f), 180f, null, true, "Maskut (dormant, market)", 4, true);
-            k.Creature(k.Config.summah, new Vector3(24, 0, 178f), 180f, null, true, "Al-Summah (dhow)");
+            var knock = new GameObject("The Knock").AddComponent<DoorKnock>();
+            knock.transform.SetParent(k.Geometry, false);
+            knock.door = hijra["KNOCK_door"];
+            knock.visitor = wadha;
 
             var templates = new GameObject("_Templates").transform;
-            var maskutT = k.Creature(k.Config.maskut, new Vector3(0, -50, 0), 0f, null, false, "Template_Maskut");
+            var radeedT = k.Creature(k.Config.maskut, new Vector3(0, -50, 0), 0f, null, false, "Template_Radeed");
             var siluwaT = k.Creature(k.Config.siluwa, new Vector3(0, -50, 0), 0f, null, false, "Template_Siluwa");
-            maskutT.transform.SetParent(templates, true);
+            radeedT.transform.SetParent(templates, true);
             siluwaT.transform.SetParent(templates, true);
 
+            // The two rows. Only the visuals live here; SamriChorus is their single pair of ears.
+            var rows = new GameObject("The Samri");
+            rows.transform.SetParent(k.Geometry, false);
+            rows.transform.position = hijra.Pos("TRIG_mid");
+            var members = new List<Transform>();
+            for (int i = 0; hijra.Has($"CREATURE_radeed_{i:00}"); i++)
+            {
+                string m = $"CREATURE_radeed_{i:00}";
+                var seat = new GameObject("Radeed " + i);
+                seat.transform.SetParent(rows.transform, false);
+                seat.transform.SetPositionAndRotation(hijra.Pos(m), hijra.Rot(m));
+                seat.transform.localScale = Vector3.one * (0.95f + 0.02f * (i * 7 % 6)); // no two quite the same height
+                var col = seat.AddComponent<CapsuleCollider>();
+                col.height = 1.3f; col.radius = 0.32f; col.center = new Vector3(0f, 0.65f, 0f);
+                ArtKit.Character("RadeedKneel", seat.transform);
+                members.Add(seat.transform);
+            }
+            var chorus = rows.AddComponent<SamriChorus>();
+            chorus.members = members.ToArray();
+            chorus.standingTemplate = radeedT.gameObject;
+            chorus.midPoint = hijra["TRIG_mid"];
+
+            var down = Gate(k, hijra, "EXIT_dahl", new Vector3(5f, 3f, 3f), dahl, "obj.break_wall");
+            down.requiredWeaponId = "w_tar";
+            down.missingKey = "self.no_drum";
+
+            // ---------------- 3. The sinkhole
+            k.Cassette("tape_06", dahl.Pos("TAPE_06"));
+            var wall = dahl["OC_FamAlDahl"];
+            // The wall breathes, so its collider lives on a copy that does not move.
+            var still = new GameObject("Mouth collider");
+            still.transform.SetParent(dahl.root, false);
+            still.transform.SetPositionAndRotation(wall.position, wall.rotation);
+            still.transform.localScale = wall.localScale;
+            still.AddComponent<MeshCollider>().sharedMesh = wall.GetComponent<MeshFilter>().sharedMesh;
+            Object.DestroyImmediate(wall.GetComponent<Collider>());
+            Object.DestroyImmediate(wall.GetComponent<Gameplay.Noise.Occluder>());
+            wall.gameObject.isStatic = false;
+            var mouth = k.Creature(k.Config.summah, dahl.Pos("CREATURE_fam"), dahl.Yaw("CREATURE_fam"), null, true, "The Mouth", 1, false, wall);
+            var throat = new GameObject("Throat").AddComponent<Light>();
+            throat.transform.SetParent(mouth.transform, false);
+            throat.transform.localPosition = new Vector3(0f, 2.6f, 0.6f);
+            throat.type = LightType.Point;
+            throat.color = new Color(0.9f, 0.16f, 0.08f);
+            throat.intensity = 1.6f;
+            throat.range = 9f;
+            mouth.GetComponent<WallBreath>().throat = throat;
+            Sound(mouth.gameObject, WorldSound.Kind.Hum, 0.22f, 0.5f, 26f);
+            // Everything you have said tonight, back from the dark.
+            Echo(k, dahl.Pos("TRIG_wall"), new Vector3(12f, 4f, 2f), mouth.transform, 6, 1.5f, true);
+
             // ---------------- Systems
-            var sys = k.Systems(SceneMode.VerticalSlice, true, true, true, new Bounds(new Vector3(10, 0, 90), new Vector3(110, 20, 220)));
+            var sys = k.Systems(SceneMode.VerticalSlice, true, true, true);
+            sys.AddComponent<Audio.VoiceEcho>();
+            sys.AddComponent<FinalCall>();
+            sys.GetComponent<RuntimeNavMeshBaker>().zones = new[] { NavBounds(hijra, 3.5f), NavBounds(dahl, 3.5f) };
             var flow = sys.GetComponent<GameFlow>();
             flow.introKey = "intro.card";
-            flow.startObjectiveKey = "obj.reach_alleys";
+            flow.startObjectiveKey = "obj.ask_keeper";
             flow.startRadioKey = "radio.arrive";
             var director = sys.AddComponent<CreatureDirector>();
-            director.stalkerTemplate = maskutT.gameObject;
+            director.stalkerTemplate = radeedT.gameObject;
             director.hunterTemplate = siluwaT.gameObject;
-            var spawns = new GameObject("_SpawnPoints").transform;
-            Vector3[] sp =
-            {
-                new Vector3(-28, 0, 42), new Vector3(28, 0, 42), new Vector3(-28, 0, 64), new Vector3(28, 0, 64),
-                new Vector3(-10.2f, 0, 46), new Vector3(7.7f, 0, 46), new Vector3(-28, 0, 88), new Vector3(28, 0, 88),
-                new Vector3(-28, 0, 130), new Vector3(16, 0, 130), new Vector3(24, 0, 150), new Vector3(24, 0, 160),
-            };
+            director.allowHunterSpawns = false; // there is only one Wadha
             var points = new List<Transform>();
-            for (int i = 0; i < sp.Length; i++) points.Add(k.Point("Spawn " + i, sp[i], spawns));
+            foreach (var w in new[] { hijra, dahl })
+                for (int i = 0; w.Has("DIRECTOR_" + i); i++) points.Add(w["DIRECTOR_" + i]);
             director.spawnPoints = points.ToArray();
 
-            k.UiRoot(true, false);
-            k.Player(new Vector3(0, 0.05f, 0f), 0f);
-            SceneKit.Save("M4_VerticalSlice_AlSummah");
+            var ui = k.UiRoot(true, false);
+            ui.AddComponent<ScreenFade>();
+            k.Player(Up(station.Pos("SPAWN_player"), 0.1f), station.Yaw("SPAWN_player"));
+            SceneKit.Save("M4_AdDahl");
+        }
+
+        /// <summary>Walkable region of a world. Roofs and tower tops above maxHeight are left out.</summary>
+        static Bounds NavBounds(ArtKit.World w, float maxHeight)
+        {
+            var b = w.MarkerBounds();
+            return new Bounds(new Vector3(b.center.x, w.root.position.y + maxHeight / 2f - 1f, b.center.z), new Vector3(b.size.x + 12f, maxHeight + 2f, b.size.z + 12f));
         }
 
         // ================================================================ Character gallery
@@ -354,16 +365,17 @@ namespace VoiceHorror.EditorTools
             var k = Begin(prompt);
             if (k == null) return;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.16f, 0.17f, 0.2f);
+            RenderSettings.ambientLight = new Color(0.13f, 0.14f, 0.17f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.08f);
+            RenderSettings.fogColor = new Color(0.03f, 0.035f, 0.05f);
             RenderSettings.fogDensity = 0.02f;
-            k.Floor("Floor", new Vector3(21, 0, 0), new Vector2(70, 24), k.Stone);
+            k.Floor("Floor", new Vector3(14, 0, 0), new Vector2(60, 24), k.Sand);
             var moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.intensity = 0.35f;
             moon.color = new Color(0.6f, 0.7f, 0.9f);
+            moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(40f, -35f, 0f);
             var cam = k.StaticCamera(new Vector3(0, 2, -5), new Vector3(0, 1, 0));
             var view = new GameObject("_Gallery").AddComponent<GalleryView>();
@@ -376,47 +388,37 @@ namespace VoiceHorror.EditorTools
                 l.range = height * 4f + 6f;
                 l.spotAngle = 55f;
                 l.intensity = 3.2f;
-                l.color = new Color(1f, 0.88f, 0.72f);
+                l.color = new Color(1f, 0.86f, 0.68f);
                 l.shadows = LightShadows.Soft;
                 l.transform.position = at + new Vector3(1.5f, height + 3f, -2.5f);
                 l.transform.LookAt(at + Vector3.up * height * 0.5f);
-                k.Cylinder("Plinth", at + Vector3.down * 0.02f, 2.2f, 0.06f, k.DarkWood);
             }
 
             void Add(Transform target, string ar, string en, string loreAr, string loreEn, float height, float dist)
                 => view.exhibits.Add(new GalleryView.Exhibit { target = target, nameAr = ar, nameEn = en, loreAr = loreAr, loreEn = loreEn, viewHeight = height, viewDistance = dist });
 
+            void Show(Config.CreatureDefinition d, float x, bool mobile, float viewHeight, float dist)
+            {
+                var at = new Vector3(x, 0, 0);
+                Add(k.Exhibit(d, at, 180f, mobile).transform, d.displayNameAr, d.displayNameEn, d.loreAr, d.loreEn, viewHeight, dist);
+                Spot(at, d.height);
+            }
+
             var c = k.Config;
-            var maskut = k.Exhibit(c.maskut, new Vector3(0, 0, 0), 180f, true);
-            Spot(Vector3.zero, 2.1f);
-            Add(maskut.transform, c.maskut.displayNameAr, c.maskut.displayNameEn, c.maskut.loreAr, c.maskut.loreEn, 1.4f, 4.2f);
-            var siluwa = k.Exhibit(c.siluwa, new Vector3(7, 0, 0), 180f, true);
-            Spot(new Vector3(7, 0, 0), 1.5f);
-            Add(siluwa.transform, c.siluwa.displayNameAr, c.siluwa.displayNameEn, c.siluwa.loreAr, c.siluwa.loreEn, 1.1f, 4.2f);
-            var bu = k.Exhibit(c.budaryah, new Vector3(15, 0, 0), 180f, false);
-            Spot(new Vector3(15, 0, 0), 3.2f);
-            Add(bu.transform, c.budaryah.displayNameAr, c.budaryah.displayNameEn, c.budaryah.loreAr, c.budaryah.loreEn, 2.2f, 8f);
-            var summah = k.Exhibit(c.summah, new Vector3(25, 0, 0), 180f, false);
-            Spot(new Vector3(25, 0, 0), 4f);
-            var heartLight = new GameObject("HeartLight").AddComponent<Light>();
-            heartLight.transform.position = new Vector3(25, 2.6f, -0.8f);
-            heartLight.range = 10f; heartLight.intensity = 2f; heartLight.color = new Color(0.75f, 0.8f, 1f);
-            Add(summah.transform, c.summah.displayNameAr, c.summah.displayNameEn, c.summah.loreAr, c.summah.loreEn, 2.6f, 10f);
-
-            var echo = k.Nahham(new Vector3(34, 0, 0), 180f);
-            echo.alwaysVisible = true;
-            echo.maxAlpha = 0.55f;
-            Spot(new Vector3(34, 0, 0), 1.2f);
-            Add(echo.transform, "عبدالله النهّام (صدى)", "Abdullah the Nahham (echo)",
-                "جد ريم وآخر نهّام في الجزيرة. يجلس متربّع ويده خلف أذنه — هكذا يغني النهّام للبحّارة. يظهر في بيته كذكرى، ويتلاشى إذا قربت.",
-                "Reem's grandfather and the island's last nahham. He sits cross-legged with his hand cupped behind his ear — how a nahham sings to the sailors. He appears in his house as a memory and fades when you come close.", 0.8f, 3.2f);
-
-            var mub = k.Mubarak(new Vector3(41, 0, 0), 1.2f);
-            Spot(new Vector3(41, 0, 0), 1.8f);
-            Add(mub.transform, "مبارك — حارس المنارة", "Mubarak — the lighthouse keeper",
-                "صوته في الراديو طول الليل. يمشي حول شرفة المنارة رافع فانوسه، ويومض به كل ما تكلم. سجّل أصوات الجزيرة كلها… أكثر من اللازم.",
-                "His voice is on the radio all night. He walks the lighthouse gallery with his lantern raised and flashes it whenever he speaks. He recorded every voice on the island… more than he should have.", 1.2f, 4.5f);
-
+            Show(c.maskut, 0f, true, 1.3f, 3.6f);
+            Show(c.siluwa, 7f, true, 1.4f, 4.4f);
+            Show(c.budaryah, 14f, false, 1.5f, 4.2f);
+            if (ArtKit.HasCharacter("Jarallah"))
+            {
+                var at = new Vector3(21f, 0, 0);
+                var go = new GameObject("Jar Allah (exhibit)");
+                go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 180f, 0f));
+                go.AddComponent<SignKeeper>().model = ArtKit.Character("Jarallah", go.transform);
+                Spot(at, 1.7f);
+                Add(go.transform, "جار الله", "Jar Allah",
+                    "راعي البقالة على خط الهجرة. ما يتكلم من عشرين سنة، يكتب على كراتين. هو الوحيد اللي سمع النداء تلك الليلة، ورد.",
+                    "He keeps the shop on the village road. He has not spoken for twenty years; he writes on cardboard. He heard the call that night, and he answered.", 1.3f, 3.4f);
+            }
             SceneKit.Save("CharacterGallery");
         }
 
@@ -424,64 +426,33 @@ namespace VoiceHorror.EditorTools
 
         public static void TitleScreen(bool prompt)
         {
+            if (!HasWorlds()) return;
             var k = Begin(prompt);
             if (k == null) return;
-            k.NightLighting(0.14f);
-            RenderSettings.fogDensity = 0.022f;
-            var sea = k.Box("Sea", new Vector3(0, -1.2f, 80), new Vector3(600, 1, 600), k.Sea);
-            Object.DestroyImmediate(sea.GetComponent<Collider>());
-            k.Box("Pier", new Vector3(0, -0.15f, 22f), new Vector3(3.5f, 0.3f, 40f), k.Wood);
-            for (int i = 0; i < 8; i++) k.Cylinder("Pile", new Vector3(i % 2 == 0 ? -1.8f : 1.8f, -0.6f, 4f + i * 5f), 0.12f, 1.4f, k.DarkWood);
-            k.LampPost(new Vector3(1.5f, 0, 38f), 1.4f, 9f);
-            k.Box("Boat", new Vector3(3.2f, -0.6f, 10f), new Vector3(1.8f, 0.7f, 4.5f), k.DarkWood);
-            // A villager stands at the end of the pier, listening for you.
-            var watcher = k.Exhibit(k.Config.maskut, new Vector3(0, 0, 39f), 180f, false, 6);
+            k.StoryNight(0.34f, NightFog, 0.018f, NightAmbient);
+            // The alley before the square; somebody is standing where the lantern light ends.
+            var hijra = ArtKit.Place("Hijra", Vector3.zero, k.Geometry);
+            Vector3 eye = hijra.Pos("PATROL_a0") + Vector3.up * 1.65f, far = hijra.Pos("PATROL_a1");
+            Vector3 dir = (far - eye).normalized;
+            var watcher = k.Exhibit(k.Config.maskut, Vector3.Lerp(hijra.Pos("PATROL_a0"), far, 0.62f), Quaternion.LookRotation(new Vector3(-dir.x, 0f, -dir.z)).eulerAngles.y, false);
             Object.DestroyImmediate(watcher.GetComponent<GalleryPuppet>());
-            var body = watcher.GetComponent<CreatureBody>();
-            body.externalControl = true;
-            body.externalPose = CreatureBody.Pose.Listen;
-            body.externalLookTarget = new Vector3(0, 0, 0);
-            // The lighthouse with Mubarak on its gallery.
-            k.Cylinder("Rock", new Vector3(30, -0.6f, 90f), 6f, 2f, k.Stone);
-            k.Cylinder("Lighthouse", new Vector3(30, 11f, 90f), 2.2f, 22f, k.Coral);
-            k.Cylinder("Gallery", new Vector3(30, 22.1f, 90f), 3.4f, 0.3f, k.DarkWood);
-            k.Cylinder("Lamp room", new Vector3(30, 23.6f, 90f), 1.4f, 2.6f, k.Lamp);
-            k.Mubarak(new Vector3(30, 22.25f, 90f), 2.7f);
-            var beam = new GameObject("Beam").AddComponent<Light>();
-            beam.type = LightType.Spot;
-            beam.range = 160f; beam.spotAngle = 16f; beam.intensity = 5f; beam.color = new Color(1f, 0.92f, 0.75f);
-            beam.transform.position = new Vector3(30, 24.2f, 90f);
-            beam.transform.rotation = Quaternion.Euler(6f, -120f, 0f);
-            beam.gameObject.AddComponent<Rotator>().degreesPerSecond = new Vector3(0f, 14f, 0f);
+            var v = watcher.AddComponent<TitleWatcher>();
+            v.lookAt = eye;
 
-            var camRig = k.StaticCamera(new Vector3(-1.2f, 1.9f, 1f), new Vector3(20f, 8f, 80f));
-            camRig.farClipPlane = 400f;
+            var camRig = k.StaticCamera(eye, far + Vector3.up * 1.4f);
             var atm = new GameObject("_Atmosphere").AddComponent<AtmosphereController>();
-            atm.calmFogDensity = 0.022f;
+            atm.calmFog = NightFog;
+            atm.calmFogDensity = 0.018f;
             var ui = new GameObject("_UI");
             var title = ui.AddComponent<TitleMenu>();
             title.cameraRig = camRig.transform;
-            title.lookAt = new Vector3(18f, 7f, 80f);
+            title.lookAt = far + Vector3.up * 1.4f;
+            title.drift = 0.12f; // the alley is narrow
             ui.AddComponent<MessageView>();
             ui.AddComponent<PauseMenuView>();
             new GameObject("GameConfig").AddComponent<GameConfig>().voiceTuning = k.Config.tuning;
             SceneKit.Save("Title");
         }
 
-        static void Boundary(SceneKit k, Vector3 a, Vector3 b)
-        {
-            var w = k.Wall(a, b, 4f, 0.3f);
-            w.name = "Boundary";
-            Object.DestroyImmediate(w.GetComponent<Gameplay.Noise.Occluder>());
-            Object.DestroyImmediate(w.GetComponent<MeshRenderer>());
-        }
-
-        /// <summary>Wall along X from a to b with a door gap centred at doorX.</summary>
-        static void WallWithDoor(SceneKit k, Vector3 a, Vector3 b, float doorX, Transform parent, float doorWidth = 1.8f, float height = 4f)
-        {
-            k.Wall(a, new Vector3(doorX - doorWidth / 2f, a.y, a.z), height, 0.4f, k.Coral, parent);
-            k.Wall(new Vector3(doorX + doorWidth / 2f, b.y, b.z), b, height, 0.4f, k.Coral, parent);
-            k.Box("Lintel", new Vector3(doorX, height - 0.5f, a.z), new Vector3(doorWidth, 1f, 0.4f), k.Coral, true, parent);
-        }
     }
 }

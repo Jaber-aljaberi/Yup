@@ -210,7 +210,8 @@ namespace VoiceHorror.Core
         void OnWeaponUnlocked(WeaponDefinition def)
         {
             SessionUnlocked.Add(def.id);
-            if (!ReferenceStore.Has(def.id) && CanRecordHere) OpenRecording(new List<WeaponDefinition> { def }, null, false);
+            // A new relic is recorded where it is found: the world is paused while the recorder is open.
+            if (!ReferenceStore.Has(def.id)) OpenRecording(new List<WeaponDefinition> { def }, null, false);
         }
 
         void Update()
@@ -242,7 +243,8 @@ namespace VoiceHorror.Core
         {
             if (_ended || mode != SceneMode.VerticalSlice || c.definition == null || c.definition.archetype != CreatureArchetype.Heart) return;
             _ended = true;
-            StartCoroutine(Victory());
+            var call = FindFirstObjectByType<FinalCall>();
+            StartCoroutine(call != null ? TheCall(call) : Victory());
         }
 
         IEnumerator Victory()
@@ -255,6 +257,28 @@ namespace VoiceHorror.Core
             yield return new WaitForSecondsRealtime(9f);
             Playing = false;
             MessageView.Show(Loc.T("end.win_title"), Loc.T("end.win_body") + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: Ui.Gold);
+        }
+
+        /// <summary>The wall is silent; now the father calls, and the microphone decides (docs/STORY.md §6).</summary>
+        IEnumerator TheCall(FinalCall call)
+        {
+            foreach (var cr in FindObjectsByType<CreatureBrain>(FindObjectsSortMode.None))
+                if (cr.IsAlive) cr.TakeDamage(99999f, cr.transform.position, 3, 0f);
+            if (ThreatMeter.Instance != null) ThreatMeter.Instance.threat = 0f;
+            Playing = false;
+            GameState.Block(this, true);
+            var ending = FinalCall.Ending.Silent;
+            yield return call.Run(e => ending = e);
+            string key = ending == FinalCall.Ending.Answered ? "end.answered" : ending == FinalCall.Ending.Sang ? "end.sang" : "end.silent";
+            if (ending == FinalCall.Ending.Answered)
+            {
+                // The last mouth opens, and it has your voice.
+                yield return new WaitForSecondsRealtime(1.5f);
+                var ears = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+                yield return new WaitForSecondsRealtime(VoiceEcho.SayAt(ears + Vector3.forward * 2f, 0, 1f, 0.9f, 30f, true) + 1.5f);
+            }
+            else yield return new WaitForSecondsRealtime(2.5f);
+            MessageView.Show(Loc.T(key + "_title"), Loc.T(key + "_body") + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: ending == FinalCall.Ending.Answered ? Ui.Threat : Ui.Gold);
         }
 
         string Stats() => Loc.F("end.stats", BestScore, PeakThreat, Journal.Items.Count, Story.Tapes.Count);

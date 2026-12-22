@@ -10,7 +10,7 @@ namespace VoiceHorror.Config
         Hunter = 1,
         /// <summary>بو درياه — immobile, hears very far, wails to send others to the noise.</summary>
         Sentinel = 2,
-        /// <summary>الصمّة — the heart of silence. Immobile, summons, resists short songs.</summary>
+        /// <summary>فم الدحل — the mouth of the sinkhole. Immobile, summons, resists short songs.</summary>
         Heart = 3,
     }
 

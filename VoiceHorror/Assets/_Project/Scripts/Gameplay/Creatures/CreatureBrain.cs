@@ -57,6 +57,7 @@ namespace VoiceHorror.Gameplay.Creatures
         AudioSource _breath, _voice;
         Transform _player;
         PlayerHealth _playerHealth;
+        bool _calm;
 
         void Awake()
         {
@@ -133,7 +134,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
         public void OnNoise(in NoiseEvent e, float effectiveRadius)
         {
-            if (Current == State.Dead) return;
+            if (Current == State.Dead || _calm) return;
 
             if (Current == State.Waking) return;
             if (Current == State.Dormant)
@@ -188,10 +189,10 @@ namespace VoiceHorror.Gameplay.Creatures
 
         public void TakeDamage(float amount, Vector3 from, int tier, float staggerSec)
         {
-            if (Current == State.Dead) return;
+            if (Current == State.Dead || _calm) return;
             float dealt = amount * (tier > 0 ? definition.TierMultiplier(tier) : 1f);
             Health -= dealt;
-            var body = GetComponent<CreatureBody>();
+            var body = GetComponent<ICreatureVisual>();
             if (body != null) body.Flinch(dealt / Mathf.Max(1f, definition.maxHealth));
 
             if (Health <= 0f) { Die(); return; }
@@ -221,7 +222,7 @@ namespace VoiceHorror.Gameplay.Creatures
             if (_agent != null) _agent.enabled = false;
             _breath.Stop();
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
-            var body = GetComponent<CreatureBody>();
+            var body = GetComponent<ICreatureVisual>();
             if (body != null) body.Dissolve();
             StateChanged?.Invoke(State.Dead);
             AnyDied?.Invoke(this);
@@ -232,7 +233,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void Update()
         {
-            if (Current == State.Dead || GameState.Paused) return;
+            if (Current == State.Dead || _calm || GameState.Paused) return;
             float dt = Time.deltaTime;
             _stateTimer += dt;
             _attackTimer -= dt;
@@ -288,7 +289,7 @@ namespace VoiceHorror.Gameplay.Creatures
             if (pc != null && pc.IsHidden && TimeSinceHeard > 1f) return;
             _attackTimer = definition.attackCooldown;
             _playerHealth.TakeDamage(definition.attackDamage, transform.position, 0, 0f);
-            var body = GetComponent<CreatureBody>();
+            var body = GetComponent<ICreatureVisual>();
             if (body != null) body.Strike();
         }
 
@@ -406,6 +407,30 @@ namespace VoiceHorror.Gameplay.Creatures
             LastHeardPosition = position;
             _lastHeardTime = Time.time;
             SetState(hunt ? State.Hunt : State.Investigate);
+        }
+
+        /// <summary>The song reached her: she stops hunting for good, stands a while, then walks off into the dark.</summary>
+        public void Calm()
+        {
+            if (Current == State.Dead || _calm) return;
+            _calm = true;
+            NoiseSystem.Unregister(this);
+            SetState(State.Idle);
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false; // she must never block the alley
+            if (AgentReady) { _agent.isStopped = true; _agent.speed = definition.wanderSpeed; }
+            StartCoroutine(WalkAway());
+        }
+
+        System.Collections.IEnumerator WalkAway()
+        {
+            yield return new WaitForSeconds(6f);
+            if (AgentReady && _player != null)
+            {
+                _agent.isStopped = false;
+                MoveTo(transform.position + (transform.position - _player.position).normalized * 14f);
+            }
+            yield return new WaitForSeconds(12f);
+            Destroy(gameObject);
         }
 
         public float CurrentSpeed => AgentReady ? _agent.velocity.magnitude : 0f;

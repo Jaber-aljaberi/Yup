@@ -4,7 +4,7 @@ using VoiceHorror.Gameplay.Noise;
 
 namespace VoiceHorror.UI
 {
-    /// <summary>Walkie-talkie subtitles from Mubarak at the lighthouse. Non-blocking, queued.</summary>
+    /// <summary>Non-blocking subtitles: the father's tape, voices in the dark, Jar Allah's cardboard. Speaker comes from the key prefix.</summary>
     public sealed class RadioView : MonoBehaviour
     {
         static RadioView _instance;
@@ -24,8 +24,16 @@ namespace VoiceHorror.UI
         void Awake() { if (_instance == null) _instance = this; }
         void OnDestroy() { if (_instance == this) _instance = null; }
 
-        /// <summary>True while a radio line is on screen (Mubarak's lantern flashes).</summary>
+        /// <summary>True while a line is on screen.</summary>
         public static bool IsSpeaking => _instance != null && _instance._current != null;
+
+        static string Speaker(string key)
+        {
+            int dot = key.IndexOf('.');
+            string k = "speaker." + (dot > 0 ? key.Substring(0, dot) : key);
+            string t = Loc.T(k);
+            return t == k ? Loc.T("speaker.radio") : t;
+        }
 
         public static void Say(string key)
         {
@@ -66,7 +74,7 @@ namespace VoiceHorror.UI
             var r = new Rect((Ui.W - w) / 2f, Ui.H - h - 150f, w, h);
             Ui.Panel(r, new Color(0.02f, 0.03f, 0.04f, 0.78f), false);
             Ui.Fill(Ui.Rtl ? new Rect(r.xMax - 4, r.y, 4, r.height) : new Rect(r.x, r.y, 4, r.height), Ui.Voice);
-            Ui.Text(new Rect(r.x + 30, r.y + 12, r.width - 60, 30), Loc.T("radio.name"), 20, TextAnchor.UpperLeft, Ui.Voice, true, false);
+            Ui.Text(new Rect(r.x + 30, r.y + 12, r.width - 60, 30), Speaker(_current), 20, TextAnchor.UpperLeft, Ui.Voice, true, false);
             Ui.Text(new Rect(r.x + 30, r.y + 48, r.width - 60, h - 56), text, 26);
         }
     }

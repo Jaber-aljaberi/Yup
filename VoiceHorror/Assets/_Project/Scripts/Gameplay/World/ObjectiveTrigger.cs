@@ -5,7 +5,7 @@ using VoiceHorror.UI;
 namespace VoiceHorror.Gameplay.World
 {
     /// <summary>
-    /// Trigger volume that advances the objective, optionally shows a radio line from Mubarak,
+    /// Trigger volume that advances the objective, optionally shows a subtitle line,
     /// and stores a checkpoint.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]

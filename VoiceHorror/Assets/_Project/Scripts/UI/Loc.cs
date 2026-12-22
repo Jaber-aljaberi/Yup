@@ -20,8 +20,8 @@ namespace VoiceHorror.UI
         static readonly Dictionary<string, string[]> Strings = new Dictionary<string, string[]>
         {
             // ---------------- Common
-            { "game.title", new[] { "الصمّة", "AL-SUMMAH" } },
-            { "game.tagline", new[] { "صوتك سلاحك… وصوتك يكشفك", "Your voice is your weapon… and your voice gives you away" } },
+            { "game.title", new[] { "الدحل", "AD-DAHL" } },
+            { "game.tagline", new[] { "إذا ناداك… لا ترد", "When it calls you… do not answer" } },
             { "btn.continue", new[] { "متابعة", "Continue" } },
             { "btn.start", new[] { "ابدأ", "Start" } },
             { "btn.retry", new[] { "إعادة", "Retry" } },
@@ -42,8 +42,8 @@ namespace VoiceHorror.UI
             // ---------------- Privacy notice (spec §9)
             { "privacy.title", new[] { "قبل ما نبدأ: اللعبة تسمعك", "Before we start: this game listens to you" } },
             { "privacy.body", new[] {
-                "هذي اللعبة تستخدم الميكروفون طول وقت اللعب. أي صوت عالي تسويه، المخلوقات تسمعه. والأسلحة تنطلق لما تغني أو تقول الأغنية أو العبارة اللي سجّلتها.\n\n• كل معالجة الصوت تصير على جهازك فقط. ما نرفع أي صوت ولا أي بيانات.\n• نحفظ ملامح رقمية من تسجيلاتك (شكل اللحن والإيقاع) مو الصوت نفسه، إلا إذا فعّلت \"احفظ تسجيلاتي\" من الإعدادات.\n• تقدر تحذف كل شي من الإعدادات في أي وقت.\n• اضغط مطوّلاً على V للكتم الفوري.",
-                "This game uses your microphone the whole time you play. Any loud sound you make, the creatures hear. Weapons fire when you sing or say the song or phrase you recorded.\n\n• All audio processing happens on your device. Nothing is ever uploaded.\n• We keep numeric features of your recordings (melody shape and rhythm), not the audio itself, unless you enable \"Keep my recordings\" in Settings.\n• You can delete everything from Settings at any time.\n• Hold V for instant mute." } },
+                "هذي اللعبة تستخدم الميكروفون طول وقت اللعب. أي صوت عالي تسويه، المخلوقات تسمعه. والأسلحة تنطلق لما تغني أو تقول الأغنية أو العبارة اللي سجّلتها.\n\n• كل معالجة الصوت تصير على جهازك فقط. ما نرفع أي صوت ولا أي بيانات.\n• نحفظ ملامح رقمية من تسجيلاتك (شكل اللحن والإيقاع) مو الصوت نفسه، إلا إذا فعّلت \"احفظ تسجيلاتي\" من الإعدادات.\n• وأنت تلعب، آخر كلماتك تبقى في الذاكرة المؤقتة عشان اللعبة ترجّعها لك بصوتك. ما تنحفظ في ملف، وتنمسح لما تقفل اللعبة.\n• تقدر تحذف كل شي من الإعدادات في أي وقت.\n• اضغط مطوّلاً على V للكتم الفوري.",
+                "This game uses your microphone the whole time you play. Any loud sound you make, the creatures hear. Weapons fire when you sing or say the song or phrase you recorded.\n\n• All audio processing happens on your device. Nothing is ever uploaded.\n• We keep numeric features of your recordings (melody shape and rhythm), not the audio itself, unless you enable \"Keep my recordings\" in Settings.\n• While you play, your last few words stay in temporary memory so the game can say them back in your voice. They are never saved to a file and are gone when you quit.\n• You can delete everything from Settings at any time.\n• Hold V for instant mute." } },
 
             // ---------------- Microphone
             { "mic.none", new[] { "ما فيه ميكروفون. وصّل ميكروفون ثم اضغط إعادة.", "No microphone found. Connect one, then press Retry." } },
@@ -57,7 +57,7 @@ namespace VoiceHorror.UI
             { "cal.intro", new[] { "نحتاج نعرف هدوء غرفتك وصوتك العادي والعالي، عشان نحكم على صوتك بعدل. ثلاث خطوات، عشر ثواني.", "We need to learn your room's silence and your normal and loud voice so we can judge you fairly. Three steps, ten seconds." } },
             { "cal.silence", new[] { "اسكت تماماً…", "Stay completely silent…" } },
             { "cal.talk", new[] { "اقرأ هذي الجملة بصوتك العادي:", "Read this sentence in your normal voice:" } },
-            { "cal.talk_line", new[] { "«البحر هادي الليلة، والمنارة تنادي من بعيد.»", "\"The sea is calm tonight, and the lighthouse calls from afar.\"" } },
+            { "cal.talk_line", new[] { "«الليل هادي في الصمّان، والقمر فوق الهجرة.»", "\"The night is calm over the desert, and the moon is above the village.\"" } },
             { "cal.loud", new[] { "الحين قلها بصوت عالي (مو صراخ):", "Now say it loudly (not a scream):" } },
             { "cal.loud_line", new[] { "«أنا هنا!»", "\"I am here!\"" } },
             { "cal.get_ready", new[] { "استعد…", "Get ready…" } },
@@ -68,8 +68,8 @@ namespace VoiceHorror.UI
             { "cal.loud_warn", new[] { "صوتك العالي قريب من العادي. بنكمل، بس جرّب ترفع صوتك أكثر لو أعدت.", "Your loud voice is close to your normal one. Continuing, but try louder if you redo it." } },
 
             // ---------------- Recording (spec §2.6)
-            { "rec.title", new[] { "مسجّل جدّك", "Grandfather's tape recorder" } },
-            { "rec.intro", new[] { "كل ذخيرة من ذخائر النهّام تحتاج صوتك. سجّل لكل سلاح أغنية أو دندنة أو عبارة — مرتين. بتحتاج تعيدها وأنت خايف، فاختار شي تحفظه.", "Each of the nahham's relics needs your voice. Record a song, hum or phrase for each weapon — twice. You'll have to repeat it while afraid, so pick something you know by heart." } },
+            { "rec.title", new[] { "مسجّل أبوك", "Your father's tape recorder" } },
+            { "rec.intro", new[] { "الدحل ياخذ الصوت اللي يخاف، وما يقدر على الصوت الموزون. سجّل لكل سلاح حداء أو دندنة أو كلمة، مرتين. بتعيدها وأنت خايف، فاختر شي تحفظه.", "The sinkhole takes a frightened voice and cannot touch a measured one. Record a chant, hum or word for each weapon, twice. You'll have to repeat it while afraid, so pick something you know by heart." } },
             { "rec.choose_type", new[] { "وش تبي تسجّل لهذا السلاح؟", "What will you record for this weapon?" } },
             { "rec.length", new[] { "الطول المسموح: {0:F1}–{1:F1} ثانية", "Allowed length: {0:F1}–{1:F1} s" } },
             { "rec.take", new[] { "التسجيل {0} من 2", "Take {0} of 2" } },
@@ -84,7 +84,7 @@ namespace VoiceHorror.UI
             { "rec.not_voiced", new[] { "ما سمعنا لحن واضح. دندن أو غنِّ بنغمة.", "We couldn't hear a clear melody. Hum or sing with a tune." } },
             { "rec.differ", new[] { "التسجيلين مختلفين ({0:F0}٪). أعد التسجيلين بنفس الطريقة.", "The two takes differ ({0:F0}%). Redo both the same way." } },
             { "rec.saved", new[] { "انحفظ! تشابه التسجيلين {0:F0}٪", "Saved! Takes match {0:F0}%" } },
-            { "rec.need_safe", new[] { "ما تقدر تسجّل إلا في بيت النهّام (المكان الآمن).", "You can only record in the nahham's house (safe room)." } },
+            { "rec.need_safe", new[] { "ما تقدر تعيد التسجيل إلا في بيت مناحي (المكان الآمن).", "You can only re-record in Manahi's house (safe room)." } },
             { "rec.streamer", new[] { "وضع البث: أغاني محمية قد تسبب مطالبات حقوق على البث. ننصح بدندنة أو عبارة خاصة.", "Streamer mode: copyrighted songs may trigger claims on your stream. Prefer a hum or a personal phrase." } },
             { "rec.weapon_n", new[] { "السلاح {0} من {1}", "Weapon {0} of {1}" } },
 
@@ -112,11 +112,21 @@ namespace VoiceHorror.UI
             { "hud.hint_fire", new[] { "زر يسار: أدِّ أغنية السلاح · 1/2/3 تبديل · V كتم", "LMB: perform weapon song · 1/2/3 switch · V mute" } },
             { "hud.objective", new[] { "الهدف", "Objective" } },
 
+            // ---------------- Speakers (prefix of a line's key)
+            { "speaker.radio", new[] { "شريط أبوك", "Your father's tape" } },
+            { "speaker.sign", new[] { "كرتونة جار الله", "Jar Allah's cardboard" } },
+            { "speaker.mother", new[] { "صوت من ورا الباب", "A voice behind the door" } },
+            { "speaker.caller", new[] { "من فوق المرقب", "From the watchtower" } },
+            { "speaker.father", new[] { "من تحت", "From below" } },
+            { "speaker.self", new[] { "نايف", "Nayef" } },
+            { "speaker.rec", new[] { "المسجّل", "Recorder" } },
+
             // ---------------- Prompts
             { "prompt.hide", new[] { "[E] اختبئ في الدولاب", "[E] Hide in the closet" } },
             { "prompt.leave_hiding", new[] { "[E] اطلع", "[E] Leave" } },
             { "prompt.play_tape", new[] { "[E] شغّل الشريط", "[E] Play the tape" } },
-            { "prompt.take_relic", new[] { "[E] خذ الذخيرة", "[E] Take the relic" } },
+            { "prompt.take_relic", new[] { "[E] خذه", "[E] Take it" } },
+            { "prompt.read_sign", new[] { "[E] اسأل الشايب", "[E] Ask the old man" } },
             { "prompt.record_here", new[] { "[E] سجّل أغاني الأسلحة", "[E] Record weapon songs" } },
 
             // ---------------- Pause / settings (spec §5)
@@ -136,10 +146,16 @@ namespace VoiceHorror.UI
             { "set.mute_hint", new[] { "كتم فوري: اضغط مطوّلاً على V (يُحتسب صمت).", "Instant mute: hold V (counts as silence)." } },
 
             // ---------------- End screens
-            { "end.dead_title", new[] { "سكتّي", "Silenced" } },
-            { "end.dead_body", new[] { "صار صوتك واحد من أصوات الجزيرة.", "Your voice became one more voice of the island." } },
-            { "end.win_title", new[] { "انكسرت الصمّة", "The Hush is broken" } },
-            { "end.win_body", new[] { "الموج يرجع يتكلم. لأول مرة من أربعين ليلة، الجزيرة تسمع صوت غير صوت الخوف.", "The waves speak again. For the first time in forty nights the island hears something other than fear." } },
+            { "end.dead_title", new[] { "صرت منهم", "One of them" } },
+            { "end.dead_body", new[] { "في آخر الصف مكان كان فاضي. الحين انملى.", "There was an empty place at the end of the row. Not any more." } },
+            { "end.win_title", new[] { "سكت الدحل", "The sinkhole is silent" } },
+            { "end.win_body", new[] { "كل الأفواه انسكرت.", "Every mouth has closed." } },
+            { "end.answered_title", new[] { "الرديد", "The Answer" } },
+            { "end.answered_body", new[] { "رديت عليه.\n\nالساحة نفسها. الصفين نفسهم، يتمايلون بالراحة. وفي آخر الصف مكان كان فاضي من عشرين سنة، وانملى.\n\nبعد شهر توقف سيارة عند المحطة القديمة. الراديو يشتغل لحاله. فيه صوت يقول كلمة وحدة.\nصوتك أنت.", "You answered.\n\nThe same square. The same two rows, swaying gently. At the end of the row, a place that stood empty for twenty years is filled.\n\nA month later a car stops at the old station. Its radio turns itself on. A voice says a single word.\nYours." } },
+            { "end.silent_title", new[] { "الفجر", "Dawn" } },
+            { "end.silent_body", new[] { "ما رديت.\n\nالصوت بكى، ثم ضحك، ثم سكت. طلعت والشمس طالعة.\n\nجار الله على كرسيه قدام المحطة، ميت من زمان. على الكرتونة في يده:\n«كان هو. سامحني.»\n\nوما تعرف مين يقصد.", "You did not answer.\n\nThe voice wept, then laughed, then stopped. You climbed out into sunlight.\n\nJar Allah is in his chair outside the station, long dead. On the cardboard in his hand:\n\"It was him. Forgive me.\"\n\nYou don't know who he meant." } },
+            { "end.sang_title", new[] { "السقيا", "The Watering" } },
+            { "end.sang_body", new[] { "ما رديت عليه. حديت له.\n\nالأفواه انسكرت وحدة وحدة، بهدوء، مثل ناس ناموا بعد تعب.\n\nقلت «يبه؟» بصوتك العادي. ولأول مرة من عشرين سنة، الدحل رجّع لك صداك.\nبس. صدى.", "You did not answer him. You sang to him.\n\nThe mouths closed one by one, gently, like people falling asleep after long work.\n\nYou said \"Father?\" in your ordinary voice. And for the first time in twenty years the sinkhole gave you back your echo.\nJust that. An echo." } },
             { "end.stats", new[] { "أفضل أداء: {0:F0} · أعلى خطر: {1:F0} · أشرطة: {2}/{3}", "Best performance: {0:F0} · Peak threat: {1:F0} · Tapes: {2}/{3}" } },
 
             // ---------------- Score lab (M1)

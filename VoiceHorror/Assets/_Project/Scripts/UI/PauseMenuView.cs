@@ -188,6 +188,7 @@ namespace VoiceHorror.UI
             if (Ui.Button(new Rect(x + 2 * (bw + 15), y, bw, bh), Loc.T("set.delete_all"), 20))
             {
                 Storage.DeleteAllRecordings();
+                Audio.VoiceEcho.Forget();
                 Toast(Loc.T("set.deleted"));
             }
             y += bh + 14;

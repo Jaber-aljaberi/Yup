@@ -23,6 +23,8 @@ namespace VoiceHorror.Gameplay.Creatures
         [Tooltip("Hunter spawns only once threat passes the panic threshold.")]
         public bool allowHunterSpawns = true;
         public bool directorEnabled = true;
+        [Tooltip("Points farther than this belong to another place in the same scene.")]
+        public float maxSpawnDistance = 120f;
 
         readonly List<CreatureBrain> _spawned = new List<CreatureBrain>();
         float _cooldown = 10f;
@@ -67,7 +69,7 @@ namespace VoiceHorror.Gameplay.Creatures
             {
                 if (sp == null) continue;
                 float dPlayer = Vector3.Distance(sp.position, playerPos);
-                if (dPlayer < minDist) continue;
+                if (dPlayer < minDist || dPlayer > maxSpawnDistance) continue; // another zone
                 float score = Vector3.Distance(sp.position, origin);
                 if (score < bestScore) { bestScore = score; best = sp; }
             }

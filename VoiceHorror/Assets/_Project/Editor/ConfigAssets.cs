@@ -31,13 +31,13 @@ namespace VoiceHorror.EditorTools
             {
                 tuning = Ensure<VoiceTuning>("VoiceTuning", _ => { }),
                 balance = Ensure<GameBalance>("GameBalance", _ => { }),
-                sadafa = Ensure<WeaponDefinition>("Weapon_Sadafa", SetupSadafa),
-                tar = Ensure<WeaponDefinition>("Weapon_Tar", SetupTar),
-                nafas = Ensure<WeaponDefinition>("Weapon_Nafas", SetupNafas),
-                maskut = Ensure<CreatureDefinition>("Creature_Maskut", SetupMaskut),
-                siluwa = Ensure<CreatureDefinition>("Creature_Siluwa", SetupSiluwa),
-                budaryah = Ensure<CreatureDefinition>("Creature_BuDaryah", SetupBuDaryah),
-                summah = Ensure<CreatureDefinition>("Creature_Summah", SetupSummah),
+                sadafa = Ensure<WeaponDefinition>("Weapon_Mishaab", SetupSadafa),
+                tar = Ensure<WeaponDefinition>("Weapon_SamriTar", SetupTar),
+                nafas = Ensure<WeaponDefinition>("Weapon_Kalima", SetupNafas),
+                maskut = Ensure<CreatureDefinition>("Creature_Radeed", SetupMaskut),
+                siluwa = Ensure<CreatureDefinition>("Creature_Wadha", SetupSiluwa),
+                budaryah = Ensure<CreatureDefinition>("Creature_Munadi", SetupBuDaryah),
+                summah = Ensure<CreatureDefinition>("Creature_FamAlDahl", SetupSummah),
             };
             AssetDatabase.SaveAssets();
             return b;
@@ -54,15 +54,15 @@ namespace VoiceHorror.EditorTools
             return asset;
         }
 
-        // ------------------------------------------------------------ Weapons (relics of the nahham)
+        // ------------------------------------------------------------ Weapons (ids are kept from the first draft so saved recordings still match)
 
         static void SetupSadafa(WeaponDefinition w)
         {
             w.id = "w_sadafa";
-            w.displayNameAr = "الصدفة";
-            w.displayNameEn = "The Shell";
-            w.loreAr = "صدفة محار كبيرة كان النهّام يغني فيها للغاصة تحت الماء. لحن قصير يطلع منها شعاع يخترق المسكوت.";
-            w.loreEn = "A great oyster shell the nahham sang into for the divers below. A short tune becomes a beam that pierces the Silenced.";
+            w.displayNameAr = "المشعاب";
+            w.displayNameEn = "The Camel Stick";
+            w.loreAr = "مشعاب أبوك. كان يحدي للإبل وهو على كتفه. حداء قصير موزون يطلع منه، والرديدة ما تقدر تردّ عليه.";
+            w.loreEn = "Your father's camel stick. He sang to the herd with it across his shoulders. A short, measured chant goes out from it, and the Answerers cannot answer.";
             w.recordingHintAr = "لحن قصير أو دندنة من ٢ إلى ٤ ثواني. مقطع تعرفه زين.";
             w.recordingHintEn = "A short tune or hum, 2 to 4 seconds. Something you know well.";
             w.referenceType = ReferenceType.Melody;
@@ -77,7 +77,7 @@ namespace VoiceHorror.EditorTools
             w.range = 22f;
             w.spread = 0.9f;
             w.color = new Color(0.45f, 0.9f, 1f);
-            w.unlockedAtStart = true;
+            w.unlockedAtStart = false;
             w.tier = 2;
         }
 
@@ -86,8 +86,8 @@ namespace VoiceHorror.EditorTools
             w.id = "w_tar";
             w.displayNameAr = "الطار";
             w.displayNameEn = "The Drum";
-            w.loreAr = "طار جلده من جلد الحوت، كان يضبط إيقاع المجاديف. أغنية طويلة تطلق موجة تكسر كل اللي حولك — وتسمعها الجزيرة كلها.";
-            w.loreEn = "A frame drum skinned with whale hide that kept the oars in time. A long song releases a wave that breaks everything around you — and the whole island hears it.";
+            w.loreAr = "طار السامري اللي كان في الساحة ذيك الليلة. أمك شالته معها. أغنية طويلة تطلع منه موجة تكسر كل اللي حولك، ويسمعها الدحل كله.";
+            w.loreEn = "The samri drum that was in the square that night. Your mother carried it away. A long song on it breaks everything around you, and the whole sinkhole hears it.";
             w.recordingHintAr = "أغنية أو مقطع طويل من ٥ إلى ٩ ثواني. هذا أقوى سلاح، وأخطرها.";
             w.recordingHintEn = "A song or long passage, 5 to 9 seconds. The strongest weapon, and the most dangerous.";
             w.referenceType = ReferenceType.Melody;
@@ -102,17 +102,17 @@ namespace VoiceHorror.EditorTools
             w.range = 12f;
             w.spread = 0f;
             w.color = new Color(1f, 0.72f, 0.3f);
-            w.unlockedAtStart = true;
+            w.unlockedAtStart = false;
             w.tier = 3;
         }
 
         static void SetupNafas(WeaponDefinition w)
         {
             w.id = "w_nafas";
-            w.displayNameAr = "النَّفَس";
-            w.displayNameEn = "The Breath";
-            w.loreAr = "مو أداة، كلمة. آخر شي علّمه النهّام لحفيدته: كلمة قصيرة تقولها فتدفعهم عنك لحظة.";
-            w.loreEn = "Not an object — a word. The last thing the nahham taught his granddaughter: a short word that pushes them back for a moment.";
+            w.displayNameAr = "الكلمة";
+            w.displayNameEn = "The Word";
+            w.loreAr = "مو أداة. كلمة وحدة تقولها وأنت واقف مكانك، فيوقفون. اخترها من عندك، بس لا تكون اسمك.";
+            w.loreEn = "Not an object. One word said standing still, and they stop. Choose your own, as long as it is not your name.";
             w.recordingHintAr = "كلمة أو عبارة قصيرة (أقل من ثانيتين ونص). اسم، دعاء، أي شي ما تنساه وأنت خايف.";
             w.recordingHintEn = "A short word or phrase (under 2.5 s). A name, a prayer, anything you won't forget when afraid.";
             w.referenceType = ReferenceType.Phrase;
@@ -127,7 +127,7 @@ namespace VoiceHorror.EditorTools
             w.range = 7f;
             w.spread = 40f;
             w.color = new Color(0.85f, 0.95f, 0.85f);
-            w.unlockedAtStart = false;
+            w.unlockedAtStart = true;
             w.tier = 1;
         }
 
@@ -136,12 +136,12 @@ namespace VoiceHorror.EditorTools
         static void SetupMaskut(CreatureDefinition c)
         {
             c.id = "c_maskut";
-            c.displayNameAr = "المسكوت";
-            c.displayNameEn = "The Silenced";
-            c.loreAr = "أهل الجزيرة بعد ليلة السكتة: عيون مطموسة وأفواه مخيّطة. يمشون على صوت أي نفَس.";
-            c.loreEn = "The islanders after the Night of the Hush: blind, mouths sewn shut. They walk toward any breath.";
+            c.displayNameAr = "الرديدة";
+            c.displayNameEn = "The Answerers";
+            c.loreAr = "صفّ السامري اللي يردّ على المغني. ما بقى منهم إلا الرد: يسمعون كلمتك ويرجّعونها لك بصوتك، ثم يجون لمكانها.";
+            c.loreEn = "The answering row of the samri. The answer is all that is left of them: they hear your words, give them back in your voice, then come to where you said them.";
             c.archetype = CreatureArchetype.Stalker;
-            c.maxHealth = 100f; c.height = 2.1f; c.radius = 0.4f;
+            c.maxHealth = 100f; c.height = 1.85f; c.radius = 0.4f;
             c.skinColor = new Color(0.6f, 0.56f, 0.5f); c.glowColor = new Color(0.9f, 0.85f, 0.6f);
             c.hearingMultiplier = 1f; c.huntConfirmSec = 0.8f; c.closeSenseRadius = 1.4f;
             c.wanderSpeed = 1.1f; c.investigateSpeed = 2.0f; c.huntSpeed = 3.4f;
@@ -152,12 +152,12 @@ namespace VoiceHorror.EditorTools
         static void SetupSiluwa(CreatureDefinition c)
         {
             c.id = "c_siluwa";
-            c.displayNameAr = "السعلوة";
-            c.displayNameEn = "The Si'luwa";
-            c.loreAr = "من حكايات العجايز. أسرع من المساكيت، تنقز لما تقرب، وتهرب إذا انجرحت… وترجع.";
-            c.loreEn = "From the old women's tales. Faster than the Silenced, she leaps when close, flees when wounded… and returns.";
+            c.displayNameAr = "وضحى";
+            c.displayNameEn = "Wadha";
+            c.loreAr = "أول من عطت الدحل صوتها، عشان ولدها يشرب. طالت، وصارت تمشي على أربع. تهمهم هجيني تعرفه. لا تضربها، غنّ لها.";
+            c.loreEn = "The first to give the sinkhole her voice, so her son could drink. She has grown long and runs on all fours, humming a tune you know. Do not strike her. Sing.";
             c.archetype = CreatureArchetype.Hunter;
-            c.maxHealth = 140f; c.height = 1.5f; c.radius = 0.45f;
+            c.maxHealth = 140f; c.height = 2.1f; c.radius = 0.45f;
             c.skinColor = new Color(0.32f, 0.26f, 0.22f); c.glowColor = new Color(0.85f, 0.95f, 1f);
             c.hearingMultiplier = 1.3f; c.huntConfirmSec = 0.5f; c.closeSenseRadius = 1.8f;
             c.wanderSpeed = 1.6f; c.investigateSpeed = 3.0f; c.huntSpeed = 4.6f;
@@ -170,12 +170,12 @@ namespace VoiceHorror.EditorTools
         static void SetupBuDaryah(CreatureDefinition c)
         {
             c.id = "c_budaryah";
-            c.displayNameAr = "بو درياه";
-            c.displayNameEn = "Bu Daryah";
-            c.loreAr = "كان يسحب البحّارة من سفنهم بندائه. الحين ساكن عند البير، ما يتحرك، يسمع أبعد من الكل، وإذا سمعك يصيح فيجون كلهم.";
-            c.loreEn = "He used to drag sailors from their ships with his call. Now he sits by the well, motionless, hearing farther than any — and when he hears you, he wails and they all come.";
+            c.displayNameAr = "سعد المنادي";
+            c.displayNameEn = "Saad the Caller";
+            c.loreAr = "كان ينادي على الضايعين من فوق المرقب. الحين ينادي الأسماء كلها، اسم ورا اسم. إذا سمعك صاح، ويجونك كلهم.";
+            c.loreEn = "He used to call to the lost from the watchtower. Now he calls every name, one after another. If he hears you he cries out, and they all come.";
             c.archetype = CreatureArchetype.Sentinel;
-            c.maxHealth = 160f; c.height = 3.2f; c.radius = 1.2f;
+            c.maxHealth = 160f; c.height = 2.4f; c.radius = 0.6f;
             c.skinColor = new Color(0.2f, 0.3f, 0.27f); c.glowColor = new Color(0.4f, 1f, 0.8f);
             c.hearingMultiplier = 2f; c.huntConfirmSec = 0.6f; c.closeSenseRadius = 0f;
             c.alertRadius = 45f; c.wailDuration = 1.8f; c.alertCooldown = 10f;
@@ -186,10 +186,10 @@ namespace VoiceHorror.EditorTools
         static void SetupSummah(CreatureDefinition c)
         {
             c.id = "c_summah";
-            c.displayNameAr = "الصمّة";
-            c.displayNameEn = "Al-Summah (The Hush)";
-            c.loreAr = "قلب السكوت. كتلة سودا ملفوفة بأفواه مخيّطة، كل فم صوت انسرق من الجزيرة. ما تنكسر إلا بأغنية كاملة.";
-            c.loreEn = "The heart of silence. A black mass ringed by sewn mouths, each a voice stolen from the island. Only a whole song breaks it.";
+            c.displayNameAr = "فم الدحل";
+            c.displayNameEn = "The Mouth of the Sinkhole";
+            c.loreAr = "الجدار اللي في آخر الدحل. كل وجه فيه واحد من الهجرة، وكل فم مفتوح على صوت مو صوته. ما يسكت إلا إذا أحد كمّل السامري للآخر.";
+            c.loreEn = "The wall at the bottom. Every face in it is someone from the village, every mouth open on a voice that is not its own. It falls silent only when someone finishes the samri.";
             c.archetype = CreatureArchetype.Heart;
             c.maxHealth = 450f; c.height = 4f; c.radius = 1.6f;
             c.skinColor = new Color(0.5f, 0.42f, 0.4f); c.glowColor = new Color(0.95f, 0.95f, 1f);

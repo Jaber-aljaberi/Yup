@@ -8,6 +8,18 @@ using VoiceHorror.Core;
 
 namespace VoiceHorror.Gameplay.Creatures
 {
+    /// <summary>What the brain and the gallery need from a creature's visual, whichever kind it is.</summary>
+    public interface ICreatureVisual
+    {
+        bool ExternalControl { get; set; }
+        CreatureBody.Pose ExternalPose { get; set; }
+        Vector3 ExternalLookTarget { get; set; }
+        void Flinch(float amount01);
+        void Strike();
+        void Dissolve();
+        void Revive();
+    }
+
     /// <summary>
     /// Procedural animation for every creature: foot-planting IK gait, per-state body language
     /// (blind listening, reaching hunt, recoil, wail, death collapse, dormant/waking), archetype
@@ -16,8 +28,12 @@ namespace VoiceHorror.Gameplay.Creatures
     /// </summary>
     [RequireComponent(typeof(ProceduralCharacter))]
     [DefaultExecutionOrder(100)]
-    public sealed class CreatureBody : MonoBehaviour
+    public sealed class CreatureBody : MonoBehaviour, ICreatureVisual
     {
+        bool ICreatureVisual.ExternalControl { get => externalControl; set => externalControl = value; }
+        Pose ICreatureVisual.ExternalPose { get => externalPose; set => externalPose = value; }
+        Vector3 ICreatureVisual.ExternalLookTarget { get => externalLookTarget; set => externalLookTarget = value; }
+
         public enum Pose { Idle, Listen, Hunt, Stagger, Flee, Wail, Dead, Dormant, Waking }
 
         [Header("External control (gallery / cutscenes)")]

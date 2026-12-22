@@ -6,7 +6,7 @@ using VoiceHorror.UI;
 
 namespace VoiceHorror.Gameplay.World
 {
-    /// <summary>One of the nahham's relics. Unlocks a weapon; the recording screen then asks for its song.</summary>
+    /// <summary>One of Manahi's relics. Unlocks a weapon; the recording screen then asks for its song.</summary>
     public sealed class WeaponPickup : MonoBehaviour, IInteractable
     {
         public string weaponId = "w_nafas";

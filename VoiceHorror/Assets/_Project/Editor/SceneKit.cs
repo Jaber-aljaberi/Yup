@@ -134,7 +134,7 @@ namespace VoiceHorror.EditorTools
             var cfg = go.AddComponent<GameConfig>();
             cfg.voiceTuning = Config.tuning;
             cfg.balance = Config.balance;
-            cfg.weapons = new List<WeaponDefinition> { Config.sadafa, Config.tar, Config.nafas };
+            cfg.weapons = new List<WeaponDefinition> { Config.nafas, Config.sadafa, Config.tar };
             cfg.creatures = new List<CreatureDefinition> { Config.maskut, Config.siluwa, Config.budaryah, Config.summah };
             cfg.effectMaterial = Fx;
             go.AddComponent<MicCapture>();
@@ -183,7 +183,7 @@ namespace VoiceHorror.EditorTools
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = go.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.03f, 0.04f, 0.05f);
             go.AddComponent<AudioListener>();
             go.transform.position = pos;
@@ -214,7 +214,7 @@ namespace VoiceHorror.EditorTools
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 250f;
             cam.fieldOfView = 70f;
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.02f, 0.03f, 0.04f);
             camGo.AddComponent<AudioListener>();
 
@@ -231,7 +231,7 @@ namespace VoiceHorror.EditorTools
 
             camGo.AddComponent<CameraFx>();
             var rig = camGo.AddComponent<FirstPersonRig>();
-            rig.palette = new CharacterPalette { skin = ReemSkin, cloth = Abaya, dark = CreatureDark, glow = CharGlow, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
+            rig.palette = new CharacterPalette { skin = ReemSkin, cloth = ThobeWhite, dark = CreatureDark, glow = CharGlow, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
 
             var pc = go.AddComponent<PlayerController>();
             pc.cameraPivot = head;
@@ -487,7 +487,7 @@ namespace VoiceHorror.EditorTools
             wood = Wood, metal = Metal, ghost = Ghost, shell = Bone,
         };
 
-        public CreatureBrain Creature(CreatureDefinition def, Vector3 pos, float yaw, Transform[] patrol = null, bool active = true, string name = null, int seed = 1, bool dormant = false)
+        public CreatureBrain Creature(CreatureDefinition def, Vector3 pos, float yaw, Transform[] patrol = null, bool active = true, string name = null, int seed = 1, bool dormant = false, Transform wall = null)
         {
             var go = new GameObject(name ?? def.displayNameEn);
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
@@ -504,8 +504,14 @@ namespace VoiceHorror.EditorTools
             brain.definition = def;
             brain.patrol = patrol;
             brain.startDormant = dormant;
-            CreatureBody.Build(go, def, CreaturePalette(def), seed);
-            if (def.archetype == CreatureArchetype.Heart)
+            bool mobile = def.archetype != CreatureArchetype.Sentinel && def.archetype != CreatureArchetype.Heart;
+            if (wall != null)
+            {
+                var breath = go.AddComponent<WallBreath>();
+                breath.wall = wall;
+            }
+            else if (!Sculpted(go, def, mobile, dormant)) CreatureBody.Build(go, def, CreaturePalette(def), seed);
+            if (def.archetype == CreatureArchetype.Heart && wall == null)
             {
                 var lightGo = new GameObject("HeartLight");
                 lightGo.transform.SetParent(go.transform, false);
@@ -520,7 +526,73 @@ namespace VoiceHorror.EditorTools
             return brain;
         }
     
-        // ------------------------------------------------------------ Story characters
+        /// <summary>Model name in Art/Characters and the ground speeds its Walk and Run clips were made for.</summary>
+        static bool Sculpted(GameObject go, CreatureDefinition def, bool mobile, bool kneelToo)
+        {
+            switch (def.id)
+            {
+                case "c_maskut": return Use(go, "Radeed", kneelToo ? "RadeedKneel" : null, mobile, 0.86f, 3.5f);
+                case "c_siluwa": return Use(go, "Siluwa", null, mobile, 1.32f, 4.05f);
+                case "c_budaryah": return Use(go, "Munadi", null, mobile, 0.86f, 3.5f);
+                default: return false;
+            }
+        }
+
+        static bool Use(GameObject go, string model, string kneel, bool mobile, float walk, float run)
+        {
+            if (!ArtKit.HasCharacter(model)) return false;
+            ArtKit.Body(go, model, kneel, mobile, walk, run);
+            return true;
+        }
+
+        // ------------------------------------------------------------ Story pieces
+
+        /// <summary>The moon: one directional light whose strength each zone sets through ZoneMood.</summary>
+        public void StoryNight(float moon, Color fog, float density, Color ambient)
+        {
+            NightLighting(moon);
+            RenderSettings.sun = Object.FindFirstObjectByType<Light>();
+            RenderSettings.sun.shadowBias = 0.04f;
+            RenderSettings.fogColor = fog;
+            RenderSettings.fogDensity = density;
+            RenderSettings.ambientLight = ambient;
+            RenderSettings.skybox = ArtKit.Sky();
+            QualitySettings.shadowDistance = Mathf.Max(QualitySettings.shadowDistance, 60f);
+        }
+
+        /// <summary>A cassette lying where somebody left it, with a faint green recorder light.</summary>
+        public TapeLog Cassette(string id, Vector3 pos)
+        {
+            var t = Tape(id, pos);
+            var stand = t.transform.parent.Find("Stand");
+            if (stand != null) Object.DestroyImmediate(stand.gameObject);
+            t.transform.localScale = new Vector3(0.16f, 0.03f, 0.1f);
+            t.transform.position = pos + Vector3.up * 0.03f;
+            t.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
+            // A target easier to look at than the cassette itself.
+            ((BoxCollider)t.GetComponent<Collider>()).size = new Vector3(3f, 12f, 4f);
+            return t;
+        }
+
+        /// <summary>A relic shown as the object itself (camel stick, drum) instead of a glowing ball.</summary>
+        public WeaponPickup Relic(string weaponId, Vector3 pos, string blueprint, Vector3 euler)
+        {
+            var p = Relic(weaponId, pos);
+            Object.DestroyImmediate(p.GetComponent<MeshRenderer>());
+            p.transform.localScale = Vector3.one;
+            ((SphereCollider)p.GetComponent<Collider>()).radius = 0.45f;
+            var prop = Character("Prop", blueprint, p.transform.position, 0f, HumanPalette(Bone, Cloth));
+            prop.transform.SetParent(p.transform, true);
+            prop.transform.localRotation = Quaternion.Euler(euler);
+            return p;
+        }
+
+        public HidingSpot HideAt(Vector3 pos, float yaw)
+        {
+            var spot = Closet(pos, yaw);
+            spot.name = "Wool screen (hiding spot)";
+            return spot;
+        }
 
         public CharacterPalette HumanPalette(Material skin, Material cloth) => new CharacterPalette
         {
@@ -539,36 +611,16 @@ namespace VoiceHorror.EditorTools
             return ch;
         }
 
-        /// <summary>The grandfather's singing echo.</summary>
-        public NahhamEcho Nahham(Vector3 pos, float yaw)
-        {
-            var ch = Character("Echo of Abdullah the Nahham", Blueprints.Nahham, pos, yaw, HumanPalette(ReemSkin, ThobeWhite));
-            ch.castShadows = false;
-            return ch.gameObject.AddComponent<NahhamEcho>();
-        }
-
-        /// <summary>Mubarak walking the lighthouse gallery.</summary>
-        public MubarakFigure Mubarak(Vector3 galleryCenter, float radius)
-        {
-            var ch = Character("Mubarak (lighthouse)", Blueprints.Mubarak, galleryCenter, 0f, HumanPalette(ReemSkin, ThobeWhite));
-            var f = ch.gameObject.AddComponent<MubarakFigure>();
-            f.galleryRadius = radius;
-            return f;
-        }
-
         /// <summary>A gallery exhibit: a creature driven by GalleryPuppet instead of AI.</summary>
         public GameObject Exhibit(CreatureDefinition def, Vector3 pos, float yaw, bool mobile, int seed = 1)
         {
             var go = new GameObject(def.displayNameEn + " (exhibit)");
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
-            CreatureBody.Build(go, def, CreaturePalette(def), seed);
+            if (!Sculpted(go, def, mobile, mobile)) CreatureBody.Build(go, def, CreaturePalette(def), seed);
             var p = go.AddComponent<GalleryPuppet>();
             p.definition = def;
             p.mobile = mobile;
             return go;
         }
-
-        public GameObject StaticHuman(string name, string blueprint, Vector3 pos, float yaw, Material skin, Material cloth)
-            => Character(name, blueprint, pos, yaw, HumanPalette(skin, cloth)).gameObject;
     }
 }

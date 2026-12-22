@@ -192,6 +192,43 @@ namespace VoiceHorror.Audio
             }
         }
 
+        static AudioClip _clap, _knock;
+
+        /// <summary>One slow handclap per 0.8 s beat (samri).</summary>
+        public static AudioClip Clap
+        {
+            get
+            {
+                if (_clap) return _clap;
+                uint s = 0x7731u; float lp = 0f;
+                _clap = Make("clap", 0.8f, (i, t) =>
+                {
+                    float n = Noise(ref s);
+                    lp += (n - lp) * 0.55f;
+                    float e = Mathf.Exp(-t * 55f) + 0.5f * Mathf.Exp(-Mathf.Abs(t - 0.011f) * 260f) + 0.12f * Mathf.Exp(-t * 11f);
+                    return (n - lp * 0.6f) * e * 0.7f;
+                });
+                return _clap;
+            }
+        }
+
+        /// <summary>A knuckle on an old plank door.</summary>
+        public static AudioClip Knock
+        {
+            get
+            {
+                if (_knock) return _knock;
+                uint s = 0x1A2Bu; float lp = 0f;
+                _knock = Make("knock", 0.4f, (i, t) =>
+                {
+                    lp += (Noise(ref s) - lp) * 0.2f;
+                    float body = Mathf.Sin(2f * Mathf.PI * 118f * t) * Mathf.Exp(-t * 22f) + 0.5f * Mathf.Sin(2f * Mathf.PI * 263f * t) * Mathf.Exp(-t * 38f);
+                    return body * 0.75f + lp * Mathf.Exp(-t * 90f);
+                });
+                return _knock;
+            }
+        }
+
         public static AudioClip Pickup => _pickup ? _pickup : _pickup = Make("pickup", 0.6f, (i, t) =>
         {
             float f = t < 0.15f ? 660f : 880f;
