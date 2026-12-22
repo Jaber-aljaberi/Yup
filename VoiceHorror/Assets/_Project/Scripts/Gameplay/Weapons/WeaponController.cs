@@ -248,7 +248,7 @@ namespace VoiceHorror.Gameplay.Weapons
                         if (dmg == null || !dmg.IsAlive || done.Contains(dmg)) continue;
                         Vector3 to = c.bounds.center - center;
                         if (def.delivery == WeaponDelivery.Cone && Vector3.Angle(dir, to) > def.spread) continue;
-                        if (NoiseBlocked(center, c.bounds.center)) continue;
+                        if (NoiseBlocked(center, c.bounds.center, dmg is World.SealedDoor ? 0.6f : 0f)) continue;
                         done.Add(dmg);
                         float falloff = def.delivery == WeaponDelivery.Shockwave ? Mathf.Lerp(1f, 0.5f, to.magnitude / def.range) : 1f;
                         dmg.TakeDamage(damage * falloff, center, def.tier, stagger);
@@ -258,12 +258,13 @@ namespace VoiceHorror.Gameplay.Weapons
             }
         }
 
-        bool NoiseBlocked(Vector3 a, Vector3 b)
+        /// <summary>slack: occluders this close to the target are the target itself (a mud seal muffles its own house).</summary>
+        bool NoiseBlocked(Vector3 a, Vector3 b, float slack)
         {
             Vector3 d = b - a;
             int n = Physics.RaycastNonAlloc(a, d.normalized, _rayHits, d.magnitude, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (_rayHits[i].collider.GetComponentInParent<Noise.Occluder>() != null) return true;
+                if (_rayHits[i].distance < d.magnitude - slack && _rayHits[i].collider.GetComponentInParent<Noise.Occluder>() != null) return true;
             return false;
         }
 

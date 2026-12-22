@@ -93,6 +93,12 @@ namespace VoiceHorror.Gameplay.Creatures
             StartCoroutine(Send(go.GetComponent<CreatureBrain>(), towards));
         }
 
+        /// <summary>Several stand up at once (the caller finished your name).</summary>
+        public void Rouse(int count, Vector3 towards)
+        {
+            for (int i = 0; i < count; i++) StandUp(towards);
+        }
+
         static IEnumerator Send(CreatureBrain brain, Vector3 to)
         {
             yield return new WaitForSeconds(0.8f);

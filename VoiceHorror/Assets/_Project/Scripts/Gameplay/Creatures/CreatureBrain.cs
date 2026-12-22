@@ -26,6 +26,14 @@ namespace VoiceHorror.Gameplay.Creatures
         [Tooltip("Loudness (0..1, 1 = Loud) needed to wake a dormant creature.")]
         public float wakeLoudness = 0.3f;
         public float wakeDuration = 1.6f;
+        [Header("Story control")]
+        [Tooltip("Story characters are never killed: at a tenth of their health they break away instead.")]
+        public bool cannotDie;
+        [Tooltip("Never attacks (somebody else is running this encounter).")]
+        public bool harmless;
+        public bool deaf;
+        public bool lungeAllowed = true;
+        public float speedScale = 1f;
 
         public State Current { get; private set; } = State.Idle;
         public float Health { get; private set; }
@@ -118,7 +126,9 @@ namespace VoiceHorror.Gameplay.Creatures
             StateChanged?.Invoke(s);
         }
 
-        float SpeedFor(State s)
+        float SpeedFor(State s) => BaseSpeed(s) * speedScale;
+
+        float BaseSpeed(State s)
         {
             switch (s)
             {
@@ -134,7 +144,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
         public void OnNoise(in NoiseEvent e, float effectiveRadius)
         {
-            if (Current == State.Dead || _calm) return;
+            if (Current == State.Dead || _calm || deaf) return;
 
             if (Current == State.Waking) return;
             if (Current == State.Dormant)
@@ -195,6 +205,14 @@ namespace VoiceHorror.Gameplay.Creatures
             var body = GetComponent<ICreatureVisual>();
             if (body != null) body.Flinch(dealt / Mathf.Max(1f, definition.maxHealth));
 
+            if (cannotDie && Health <= definition.maxHealth * 0.1f)
+            {
+                Health = definition.maxHealth * 0.5f;
+                LastHeardPosition = from;
+                SetState(IsMobile ? State.Flee : State.Stagger);
+                if (!IsMobile) _stateTimer = -1.5f;
+                return;
+            }
             if (Health <= 0f) { Die(); return; }
 
             LastHeardPosition = from;
@@ -280,13 +298,14 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void TryAttack()
         {
-            if (_player == null || _playerHealth == null || !_playerHealth.IsAlive || _attackTimer > 0f) return;
+            if (harmless || _player == null || _playerHealth == null || !_playerHealth.IsAlive || _attackTimer > 0f) return;
             if (Current == State.Stagger || Current == State.Flee || Current == State.Dormant || Current == State.Waking) return;
             float dist = Vector3.Distance(transform.position, _player.position);
             if (dist > definition.attackRange) return;
             var pc = PlayerController.Instance;
             // A hidden player is only found if they gave themselves away within the last second.
             if (pc != null && pc.IsHidden && TimeSinceHeard > 1f) return;
+            if (IsMobile && NoiseSystem.OcclusionFactor(transform.position, _player.position) < 0.99f) return; // not through a wall
             _attackTimer = definition.attackCooldown;
             _playerHealth.TakeDamage(definition.attackDamage, transform.position, 0, 0f);
             var body = GetComponent<ICreatureVisual>();
@@ -323,14 +342,14 @@ namespace VoiceHorror.Gameplay.Creatures
             if (definition.archetype == CreatureArchetype.Hunter && _player != null)
             {
                 float d = Vector3.Distance(transform.position, LastHeardPosition);
-                if (_lungeCooldown <= 0f && d < definition.lungeRange && TimeSinceHeard < 0.5f)
+                if (lungeAllowed && _lungeCooldown <= 0f && d < definition.lungeRange && TimeSinceHeard < 0.5f)
                 {
                     _lungeTimer = definition.lungeDuration;
                     _lungeCooldown = definition.lungeCooldown;
                 }
                 if (_lungeTimer > 0f) speed *= definition.lungeSpeedMultiplier;
             }
-            _agent.speed = speed;
+            _agent.speed = speed * speedScale;
             MoveTo(LastHeardPosition);
             bool arrived = !_agent.pathPending && _agent.remainingDistance < 1f;
             if (arrived && TimeSinceHeard > 1.5f) SetState(State.Search);
@@ -407,6 +426,28 @@ namespace VoiceHorror.Gameplay.Creatures
             LastHeardPosition = position;
             _lastHeardTime = Time.time;
             SetState(hunt ? State.Hunt : State.Investigate);
+        }
+
+        /// <summary>Keeps after a moving target without the start-up of a new hunt each time.</summary>
+        public void Track(Vector3 position)
+        {
+            if (Current == State.Dead || _calm) return;
+            LastHeardPosition = position;
+            _lastHeardTime = Time.time;
+            if (Current != State.Hunt) SetState(State.Hunt);
+        }
+
+        /// <summary>One cry, without calling the others.</summary>
+        public void Cry()
+        {
+            if (Current == State.Dead || _calm) return;
+            _voice.Stop();
+            _voice.Play();
+        }
+
+        public void Warp(Vector3 position)
+        {
+            if (AgentReady && NavMesh.SamplePosition(position, out var hit, 6f, NavMesh.AllAreas)) _agent.Warp(hit.position);
         }
 
         /// <summary>The song reached her: she stops hunting for good, stands a while, then walks off into the dark.</summary>

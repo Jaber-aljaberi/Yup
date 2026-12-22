@@ -21,6 +21,8 @@ namespace VoiceHorror.Gameplay.Player
     {
         public CharacterPalette palette = new CharacterPalette();
         public Light lanternLight;
+        /// <summary>What the dark leaves of the lantern (1 = all of it; the passages set this).</summary>
+        public static float LanternScale = 1f;
         public float lanternIntensity = 1.4f;
 
         ProceduralCharacter _arms, _lantern, _stick, _drum;
@@ -160,7 +162,7 @@ namespace VoiceHorror.Gameplay.Player
             if (lanternLight != null)
             {
                 float flicker = 0.9f + 0.1f * Mathf.PerlinNoise(t * 6f, 0.3f);
-                lanternLight.intensity = lanternIntensity * flicker * (1f + voice * 0.6f) * (1f - _hidden * 0.7f) * (1f - _dead);
+                lanternLight.intensity = LanternScale * lanternIntensity * flicker * (1f + voice * 0.6f) * (1f - _hidden * 0.7f) * (1f - _dead);
             }
             if (_relicLight != null)
             {

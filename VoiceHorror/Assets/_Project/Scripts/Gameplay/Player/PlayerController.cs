@@ -23,6 +23,9 @@ namespace VoiceHorror.Gameplay.Player
         public bool IsHidden => CurrentHidingSpot != null;
         public HidingSpot CurrentHidingSpot { get; set; }
         public Vector3 Velocity { get; private set; }
+        /// <summary>Above 0 while wading: ordinary and running steps are heard this far.</summary>
+        public float WadeWalkRadius { get; set; }
+        public float WadeSprintRadius { get; set; }
 
         CharacterController _cc;
         float _pitch;
@@ -109,13 +112,14 @@ namespace VoiceHorror.Gameplay.Player
             _stepSource.pitch = Random.Range(0.85f, 1.1f);
             _stepSource.volume = IsSprinting ? 0.5f : IsCrouching ? 0.08f : 0.2f;
             _stepSource.Play();
-            if (IsSprinting)
+            float heard = IsSprinting ? Mathf.Max(GameConfig.Balance.sprintFootstepRadius, WadeSprintRadius) : IsCrouching ? 0f : WadeWalkRadius;
+            if (heard > 0f)
             {
                 NoiseSystem.Emit(new NoiseEvent
                 {
                     position = transform.position,
                     target = transform.position,
-                    radius = GameConfig.Balance.sprintFootstepRadius,
+                    radius = heard,
                     loudness01 = 0.3f,
                     time = Time.time,
                     source = NoiseSource.PlayerFootsteps,

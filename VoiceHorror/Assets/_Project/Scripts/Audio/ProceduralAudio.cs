@@ -229,6 +229,53 @@ namespace VoiceHorror.Audio
             }
         }
 
+        static AudioClip _mortar, _crumble, _gust;
+
+        /// <summary>النجر: a brass pestle in a brass mortar.</summary>
+        public static AudioClip Mortar => _mortar ? _mortar : _mortar = Make("mortar", 1.6f, (i, t) =>
+        {
+            float s = Mathf.Sin(2f * Mathf.PI * 1180f * t) * Mathf.Exp(-t * 4.2f) + 0.7f * Mathf.Sin(2f * Mathf.PI * 1893f * t) * Mathf.Exp(-t * 5.5f)
+                    + 0.5f * Mathf.Sin(2f * Mathf.PI * 3170f * t) * Mathf.Exp(-t * 9f) + 0.9f * Mathf.Sin(2f * Mathf.PI * 210f * t) * Mathf.Exp(-t * 30f);
+            return s * 0.24f * Mathf.Min(1f, t * 900f);
+        });
+
+        /// <summary>Dry mud letting go of a door.</summary>
+        public static AudioClip Crumble
+        {
+            get
+            {
+                if (_crumble) return _crumble;
+                uint s = 0x51CEu; float lp = 0f, hit = 0f;
+                _crumble = Make("crumble", 2.2f, (i, t) =>
+                {
+                    float n = Noise(ref s);
+                    if (n > 0.9965f) hit = 1f;              // clods landing
+                    hit *= 0.9992f;
+                    lp += (n - lp) * 0.16f;
+                    return lp * (Mathf.Exp(-t * 2.4f) * 1.1f + hit * Mathf.Exp(-t * 1.2f) * 0.8f);
+                });
+                return _crumble;
+            }
+        }
+
+        /// <summary>One long gust in a tunnel (the cave breathing).</summary>
+        public static AudioClip Gust
+        {
+            get
+            {
+                if (_gust) return _gust;
+                uint s = 0x9E37u; float a = 0f, b = 0f;
+                _gust = Make("gust", 6f, (i, t) =>
+                {
+                    float n = Noise(ref s), k = Mathf.Sin(Mathf.PI * t / 6f);
+                    a += (n - a) * (0.01f + 0.05f * k);
+                    b += (a - b) * 0.2f;
+                    return b * k * 3.2f;
+                });
+                return _gust;
+            }
+        }
+
         public static AudioClip Pickup => _pickup ? _pickup : _pickup = Make("pickup", 0.6f, (i, t) =>
         {
             float f = t < 0.15f ? 660f : 880f;

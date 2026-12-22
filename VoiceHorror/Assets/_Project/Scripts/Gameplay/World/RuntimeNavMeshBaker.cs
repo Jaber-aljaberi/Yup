@@ -60,7 +60,7 @@ namespace VoiceHorror.Gameplay.World
                 var c = s.component;
                 if (c == null) return false;
                 if (c is Collider col && col.isTrigger) return true;
-                return c.GetComponentInParent<CreatureBrain>() != null || c.GetComponentInParent<PlayerController>() != null;
+                return c.GetComponentInParent<NavIgnore>() != null || c.GetComponentInParent<CreatureBrain>() != null || c.GetComponentInParent<PlayerController>() != null;
             });
 
             var settings = NavMesh.GetSettingsByID(agentTypeId);
