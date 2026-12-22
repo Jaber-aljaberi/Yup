@@ -124,6 +124,9 @@ namespace VoiceHorror.EditorTools
             public float Yaw(string n) => Rot(n).eulerAngles.y;
         }
 
+        /// <summary>Doors, seals and house things that story scripts move (exported on their own, see KEEP_ in export_worlds.py).</summary>
+        static readonly string[] Moving = { "LEAF", "SEAL", "THREAD", "CRADLE", "BLANKET", "PESTLE", "FALLEN" };
+
         public static bool HasWorld(string name) => File.Exists($"{WorldDir}/{name}.fbx") && File.Exists($"{WorldDir}/{name}.json");
 
         /// <summary>
@@ -167,7 +170,9 @@ namespace VoiceHorror.EditorTools
                 r.sharedMaterials = ms;
                 bool lit = n.Contains("Flame") || n.Contains("Glass") || n.Contains("Water");
                 r.shadowCastingMode = lit ? ShadowCastingMode.Off : ShadowCastingMode.TwoSided; // walls keep the moon out from both sides
-                r.gameObject.isStatic = true;
+                bool moves = Array.Exists(Moving, n.Contains);
+                r.gameObject.isStatic = !moves;
+                if (moves) r.gameObject.AddComponent<NavIgnore>(); // doors open later: the NavMesh goes through them
             }
             foreach (var l in file.lights) if (w.Has(l.name)) AddLight(w, l);
             return w;

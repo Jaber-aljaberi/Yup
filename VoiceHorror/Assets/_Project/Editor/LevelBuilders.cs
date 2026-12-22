@@ -4,8 +4,10 @@ using UnityEngine;
 using VoiceHorror.Art;
 using VoiceHorror.Core;
 using VoiceHorror.Gameplay.Creatures;
+using VoiceHorror.Gameplay.Puzzles;
 using VoiceHorror.Gameplay.Weapons;
 using VoiceHorror.Gameplay.World;
+using VoiceHorror.Persistence;
 using VoiceHorror.UI;
 
 namespace VoiceHorror.EditorTools
@@ -156,12 +158,12 @@ namespace VoiceHorror.EditorTools
 
         // ================================================================ M4 — «الدحل» (docs/STORY.md)
 
-        static readonly Vector3 StationAt = Vector3.zero, HijraAt = new Vector3(400f, 0f, 0f), DahlAt = new Vector3(800f, 0f, 0f);
+        static readonly Vector3 StationAt = Vector3.zero, HijraAt = new Vector3(400f, 0f, 0f), DahlAt = new Vector3(800f, 0f, 0f), NakhlAt = new Vector3(1200f, 0f, 0f), MasaribAt = new Vector3(1600f, 0f, 0f);
         static readonly Color NightFog = new Color(0.020f, 0.026f, 0.040f), NightAmbient = new Color(0.075f, 0.088f, 0.125f);
 
         static bool HasWorlds()
         {
-            if (ArtKit.HasWorld("Station") && ArtKit.HasWorld("Hijra") && ArtKit.HasWorld("Dahl")) return true;
+            if (System.Array.TrueForAll(new[] { "Station", "Hijra", "Nakhl", "Masarib", "Dahl" }, ArtKit.HasWorld)) return true;
             Debug.LogError("[VoiceHorror] Assets/_Project/Art/Worlds is incomplete. Pull the repository again (the FBX, JSON and Textures are committed), or export them with tools/blender/export_worlds.py.");
             return false;
         }
@@ -176,7 +178,7 @@ namespace VoiceHorror.EditorTools
             z.moon = moon;
         }
 
-        static ZoneGate Gate(SceneKit k, ArtKit.World from, string exit, Vector3 size, ArtKit.World to, string objective)
+        static ZoneGate Gate(SceneKit k, ArtKit.World from, string exit, Vector3 size, ArtKit.World to, string objective, string arrival = "SPAWN_player")
         {
             var go = new GameObject("Gate to " + to.root.name);
             go.transform.SetParent(k.Geometry, false);
@@ -187,7 +189,7 @@ namespace VoiceHorror.EditorTools
             var g = go.AddComponent<ZoneGate>();
             var spawn = new GameObject("Arrival").transform;
             spawn.SetParent(go.transform, false);
-            spawn.SetPositionAndRotation(to.Pos("SPAWN_player") + Vector3.up * 0.1f, to.Rot("SPAWN_player"));
+            spawn.SetPositionAndRotation(to.Pos(arrival) + Vector3.up * 0.1f, to.Rot(arrival));
             g.destination = spawn;
             g.objectiveKey = objective;
             return g;
@@ -219,6 +221,93 @@ namespace VoiceHorror.EditorTools
             return w;
         }
 
+        // ---------------------------------------------------------------- Story pieces
+
+        static T Spot<T>(SceneKit k, string name, Vector3 at, float radius) where T : Component
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(k.Geometry, false);
+            go.transform.position = at;
+            var c = go.AddComponent<SphereCollider>();
+            c.isTrigger = true;
+            c.radius = radius;
+            return go.AddComponent<T>();
+        }
+
+        static T Puzzle<T>(SceneKit k, ArtKit.World w, string id, string flag, string begin, string done) where T : VoicePuzzle
+        {
+            var p = Spot<T>(k, "Puzzle " + id, w.Pos("PUZ_" + id), 0.55f);
+            p.flag = flag;
+            p.titleKey = "puz." + id;
+            p.voice = w["VOICE_" + id];
+            p.beginLines = new[] { begin };
+            p.solvedLines = new[] { done };
+            return p;
+        }
+
+        static Evidence Paper(SceneKit k, ArtKit.World w, int n)
+        {
+            var e = Spot<Evidence>(k, "Evidence " + n, w.Pos("EV_" + n), 0.32f);
+            e.id = "ev_" + n;
+            return e;
+        }
+
+        /// <summary>A door closed with mud from the outside. The solid box in front of it is what a song hits.</summary>
+        static SealedDoor Sealed(SceneKit k, ArtKit.World w, string id, string flag)
+        {
+            var seal = w["OC_SEAL_" + id];
+            var b = seal.GetComponent<Renderer>().bounds;
+            var go = new GameObject("Sealed door " + id);
+            go.transform.SetParent(k.Geometry, false);
+            go.transform.position = new Vector3(b.center.x, b.min.y, b.center.z);
+            var box = go.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, b.extents.y, 0f);
+            box.size = b.size + new Vector3(0.12f, 0f, 0.12f);
+            go.AddComponent<NavIgnore>();
+            var d = go.AddComponent<SealedDoor>();
+            d.seal = seal;
+            d.flag = flag;
+            if (w.Has("CO_LEAF_" + id)) { d.leaf = w["CO_LEAF_" + id]; d.hinge = w["HINGE_" + id]; }
+            return d;
+        }
+
+        static KeyDoor Locked(ArtKit.World w, string id, string key, string flag, string lockedLine)
+        {
+            var leaf = w["CO_LEAF_" + id];
+            var d = leaf.gameObject.AddComponent<KeyDoor>();
+            d.leaf = leaf;
+            d.hinge = w["HINGE_" + id];
+            d.keyFlag = key;
+            d.flag = flag;
+            d.lockedKey = lockedLine;
+            return d;
+        }
+
+        /// <summary>A Najdi wooden key: a flat bar with pegs, and a small glint so it can be found.</summary>
+        static StoryPickup Key(SceneKit k, string name, Vector3 at, string flag, string line)
+        {
+            var p = Spot<StoryPickup>(k, name, at + Vector3.up * 0.04f, 0.4f);
+            p.flag = flag;
+            p.lineKey = line;
+            void Part(Vector3 c, Vector3 s)
+            {
+                var g = k.Box("Key part", Vector3.zero, s, k.Wood, false, p.transform);
+                Object.DestroyImmediate(g.GetComponent<Collider>());
+                g.transform.localPosition = c;
+                g.isStatic = false;
+            }
+            Part(Vector3.zero, new Vector3(0.26f, 0.025f, 0.035f));
+            for (int i = 0; i < 3; i++) Part(new Vector3(0.05f + i * 0.03f, 0.025f, 0f), new Vector3(0.01f, 0.03f, 0.01f));
+            var l = new GameObject("Glint").AddComponent<Light>();
+            l.transform.SetParent(p.transform, false);
+            l.transform.localPosition = Vector3.up * 0.25f;
+            l.type = LightType.Point;
+            l.range = 1.6f;
+            l.intensity = 0.9f;
+            l.color = new Color(1f, 0.85f, 0.55f);
+            return p;
+        }
+
         public static void VerticalSlice(bool prompt)
         {
             if (!HasWorlds()) return;
@@ -228,9 +317,13 @@ namespace VoiceHorror.EditorTools
             var station = ArtKit.Place("Station", StationAt, k.Geometry);
             var hijra = ArtKit.Place("Hijra", HijraAt, k.Geometry);
             var dahl = ArtKit.Place("Dahl", DahlAt, k.Geometry);
+            var nakhl = ArtKit.Place("Nakhl", NakhlAt, k.Geometry);
+            var masarib = ArtKit.Place("Masarib", MasaribAt, k.Geometry);
             Mood(StationAt, NightFog, 0.012f, NightAmbient, 0.32f);
             Mood(HijraAt, NightFog, 0.017f, NightAmbient, 0.34f);
             Mood(DahlAt, new Color(0.012f, 0.010f, 0.012f), 0.030f, new Color(0.030f, 0.028f, 0.034f), 0f);
+            Mood(NakhlAt + Vector3.forward * 40f, new Color(0.018f, 0.024f, 0.036f), 0.020f, new Color(0.070f, 0.084f, 0.120f), 0.36f);
+            Mood(MasaribAt, new Color(0.004f, 0.005f, 0.007f), 0.022f, new Color(0.008f, 0.009f, 0.012f), 0f);
             Vector3 Up(Vector3 p, float h) => p + Vector3.up * h;
 
             // ---------------- 1. The station: an old man who will not speak
@@ -251,19 +344,54 @@ namespace VoiceHorror.EditorTools
             k.Cassette("tape_04", hijra.Pos("TAPE_04"));
             k.Cassette("tape_05", hijra.Pos("TAPE_05"));
             k.Trigger("gate", Up(hijra.Pos("TRIG_gate"), 1.5f), new Vector3(7f, 3f, 1.2f), "", "radio.gate");
-            k.Trigger("house", Up(hijra.Pos("TRIG_house"), 1.5f), new Vector3(2.4f, 3f, 2.4f), "obj.take_mishaab", "radio.house");
-            k.Trigger("square", Up(hijra.Pos("TRIG_square"), 1.5f), new Vector3(20f, 3f, 1.2f), "obj.cross_square", "caller.names");
-            k.Trigger("alley", Up(hijra.Pos("TRIG_alley"), 1.5f), new Vector3(5f, 3f, 1.2f), "obj.alley", "radio.alley");
-            k.Trigger("pit", Up(hijra.Pos("TRIG_pit"), 1.5f), new Vector3(18f, 3f, 1.2f), "obj.reach_dahl", "radio.pit");
+            // Objectives in the village come from StoryGuide: the houses can be opened in any order.
+            k.Trigger("house", Up(hijra.Pos("TRIG_house"), 1.5f), new Vector3(2.4f, 3f, 2.4f), "", "radio.house");
+            k.Trigger("square", Up(hijra.Pos("TRIG_square"), 1.5f), new Vector3(20f, 3f, 1.2f), "", "caller.names").unlessFlag = StoryProgress.Caller;
+            k.Trigger("square whisper", Up(hijra.Pos("TRIG_square"), 1.5f), new Vector3(20f, 3f, 1.2f), "", "self.square_whisper", false);
+            k.Trigger("alley", Up(hijra.Pos("TRIG_alley"), 1.5f), new Vector3(5f, 3f, 1.2f), "", "radio.alley");
+            k.Trigger("drag", Up(Vector3.Lerp(hijra.Pos("TRIG_alley"), hijra.Pos("TRIG_pit"), 0.6f), 1.5f), new Vector3(8f, 3f, 1.2f), "", "radio.drag").unlessFlag = StoryProgress.Drum;
+            k.Trigger("pit", Up(hijra.Pos("TRIG_pit"), 1.5f), new Vector3(18f, 3f, 1.2f), "", "radio.pit");
             k.Relic("w_sadafa", hijra.Pos("RELIC_mishaab"), Blueprints.PropStick, new Vector3(0f, 0f, 14f));
             k.SafeRoomVolume(hijra.Pos("SAFE_house"), new Vector3(7.8f, 3f, 9.6f));
             for (int i = 0; hijra.Has("HIDE_" + i); i++) k.HideAt(hijra.Pos("HIDE_" + i), i * 90f);
 
             k.Creature(k.Config.maskut, hijra.Pos("PATROL_b0"), 90f, new[] { hijra["PATROL_b0"], hijra["PATROL_b1"], hijra["PATROL_b2"], hijra["PATROL_b3"] }, true, "Radeed (square)");
-            k.Creature(k.Config.budaryah, hijra.Pos("CREATURE_munadi"), hijra.Yaw("CREATURE_munadi"), null, true, "Saad the Caller (watchtower)");
+            var saad = k.Creature(k.Config.budaryah, hijra.Pos("CREATURE_munadi"), hijra.Yaw("CREATURE_munadi"), null, true, "Saad the Caller (watchtower)");
             var wadha = k.Creature(k.Config.siluwa, hijra.Pos("CREATURE_siluwa"), hijra.Yaw("CREATURE_siluwa"), new[] { hijra["PATROL_c0"], hijra["PATROL_c1"] }, true, "Wadha (alley)");
             Sound(wadha.gameObject, WorldSound.Kind.Hum, 0.3f, 1.5f, 20f); // the hujaini, high above your head
-            wadha.gameObject.AddComponent<SiluwaMercy>().gift = k.Relic("w_tar", hijra.Pos("RELIC_tar"), Blueprints.PropDrum, new Vector3(70f, 0f, 0f)).gameObject;
+
+            // Three families, each in the last thing they were doing.
+            foreach (var h in new[] { "saud", "muznah", "fahd" }) Sealed(k, hijra, h, "open_" + h);
+            var rhythm = Puzzle<RhythmPuzzle>(k, hijra, "saud", StoryProgress.Saud, "saud.begin", "saud.done");
+            rhythm.pestle = hijra["NC_PESTLE"];
+            var ladder = Puzzle<LadderPuzzle>(k, hijra, "muznah", StoryProgress.Muznah, "muznah.begin", "muznah.done");
+            ladder.threads = new[] { hijra["NC_THREAD_0"], hijra["NC_THREAD_1"], hijra["NC_THREAD_2"] };
+            ladder.cradle = hijra["NC_CRADLE"];
+            var hush = Puzzle<HushPuzzle>(k, hijra, "fahd", StoryProgress.Fahd, "fahd.begin", "fahd.found");
+            hush.blanket = hijra["CO_BLANKET"];
+            k.HideAt(hijra.Pos("HIDE_fahd"), hijra.Yaw("HIDE_fahd"));
+            k.Cassette("tape_07", hijra.Pos("TAPE_07"));
+            Paper(k, hijra, 1); Paper(k, hijra, 2); Paper(k, hijra, 3);
+
+            // With all three asleep the mud falls from the watchtower's stair.
+            var tower = Sealed(k, hijra, "tower", "");
+            tower.openAtHouses = 3;
+            tower.openedLine = "self.tower_opens";
+            k.Cassette("tape_08", hijra.Pos("TAPE_08"));
+            var duel = saad.gameObject.AddComponent<CallerDuel>();
+            duel.platform = hijra["TOWER_top"];
+            duel.key = Key(k, "Emir's key", Vector3.Lerp(hijra.Pos("TOWER_top"), hijra.Pos("CREATURE_munadi"), 0.4f), StoryProgress.EmirKey, "self.got_emir_key").gameObject;
+
+            // The emir's house keeps the key to the alley and the truth about the man at the station.
+            Locked(hijra, "emir", StoryProgress.EmirKey, "open_emir", "self.emir_locked");
+            var emir = Puzzle<WhisperPuzzle>(k, hijra, "emir", StoryProgress.Emir, "emir.begin", "emir.done");
+            emir.reveal = new[] { Paper(k, hijra, 4).gameObject, Key(k, "Alley key", hijra.Pos("KEY_alley"), StoryProgress.AlleyKey, "self.got_alley_key").gameObject };
+            var alley = Locked(hijra, "alley", StoryProgress.AlleyKey, "gate_alley", "self.alley_locked");
+            var glimpse = new GameObject("Wadha glimpse").AddComponent<WadhaGlimpse>();
+            glimpse.transform.SetParent(k.Geometry, false);
+            glimpse.wadha = wadha;
+            glimpse.gate = alley;
+            glimpse.runTo = hijra["EXIT_nakhl"];
 
             var knock = new GameObject("The Knock").AddComponent<DoorKnock>();
             knock.transform.SetParent(k.Geometry, false);
@@ -298,11 +426,91 @@ namespace VoiceHorror.EditorTools
             chorus.standingTemplate = radeedT.gameObject;
             chorus.midPoint = hijra["TRIG_mid"];
 
-            var down = Gate(k, hijra, "EXIT_dahl", new Vector3(10f, 3f, 10f), dahl, "obj.break_wall");
+            duel.chorus = chorus;
+
+            Gate(k, hijra, "EXIT_nakhl", new Vector3(2.4f, 3f, 3.2f), nakhl, "obj.raise_drum");
+            var down = Gate(k, hijra, "EXIT_dahl", new Vector3(10f, 3f, 10f), masarib, "obj.maze_echo");
             down.requiredWeaponId = "w_tar";
             down.missingKey = "self.no_drum";
 
-            // ---------------- 3. The sinkhole
+            // ---------------- 3. The palms: the drum, the well, and the one who hid it
+            k.Trigger("palms", Up(nakhl.Pos("TRIG_nakhl"), 1.5f), new Vector3(20f, 3f, 1.2f), "", "radio.palms");
+            k.Trigger("well", Up(nakhl.Pos("TRIG_well"), 1.5f), new Vector3(20f, 3f, 1.2f), "", "radio.well").unlessFlag = StoryProgress.Drum;
+            k.Cassette("tape_09", nakhl.Pos("TAPE_09"));
+            Paper(k, nakhl, 5);
+            for (int i = 0; nakhl.Has("HIDE_" + i); i++) k.HideAt(nakhl.Pos("HIDE_" + i), 40f + i * 110f);
+            k.Creature(k.Config.maskut, nakhl.Pos("PATROL_n0"), 0f, new[] { nakhl["PATROL_n0"], nakhl["PATROL_n1"], nakhl["PATROL_n2"], nakhl["PATROL_n3"] }, true, "Radeed (palms)");
+            var well = Spot<WellPuzzle>(k, "Puzzle well", Up(nakhl.Pos("PUZ_well"), 1f), 0.8f);
+            well.flag = StoryProgress.Drum;
+            well.titleKey = "puz.drum";
+            well.promptKey = "prompt.well";
+            well.beginLines = new string[0];
+            well.leaveDistance = 4f;
+            well.throwPoints = new[] { nakhl["THROW_0"], nakhl["THROW_1"], nakhl["THROW_2"] };
+            well.drum = k.Relic("w_tar", nakhl.Pos("RELIC_tar"), Blueprints.PropDrum, new Vector3(70f, 0f, 0f)).gameObject;
+            var wellMid = nakhl.Pos("PUZ_well") + (nakhl.Pos("PUZ_well") - nakhl.Pos("TRIG_well")).normalized * 1.25f;
+            var rope = k.Cylinder("Rope and bucket", Vector3.zero, 0.16f, 0.3f, k.Wood);
+            Object.DestroyImmediate(rope.GetComponent<Collider>());
+            rope.isStatic = false;
+            well.load = rope.transform;
+            well.loadBottom = wellMid + Vector3.down * 2.5f;
+            well.loadTop = wellMid + Vector3.up * 0.9f;
+            rope.transform.position = well.loadBottom;
+
+            var hunter = k.Creature(k.Config.siluwa, nakhl.Pos("CREATURE_wadha"), nakhl.Yaw("CREATURE_wadha"), null, true, "Wadha (palms)");
+            Sound(hunter.gameObject, WorldSound.Kind.Hum, 0.3f, 1.5f, 24f);
+            var chase = new GameObject("The Chase").AddComponent<WadhaChase>();
+            chase.transform.SetParent(k.Geometry, false);
+            chase.transform.position = nakhl.Pos("PUZ_well");
+            chase.wadha = hunter;
+            chase.well = nakhl["PUZ_well"];
+            chase.pen = nakhl["PEN"];
+            chase.fallenPalm = nakhl["CO_FALLEN"];
+            chase.exit = Gate(k, nakhl, "EXIT_hijra", new Vector3(3f, 3f, 1.4f), hijra, "obj.reach_dahl", "SPAWN_pit").gameObject;
+            chase.exitGate = k.Box("Pen gate", Up(Vector3.MoveTowards(nakhl.Pos("EXIT_hijra"), nakhl.Pos("PEN"), 0.35f), 1.2f), new Vector3(2.6f, 2.5f, 0.12f), k.DarkWood);
+            chase.exitGate.isStatic = false;
+
+            // ---------------- 4. The passages: three storeys, seen by voice
+            var cave = masarib.bounds;
+            var sight = new GameObject("Echo sight").AddComponent<EchoSight>();
+            sight.transform.SetParent(k.Geometry, false);
+            sight.area = new Bounds(cave.center, cave.size + Vector3.one * 6f);
+            Bounds Storey(float low, float high)
+            {
+                var b = new Bounds();
+                float y0 = masarib.root.position.y;
+                b.SetMinMax(new Vector3(cave.min.x - 3f, y0 + low, cave.min.z - 3f), new Vector3(cave.max.x + 3f, y0 + high, cave.max.z + 3f));
+                return b;
+            }
+            for (int i = 0; masarib.Has("FORK_" + i); i++)
+            {
+                var fork = new GameObject("Fork " + i).AddComponent<EchoFork>();
+                fork.transform.SetParent(k.Geometry, false);
+                fork.transform.position = masarib.Pos("FORK_" + i);
+                var ends = new List<Transform>();
+                for (int e = 0; masarib.Has($"FORK_{i}_END_{e}"); e++) ends.Add(masarib[$"FORK_{i}_END_{e}"]);
+                fork.deadEnds = ends.ToArray();
+                fork.callsByItself = fork.transform.position.y < masarib.root.position.y - 4f;
+            }
+            k.Trigger("maze", Up(masarib.Pos("SPAWN_player"), 1.5f), new Vector3(5f, 3f, 5f), "obj.maze_echo", "radio.maze", false);
+            k.Trigger("water", Up(masarib.Pos("LEVEL_2"), 1.2f), new Vector3(6f, 3f, 6f), "obj.maze_water", "radio.water");
+            k.Trigger("breath", Up(masarib.Pos("LEVEL_3"), 1.2f), new Vector3(6f, 3f, 6f), "obj.maze_breath", "");
+            var wade = new GameObject("Black water").AddComponent<WadeZone>();
+            wade.transform.SetParent(k.Geometry, false);
+            wade.area = Storey(-7.6f, -6.3f);
+            var under = new List<CreatureBrain>();
+            for (int lvl = 1; lvl <= 3; lvl++)
+                under.Add(k.Creature(k.Config.maskut, masarib.Pos($"PATROL_{lvl}0"), 0f, new[] { masarib[$"PATROL_{lvl}0"], masarib[$"PATROL_{lvl}1"], masarib[$"PATROL_{lvl}2"] }, true, "Radeed (storey " + lvl + ")"));
+            var breath = new GameObject("The breath").AddComponent<CaveBreath>();
+            breath.transform.SetParent(k.Geometry, false);
+            breath.area = Storey(-17f, -12.6f);
+            breath.mouth = masarib["EXIT_dahl"];
+            breath.listeners = new[] { under[2] };
+            k.Cassette("tape_10", masarib.Pos("TAPE_10"));
+            Paper(k, masarib, 6);
+            Gate(k, masarib, "EXIT_dahl", new Vector3(3.5f, 3f, 3.5f), dahl, "obj.break_wall");
+
+            // ---------------- 5. The sinkhole
             k.Cassette("tape_06", dahl.Pos("TAPE_06"));
             var wall = dahl["OC_FamAlDahl"];
             // The wall breathes, so its collider lives on a copy that does not move.
@@ -331,7 +539,11 @@ namespace VoiceHorror.EditorTools
             var sys = k.Systems(SceneMode.VerticalSlice, true, true, true);
             sys.AddComponent<Audio.VoiceEcho>();
             sys.AddComponent<FinalCall>();
-            sys.GetComponent<RuntimeNavMeshBaker>().zones = new[] { NavBounds(hijra, 3.5f), NavBounds(dahl, 3.5f) };
+            sys.GetComponent<RuntimeNavMeshBaker>().zones = new[] { NavBounds(hijra, 3.5f), NavBounds(nakhl, 3.5f), Storey(-17f, 3f), NavBounds(dahl, 3.5f) };
+            var guide = sys.AddComponent<StoryGuide>();
+            guide.village = hijra.root;
+            guide.palms = nakhl.root;
+            guide.fatherHouse = hijra["SAFE_house"];
             var flow = sys.GetComponent<GameFlow>();
             flow.introKey = "intro.card";
             flow.startObjectiveKey = "obj.ask_keeper";
@@ -341,7 +553,7 @@ namespace VoiceHorror.EditorTools
             director.hunterTemplate = siluwaT.gameObject;
             director.allowHunterSpawns = false; // there is only one Wadha
             var points = new List<Transform>();
-            foreach (var w in new[] { hijra, dahl })
+            foreach (var w in new[] { hijra, nakhl, masarib, dahl })
                 for (int i = 0; w.Has("DIRECTOR_" + i); i++) points.Add(w["DIRECTOR_" + i]);
             director.spawnPoints = points.ToArray();
 
