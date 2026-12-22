@@ -65,7 +65,42 @@ def finalize(arm, kneel):
         H.bind(o, arm)
     for o in (src, handless, torso):
         bpy.data.objects.remove(o)
+    if any(kind(o) == "Dress" for o in ms):
+        hang_sleeves(arm, [o for o in ms if kind(o) in ("Abaya", "Dress")])
     return ms
+
+
+def segs(arm, s):
+    B = arm.data.bones; e = B[f"lowerarm01.{s}"].head_local; return (B[f"upperarm01.{s}"].head_local.copy(), e.copy()), (e.copy(), B[f"wrist.{s}"].head_local.copy())
+
+
+def hang_sleeves(arm, cloths):
+    """Wide sleeves hang from extra bones that keep pointing down (see Clips.hang); weighted to the arm they would swing over the head like boards."""
+    pts = {s: segs(arm, s) for s in "LR"}
+    C.activate(arm); bpy.ops.object.mode_set(mode="EDIT")
+    for s in "LR":
+        for (a, b), par in zip(pts[s], ("upperarm01", "lowerarm01")):
+            e = arm.data.edit_bones.new(f"hang.{par}.{s}"); e.head = (a + b) / 2; e.tail = e.head + Vector((0, 0, -0.12)); e.parent = arm.data.edit_bones[f"{par}.{s}"]
+    bpy.ops.object.mode_set(mode="OBJECT"); ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    for o in cloths:
+        names = {g.index: g.name for g in o.vertex_groups}
+        for s in "LR":
+            up, lo = pts[s]; G = [o.vertex_groups.new(name=f"hang.{p}.{s}") for p in ("upperarm01", "lowerarm01")]
+            for v in o.data.vertices:
+                mine = [g for g in v.groups if names.get(g.group, "").endswith("." + s) and names[g.group].startswith(("upperarm", "lowerarm", "wrist", "finger", "metacarpal", "shoulder"))]; W = sum(g.weight for g in mine)
+                if W < 0.05:
+                    continue
+                best = None
+                for i, (a, b) in enumerate((up, lo)):
+                    d = b - a; t = min(1, max(0, (v.co - a).dot(d) / d.length_squared)); q = (v.co - a - d * t).length
+                    if best is None or q < best[0]:
+                        best = (q, i + t)
+                w = ss(0.06, 0.20, best[0]); f = ss(0.6, 1.4, best[1])
+                if w <= 0.01:
+                    continue
+                for g in mine:
+                    g.weight *= 1 - w
+                G[0].add([v.index], W * w * (1 - f), "REPLACE"); G[1].add([v.index], W * w * f, "REPLACE")
 
 
 def double_sided(o):
@@ -151,8 +186,14 @@ class Clips:
     def clip(self, name, frames, fn, step=2, loop=True):
         a = bpy.data.actions.new(name); a.use_fake_user = True; self.arm.animation_data.action = a
         for f in range(0, frames + 1, step):
-            K.clear(self.arm); t = f / frames; fn(t if not loop else (t % 1.0)); K.key(self.arm, f)
+            K.clear(self.arm); t = f / frames; fn(t if not loop else (t % 1.0)); self.hang(); K.key(self.arm, f)
         self.arm.animation_data.action = None; K.clear(self.arm)
+
+    def hang(self):
+        for pb in self.arm.pose.bones:
+            if pb.name.startswith("hang."):
+                bpy.context.view_layer.update(); m = pb.matrix.copy(); rest = pb.bone.matrix_local.to_quaternion(); q = rest.slerp(m.to_quaternion(), 0.12)
+                pb.matrix = Matrix.Translation(m.translation) @ q.to_matrix().to_4x4()
 
     def r(self, b, **k):
         K.rot(self.arm, b, **k)

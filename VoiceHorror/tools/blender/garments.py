@@ -273,11 +273,13 @@ def transfer_weights(src, dst, skirt_from=None, arm=None):
                 d[n] = d.get(n, 0) + x * k
         out.append(d)
     if arm is not None:
-        hip = arm.data.bones["upperleg01.L"].head_local.z; knee = arm.data.bones["lowerleg01.L"].head_local.z
+        mid = (arm.data.bones["upperleg01.L"].head_local + arm.data.bones["upperleg01.R"].head_local) / 2; hip = arm.data.bones["upperleg01.L"].head_local.z; knee = arm.data.bones["lowerleg01.L"].head_local.z
         ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
         for v, d in zip(dst.data.vertices, out):
             if abs(v.co.x) > 0.34 and v.co.z > hip - 0.15:
                 continue
+            if math.hypot(v.co.x - mid.x, v.co.y - mid.y) > 0.34 and sum(x for n, x in d.items() if n.startswith(("upperarm", "lowerarm", "wrist"))) > 0.5:
+                continue            # a sleeve hanging from a reaching arm, not the skirt
             k = 1 - ss(hip - 0.12, hip + 0.10, v.co.z)
             if k <= 0:
                 continue
