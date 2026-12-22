@@ -24,7 +24,7 @@ namespace VoiceHorror.Gameplay.Player
 
             float radius = meter.Radius;
             if (_player != null && _player.IsHidden) radius *= GameConfig.Balance.hidingRadiusMultiplier;
-            if (World.SafeRoom.PlayerInside) radius = 0f; // the nahham's coral walls swallow every sound
+            if (World.SafeRoom.PlayerInside) radius = 0f; // the wool-lined walls swallow every sound
             CurrentRadius = radius;
 
             NoiseSystem.WallOcclusion = GameConfig.Balance.wallOcclusion;

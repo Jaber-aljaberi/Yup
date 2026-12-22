@@ -20,7 +20,7 @@ namespace VoiceHorror.Gameplay.Creatures
         [Tooltip("Inactive standing creature that replaces a kneeler who gets up.")]
         public GameObject standingTemplate;
         public Transform midPoint;
-        public float hearing = 1f;
+        public float hearing = 1.4f;
         [Tooltip("Loudness (0..1) that makes one of them stand up.")]
         public float wakeLoudness = 0.62f;
         [Tooltip("Loudness (0..1) that stops the swaying. A whisper stays below it.")]
@@ -37,9 +37,10 @@ namespace VoiceHorror.Gameplay.Creatures
         Mood _mood = Mood.Sway;
         float _stillLeft, _cooldown, _headWeight;
         bool _midDone, _echoPending;
+        bool _turned;
         Vector3 _heardAt;
 
-        public Vector3 ListenerPosition => transform.position;
+        public Vector3 ListenerPosition => transform.position + Vector3.up;
         public float HearingMultiplier => hearing;
 
         void Awake()
@@ -60,12 +61,13 @@ namespace VoiceHorror.Gameplay.Creatures
 
         public void OnNoise(in NoiseEvent e, float effectiveRadius)
         {
-            if (e.source != NoiseSource.PlayerVoice || _mood == Mood.Clap) return;
+            if (e.source != NoiseSource.PlayerVoice) return;
             if (e.loudness01 < stopLoudness) return;
             _heardAt = e.position;
+            if (e.loudness01 >= wakeLoudness && _cooldown <= 0f) StandUp(e.position);
+            if (_mood == Mood.Clap) return; // nothing stops them any more
             if (_mood == Mood.Sway) { _mood = Mood.Still; All("Listen", 0.12f); _echoPending = true; }
             _stillLeft = Mathf.Max(_stillLeft, 3.2f);
-            if (e.loudness01 >= wakeLoudness && _cooldown <= 0f) StandUp(e.position);
         }
 
         void StandUp(Vector3 towards)
@@ -149,7 +151,8 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void LateUpdate()
         {
-            if (_headWeight <= 0.01f) return;
+            if (_headWeight <= 0f && !_turned) return;
+            _turned = _headWeight > 0f; // one more pass at zero puts every head back
             var pc = PlayerController.Instance;
             Vector3 target = pc != null && _midDone ? pc.transform.position : _heardAt;
             foreach (int i in _seated)

@@ -7,10 +7,11 @@ python3 -m venv venv && venv/bin/pip install -q bpy==5.3.1 numpy pillow
 npm pack ara3d-data@1.4.0 --silent && tar xzf ara3d-data-1.4.0.tgz -C mh
 # Sign lettering (SIL OFL 1.1).
 venv/bin/pip install -q fonttools brotli
-npm pack @fontsource/lalezar@5.3.1 --silent && tar xzf fontsource-lalezar-5.3.1.tgz -C fonts
+for f in lalezar aref-ruqaa; do npm pack "@fontsource/$f@5.3.1" --silent && mkdir -p "fonts/$f" && tar xzf "fontsource-$f-5.3.1.tgz" -C "fonts/$f"; done
 venv/bin/python - <<'P'
 import glob
 from fontTools.ttLib import TTFont
-t = TTFont([f for f in glob.glob("fonts/**/*.woff2", recursive=True) if "lalezar-arabic-400" in f][0]); t.flavor = None; t.save("fonts/lalezar.ttf")
+for n in ("lalezar", "aref-ruqaa"):
+    t = TTFont([f for f in glob.glob(f"fonts/{n}/**/*.woff2", recursive=True) if f"{n}-arabic-400" in f][0]); t.flavor = None; t.save(f"fonts/{n}.ttf")
 P
 echo "export MHDATA=$W/mh/package/assets FONTS=$W/fonts"

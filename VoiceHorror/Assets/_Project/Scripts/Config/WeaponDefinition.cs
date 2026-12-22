@@ -13,7 +13,7 @@ namespace VoiceHorror.Config
         Shockwave = 2,
     }
 
-    /// <summary>Spec §2.6 weapon definition. Weapons are relics of the island's last nahham.</summary>
+    /// <summary>Spec §2.6 weapon definition. Weapons are Manahi's relics (docs/STORY.md).</summary>
     [CreateAssetMenu(menuName = "VoiceHorror/Weapon", fileName = "Weapon")]
     public sealed class WeaponDefinition : ScriptableObject
     {

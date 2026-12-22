@@ -33,6 +33,7 @@ namespace VoiceHorror.EditorTools
         [MenuItem(Root + "Build All Scenes", priority = 20)]
         public static void BuildAll()
         {
+            LinearColour();
             if (!SceneKit.PrepareNewScene()) return;
             LevelBuilders.CharacterGallery(false);
             LevelBuilders.TitleScreen(false);
@@ -63,6 +64,14 @@ namespace VoiceHorror.EditorTools
             Debug.Log("[VoiceHorror] Saved data deleted.");
         }
 
+        /// <summary>The materials and lights were made for linear colour; in gamma the nights turn to mud.</summary>
+        static void LinearColour()
+        {
+            if (PlayerSettings.colorSpace == ColorSpace.Linear) return;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            Debug.Log("[VoiceHorror] Project colour space set to Linear (Player Settings).");
+        }
+
         static void Run(System.Action<bool> build)
         {
             if (Application.isPlaying)
@@ -70,6 +79,7 @@ namespace VoiceHorror.EditorTools
                 EditorUtility.DisplayDialog("VoiceHorror", "Stop Play mode before building a scene.", "OK");
                 return;
             }
+            LinearColour();
             build(true);
         }
     }

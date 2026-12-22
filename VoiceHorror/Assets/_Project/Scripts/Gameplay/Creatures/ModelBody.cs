@@ -211,13 +211,26 @@ namespace VoiceHorror.Gameplay.Creatures
             if (fade <= 0f) _anim.Play(clip); else _anim.CrossFade(clip, fade);
         }
 
-        /// <summary>Call from LateUpdate: the clip has just written this frame's pose, so the turn never accumulates.</summary>
+        /// <summary>
+        /// Call every LateUpdate, after the clip has posed the bones. When the clip did not write this frame
+        /// (culled off screen, finished) last frame's turn is taken off first, so it never accumulates.
+        /// </summary>
         public void TurnHead(float yaw, float pitch = 0f, float weight = 1f)
         {
-            if (Head == null || Mathf.Abs(yaw) + Mathf.Abs(pitch) < 0.1f) return;
-            if (_anim != null && !_anim.isPlaying) return;
-            if (_neck != null) _neck.rotation = Quaternion.AngleAxis(yaw * 0.4f * weight, Vector3.up) * _neck.rotation;
-            Head.rotation = Quaternion.AngleAxis(yaw * 0.6f * weight, Vector3.up) * Head.rotation;
+            Turn(_neck, ref _neckBase, ref _neckSet, yaw * 0.4f * weight, 0f);
+            Turn(Head, ref _headBase, ref _headSet, yaw * 0.6f * weight, pitch * weight);
+        }
+
+        Quaternion _neckBase, _neckSet, _headBase, _headSet;
+
+        static void Turn(Transform bone, ref Quaternion rest, ref Quaternion written, float yaw, float pitch)
+        {
+            if (bone == null) return;
+            if (bone.localRotation.Equals(written)) bone.localRotation = rest;
+            else rest = bone.localRotation;
+            if (Mathf.Abs(yaw) + Mathf.Abs(pitch) > 0.05f)
+                bone.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * Quaternion.AngleAxis(pitch, bone.right) * bone.rotation;
+            written = bone.localRotation;
         }
     }
 }

@@ -774,11 +774,13 @@ def dahl(vox=0.015):
     rock = limestone("Limestone", 0.6); flesh = limestone("MouthRock", 0.75, (0.15, 0.095, 0.075), (0.36, 0.27, 0.215))
     w = mouth_wall(vox); w.data.materials.append(flesh); w.location = (0, 13, 0)
     # The chamber: a long lumpy tunnel ending at the wall.
-    bm = bmesh.new(); N, K = 72, 60; L = []
+    bm = bmesh.new(); N, K = 72, 66; L = []
     for j in range(K + 1):
-        y = -9 + j / K * 24; r = 3.3 + 2.0 * max(0, min(1, (y + 1) / 9)) + 0.5 * math.sin(y * 0.8); row = []
+        y = -9 + j / K * 26.4; f = max(0, min(1, (y - 10.6) / 2.6)); f = f * f * (3 - 2 * f); r = 3.3 + 2.0 * max(0, min(1, (y + 1) / 9)) + 0.5 * math.sin(y * 0.8); row = []
         for i in range(N):
             a = 2 * math.pi * i / N; k = 1 + 0.30 * noise.fractal(Vector((math.cos(a) * 1.4, y * 0.28, math.sin(a) * 1.4)), 0.9, 2, 5); x, z = r * k * math.cos(a), 2.1 + r * 0.86 * k * math.sin(a)
+            # The rock closes in on the wall of faces, so it reads as part of the cave and not as a slab standing in it.
+            sq = lambda v: math.copysign(abs(v) ** 0.62, v); m = 1 + 0.35 * (k - 1); x += (3.75 * m * sq(math.cos(a)) - x) * f; z += (2.7 + 2.85 * m * sq(math.sin(a)) - z) * f
             row.append(bm.verts.new((x, y, max(z, -0.05 + 0.10 * noise.noise(Vector((x * 0.7, y * 0.7, 1))) + 0.03 * abs(x)))))
         L.append(row)
     for a, b in zip(L, L[1:]):

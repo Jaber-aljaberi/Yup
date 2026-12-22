@@ -15,7 +15,7 @@ namespace VoiceHorror.Gameplay.World
 
         void Start()
         {
-            var clip = kind == Kind.Hum ? ProceduralAudio.NahhamHum : kind == Kind.Drone ? ProceduralAudio.Drone : ProceduralAudio.Breath;
+            var clip = kind == Kind.Hum ? ProceduralAudio.FatherHum : kind == Kind.Drone ? ProceduralAudio.Drone : ProceduralAudio.Breath;
             _src = ProceduralAudio.MakeSource(gameObject, clip, true, volume, 1f, maxDistance);
             _src.pitch = pitch;
             _src.Play();

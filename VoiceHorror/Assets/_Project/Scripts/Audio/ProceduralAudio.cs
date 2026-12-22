@@ -27,7 +27,7 @@ namespace VoiceHorror.Audio
         /// The grandfather's echo: a sung "aa" vowel tracing a maqam bayati phrase on D
         /// (E half-flat is a quarter tone), with glides, vibrato and breath between phrases.
         /// </summary>
-        public static AudioClip NahhamHum
+        public static AudioClip FatherHum
         {
             get
             {
@@ -44,7 +44,7 @@ namespace VoiceHorror.Audio
                 double phase = 0;
                 uint noise = 0x51A1u;
                 float lastSemis = 0f;
-                _hum = Make("nahham_hum", total, (i, t) =>
+                _hum = Make("father_hum", total, (i, t) =>
                 {
                     // Find the current note.
                     float acc = 0f, semis = lastSemis, noteStart = 0f, noteLen = 1f;

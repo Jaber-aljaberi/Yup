@@ -137,7 +137,11 @@ def main(world, name, outdir):
             if m and m not in used:
                 used.append(m)
     ms = [o for o in bpy.data.objects if o.type == "MESH"]; tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms}; print("tris", sum(tris.values()), "objects", len(ms), sorted(tris.items(), key=lambda x: -x[1])[:6], flush=True)
+    for o in ms:
+        o.hide_render = True                 # every bake would otherwise reload the whole world for one quad
     rep = materials(used, name, tex)
+    for o in ms:
+        o.hide_render = False
     json.dump(dict(materials=rep, lights=lights), open(os.path.join(outdir, name + ".json"), "w"), indent=1)
     bpy.ops.object.select_all(action="DESELECT")
     bpy.ops.export_scene.fbx(filepath=os.path.join(outdir, name + ".fbx"), object_types={"EMPTY", "MESH"}, bake_anim=False, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", path_mode="STRIP", mesh_smooth_type="FACE")

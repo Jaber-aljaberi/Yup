@@ -28,7 +28,7 @@ namespace VoiceHorror.EditorTools
 
         public readonly ConfigAssets.Bundle Config;
         public readonly Material Stone, Coral, Wood, DarkWood, Sand, Sea, Cloth, Metal, Lamp, CreatureDark, TapeMat, RelicMat, Fx;
-        public readonly Material Hair, Bone, Ghost, ReemSkin, Abaya, ThobeWhite, CharGlow;
+        public readonly Material Hair, Bone, Ghost, PlayerSkin, Abaya, ThobeWhite, CharGlow;
         readonly Dictionary<string, Material> _skins = new Dictionary<string, Material>();
         Transform _geometry;
 
@@ -51,7 +51,7 @@ namespace VoiceHorror.EditorTools
             Hair = ConfigAssets.Lit("Hair", new Color(0.025f, 0.02f, 0.02f), 0.55f);
             Bone = ConfigAssets.Lit("BoneShell", new Color(0.86f, 0.82f, 0.72f), 0.35f);
             Ghost = ConfigAssets.Transparent("Ghost", new Color(0.55f, 0.85f, 0.95f, 0.38f));
-            ReemSkin = ConfigAssets.Lit("ReemSkin", new Color(0.72f, 0.55f, 0.42f), 0.3f);
+            PlayerSkin = ConfigAssets.Lit("PlayerSkin", new Color(0.72f, 0.55f, 0.42f), 0.3f);
             Abaya = ConfigAssets.Lit("Abaya", new Color(0.05f, 0.045f, 0.05f), 0.25f);
             ThobeWhite = ConfigAssets.Lit("Thobe", new Color(0.7f, 0.68f, 0.62f), 0.15f);
             CharGlow = ConfigAssets.Lit("CharGlow", new Color(1f, 0.85f, 0.55f), 0.4f, new Color(1.6f, 1.2f, 0.7f));
@@ -231,7 +231,7 @@ namespace VoiceHorror.EditorTools
 
             camGo.AddComponent<CameraFx>();
             var rig = camGo.AddComponent<FirstPersonRig>();
-            rig.palette = new CharacterPalette { skin = ReemSkin, cloth = ThobeWhite, dark = CreatureDark, glow = CharGlow, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
+            rig.palette = new CharacterPalette { skin = PlayerSkin, cloth = ThobeWhite, dark = CreatureDark, glow = CharGlow, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
 
             var pc = go.AddComponent<PlayerController>();
             pc.cameraPivot = head;
@@ -557,7 +557,6 @@ namespace VoiceHorror.EditorTools
             RenderSettings.fogDensity = density;
             RenderSettings.ambientLight = ambient;
             RenderSettings.skybox = ArtKit.Sky();
-            QualitySettings.shadowDistance = Mathf.Max(QualitySettings.shadowDistance, 60f);
         }
 
         /// <summary>A cassette lying where somebody left it, with a faint green recorder light.</summary>
@@ -591,6 +590,7 @@ namespace VoiceHorror.EditorTools
         {
             var spot = Closet(pos, yaw);
             spot.name = "Wool screen (hiding spot)";
+            foreach (var r in spot.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Cloth;
             return spot;
         }
 
