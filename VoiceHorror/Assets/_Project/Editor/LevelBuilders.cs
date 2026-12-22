@@ -467,7 +467,7 @@ namespace VoiceHorror.EditorTools
             chase.pen = nakhl["PEN"];
             chase.fallenPalm = nakhl["CO_FALLEN"];
             chase.exit = Gate(k, nakhl, "EXIT_hijra", new Vector3(3f, 3f, 1.4f), hijra, "obj.reach_dahl", "SPAWN_pit").gameObject;
-            chase.exitGate = k.Box("Pen gate", Up(Vector3.MoveTowards(nakhl.Pos("EXIT_hijra"), nakhl.Pos("PEN"), 0.35f), 1.2f), new Vector3(2.6f, 2.5f, 0.12f), k.DarkWood);
+            chase.exitGate = k.Box("Pen gate", Up(Vector3.MoveTowards(nakhl.Pos("EXIT_hijra"), nakhl.Pos("PEN"), 0.35f), 1.5f), new Vector3(2.6f, 3.1f, 0.12f), k.DarkWood);
             chase.exitGate.isStatic = false;
 
             // ---------------- 4. The passages: three storeys, seen by voice

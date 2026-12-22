@@ -119,7 +119,7 @@ namespace VoiceHorror.Gameplay.World
             }
             if (openAtHouses <= 0) return;
             var pc = PlayerController.Instance;
-            if (pc != null && Vector3.Distance(pc.transform.position, transform.position) < 2.6f && StoryProgress.HousesAtRest < openAtHouses)
+            if (pc != null && Vector3.Distance(pc.transform.position, transform.position) < 3.5f && StoryProgress.HousesAtRest < openAtHouses)
             {
                 if (Time.time - _lastTold > 25f) Tell(waitKey);
             }
