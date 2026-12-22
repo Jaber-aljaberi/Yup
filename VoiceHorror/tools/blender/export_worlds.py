@@ -1,0 +1,148 @@
+"""Turn a world from worlds.py into game assets: decimated + merged geometry, tileable baked textures,
+marker/light empties and a JSON side-car.  python export_worlds.py <station|hijra|dahl> <Name> <outdir>
+
+Object name prefixes read by the Unity scene builder:
+  BD_ invisible blocker · OC_ solid and muffles sound (walls) · CO_ solid · NC_ visual only
+  every marker NAME also has NAME__F one metre ahead of it, so facing survives any axis conversion."""
+import bpy, bmesh, json, math, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import garments as C, human as H, scene as S, worlds as W
+from mathutils import Vector, Matrix
+
+OCC = ("W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
+NOCOL = ("Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "WellVoid", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin")
+RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "WellRing": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
+FAM_TRIS = 150000
+FLOORLIKE = ("Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
+TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "MouthRock": 3.0, "PitRock": 5.0, "DryStone": 2.0, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+BIG = ("Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
+CELL = 16.0
+
+
+def base(o):
+    return o.name.split(".")[0]
+
+
+def starts(n, keys):
+    return any(n == k or (n.startswith(k) and len(k) > 1) for k in keys)
+
+
+def decimate(o):
+    n = len(o.data.polygons); b = base(o)
+    if b == "FamAlDahl":
+        r = min(1, FAM_TRIS / (2 * n))
+    else:
+        r = RATIO.get(b, 0.6)
+    if n < 160 or r >= 1:
+        return
+    m = o.modifiers.new("D", "DECIMATE"); m.ratio = r
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()), preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get()); o.modifiers.clear(); o.data = me
+
+
+def box_uv(o):
+    me = o.data; n = len(me.loops); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    vi = np.empty(n, np.int64); me.loops.foreach_get("vertex_index", vi); P = len(me.polygons); no = np.empty(P * 3); me.polygons.foreach_get("normal", no); no = np.abs(no.reshape(-1, 3))
+    tot = np.empty(P, np.int64); me.polygons.foreach_get("loop_total", tot); mi = np.empty(P, np.int64); me.polygons.foreach_get("material_index", mi)
+    ax = np.repeat(no.argmax(1), tot); p = co[vi]; t = np.array([TILE.get(m.name if m else "", 2.5) for m in me.materials] or [2.5])[np.clip(np.repeat(mi, tot), 0, max(0, len(me.materials) - 1))]
+    uv = np.where((ax == 0)[:, None], p[:, [1, 2]], np.where((ax == 1)[:, None], p[:, [0, 2]], p[:, [0, 1]])) / t[:, None]
+    while me.uv_layers:
+        me.uv_layers.remove(me.uv_layers[0])
+    l = me.uv_layers.new(name="UVMap"); l.uv.foreach_set("vector", uv.astype(np.float32).ravel())
+
+
+def tileable(a, n):
+    e = a.shape[0] - n; w = np.linspace(0, 1, e, dtype=np.float32)
+    o = a[:n].copy(); o[:e] = a[:e] * w[:, None, None] + a[n:n + e] * (1 - w[:, None, None]); a = o
+    o = a[:, :n].copy(); o[:, :e] = a[:, :e] * w[None, :, None] + a[:, n:n + e] * (1 - w[None, :, None]); return o
+
+
+def write(a, path, srgb):
+    h, w = a.shape[:2]; im = bpy.data.images.new(os.path.basename(path), w, h, alpha=path.endswith("png")); im.colorspace_settings.name = "sRGB" if srgb else "Non-Color"; im.alpha_mode = "CHANNEL_PACKED"
+    im.pixels.foreach_set(a.astype(np.float32).ravel()); im.filepath_raw = path; im.file_format = "PNG" if path.endswith("png") else "JPEG"
+    im.save(filepath=path, quality=88) if path.endswith("jpg") else im.save()
+    bpy.data.images.remove(im)
+
+
+def bake_tile(m, out, tag):
+    n = 2048 if m.name in BIG else 512 if m.name in ("Iron", "Tin", "Drum", "Stripe", "Cream", "RoadLine", "Brass", "Hide", "Orn" ) or m.name.startswith("Orn") else 1024
+    full = int(n * 1.125); T = TILE.get(m.name, 2.5); s = T * full / n; flat = m.name in FLOORLIKE
+    bm = bmesh.new(); x0, z0 = 3.0, 1.6
+    q = [(x0, z0), (x0 + s, z0), (x0 + s, z0 + s), (x0, z0 + s)]; f = bm.faces.new([bm.verts.new((a, b, 0) if flat else (a, 0.37, b)) for a, b in q]); l = bm.loops.layers.uv.new("UVMap")
+    for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lp[l].uv = uv
+    o = W.new("BakePlane", bm, m); C.activate(o); r = {}
+    for key, typ in (("A", "DIFFUSE"), ("N", "NORMAL"), ("R", "ROUGHNESS")):
+        im = bpy.data.images.new("bk", full, full, float_buffer=False); im.colorspace_settings.name = "sRGB" if key == "A" else "Non-Color"
+        node = m.node_tree.nodes.new("ShaderNodeTexImage"); node.image = im; m.node_tree.nodes.active = node
+        for z in m.node_tree.nodes:
+            z.select = z == node
+        met = m.node_tree.nodes["Principled BSDF"].inputs["Metallic"]; keep = met.default_value; met.default_value = 0     # metals have no diffuse colour to bake
+        bpy.ops.object.bake(type=typ, **({"pass_filter": {"COLOR"}} if key == "A" else {})); met.default_value = keep
+        a = np.empty(full * full * 4, np.float32); im.pixels.foreach_get(a); r[key] = tileable(a.reshape(full, full, 4), n); m.node_tree.nodes.remove(node); bpy.data.images.remove(im)
+    if r["A"][..., :3].std() < 0.002:
+        raise RuntimeError("blank bake " + m.name)
+    bpy.data.objects.remove(o)
+    write(r["A"], os.path.join(out, tag + "_A.jpg"), True); write(r["N"], os.path.join(out, tag + "_N.jpg"), False)
+    g = np.zeros((n // 2, n // 2, 4), np.float32); g[..., 3] = 1 - r["R"][::2, ::2, 0]; g[..., 0] = keep; write(g, os.path.join(out, tag + "_S.png"), False)
+
+
+def materials(used, name, out):
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.render.bake.margin = 2; rep = []
+    for m in used:
+        p = m.node_tree.nodes["Principled BSDF"]; tag = f"{name}_{m.name}"; d = dict(name=tag, source=m.name, albedo="", normal="", smooth="", alpha=False, color=[1, 1, 1], emission=[0, 0, 0], metallic=p.inputs["Metallic"].default_value, smoothness=0.1)
+        lk = p.inputs["Base Color"].is_linked; ims = [n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE"]
+        if p.inputs["Transmission Weight"].default_value > 0.5:
+            d.update(alpha=True, color=[0.9, 0.8, 0.6], smoothness=0.9, metallic=0.0, opacity=0.18)
+        elif p.inputs["Alpha"].is_linked and ims:
+            im = ims[0]; a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); write(a.reshape(im.size[1], im.size[0], 4), os.path.join(out, tag + "_A.png"), True); d.update(albedo=tag + "_A.png", alpha=True, opacity=1.0)
+        elif lk:
+            bake_tile(m, out, tag); d.update(albedo=tag + "_A.jpg", normal=tag + "_N.jpg", smooth=tag + "_S.png")
+        else:
+            d["color"] = list(p.inputs["Base Color"].default_value)[:3]; d["smoothness"] = 1 - p.inputs["Roughness"].default_value; e = p.inputs["Emission Strength"].default_value
+            if e > 0:
+                d["emission"] = [float(x) * min(e, 12) for x in list(p.inputs["Emission Color"].default_value)[:3]]
+        d.setdefault("opacity", 1.0); d["metallic"] = float(d["metallic"]); d["smoothness"] = float(d["smoothness"]); d["color"] = [float(x) for x in d["color"]]; m.name = tag; rep.append(d); print("mat", tag, flush=True)
+    return rep
+
+
+def main(world, name, outdir):
+    H.reset(); S.setup(64, 64, 1); W.BUILD[world](); tex = os.path.join(outdir, "Textures"); os.makedirs(tex, exist_ok=True); bpy.context.view_layer.update()
+    lights = []
+    for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
+        if o.data.type != "SUN":
+            e = f"LGT_{len(lights)}"; W.marker(e, o.location.copy(), 0, 0.2); d = o.matrix_world.to_quaternion() @ Vector((0, 0, -1)); f = bpy.data.objects.new(e + "__F", None); C.link(f); f.location = o.location + d
+            lights.append(dict(name=e, kind=base(o), type=o.data.type, color=[float(x) for x in o.data.color], energy=float(o.data.energy), angle=math.degrees(o.data.spot_size) if o.data.type == "SPOT" else 0.0))
+        bpy.data.objects.remove(o)
+    for o in [o for o in bpy.data.objects if o.type == "EMPTY" and not o.name.startswith("LGT_")]:
+        f = bpy.data.objects.new(o.name + "__F", None); C.link(f); a = o.rotation_euler.z; f.location = o.location + Vector((math.sin(a), -math.cos(a), 0))
+        o.rotation_euler = (0, 0, 0)
+    groups = {}
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        if base(o) == "Haze":
+            bpy.data.objects.remove(o); continue
+        o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); decimate(o)
+        decal = any(m and m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].is_linked for m in o.data.materials)
+        if not decal:
+            box_uv(o)
+        elif o.data.uv_layers:
+            o.data.uv_layers[0].name = "UVMap"
+        b = base(o); pre = "BD" if b == "Bound" else "OC" if starts(b, OCC) else "NC" if starts(b, NOCOL) else "CO"; c = np.array([v[:] for v in o.bound_box]).mean(0)
+        k = f"{pre}_{b}" if b in ("Sand", "Desert", "Road", "Cave", "FamAlDahl", "Water", "PitMouth", "Flame", "LanternGlass") else f"{pre}_{int(c[0] // CELL)}_{int(c[1] // CELL)}"
+        groups.setdefault(k, []).append(o)
+    used = []
+    for k, obs in groups.items():
+        o = W.join(obs, k) if len(obs) > 1 else obs[0]; o.name = o.data.name = k
+        for m in o.data.materials:
+            if m and m not in used:
+                used.append(m)
+    ms = [o for o in bpy.data.objects if o.type == "MESH"]; tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms}; print("tris", sum(tris.values()), "objects", len(ms), sorted(tris.items(), key=lambda x: -x[1])[:6], flush=True)
+    rep = materials(used, name, tex)
+    json.dump(dict(materials=rep, lights=lights), open(os.path.join(outdir, name + ".json"), "w"), indent=1)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.ops.export_scene.fbx(filepath=os.path.join(outdir, name + ".fbx"), object_types={"EMPTY", "MESH"}, bake_anim=False, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", path_mode="STRIP", mesh_smooth_type="FACE")
+    print("ok", os.path.getsize(os.path.join(outdir, name + ".fbx")) // 1024, "KB", flush=True)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])

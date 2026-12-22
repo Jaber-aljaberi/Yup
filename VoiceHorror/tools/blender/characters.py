@@ -1,4 +1,5 @@
 """The cast of "الدحل" (AD-DAHL). Run:  python characters.py <name> <outdir> [--draft]"""
+import os
 import bpy, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -584,7 +585,7 @@ def make_jarallah(frames=65):
     sh, ag = put_shemagh(arm, p["body"], [p["body"], fw], SHEMAGH(), AGAL())
     P = lambda k: Vector(H.to_blender(h.joint(k))) - Vector((0, 0, fl))
     jarallah_beard(arm, p["body"], *sorted((P("oris03.L____tail"), P("oris07.L____tail")), key=lambda v: -v.z))
-    sign(arm)
+    sign(arm, ["ارجع"])
     ground.hide_render = True
     return arm, p
 
@@ -595,6 +596,9 @@ def sign(arm, text=None):
     o.scale = (0.40, 0.006, 0.26); o.rotation_euler = (math.radians(-12), 0, math.radians(2))
     g = M.G("Card"); v = g.coord()
     g.out(Base_Color=g.mix(g.noise(v, 5), (0.26, 0.165, 0.09), (0.36, 0.25, 0.145)), Roughness=0.95); o.data.materials.append(g.m)
+    if text and os.environ.get("FONTS"):
+        bpy.ops.mesh.primitive_plane_add(size=1); p = bpy.context.object; p.name = "CardText"; p.scale = (0.36, 0.225, 1); p.rotation_euler = (math.radians(78), 0, math.radians(2)); p.location = o.location + p.rotation_euler.to_matrix() @ Vector((0, 0, 0.0045))
+        p.data.materials.append(M.decal("CardText", M.arabic_image(text, os.path.join(os.environ["FONTS"], "aref-ruqaa.ttf"), (1024, 640), 330, (0.012, 0.010, 0.010), 0.10, 4)))
     return o
 
 

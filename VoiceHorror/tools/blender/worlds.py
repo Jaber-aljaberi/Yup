@@ -164,6 +164,15 @@ def marker(name, loc, rz=0.0, size=0.4):
     return C.link(o)
 
 
+def bound(*pts, h=4.0):
+    """Invisible collider ribbon along a path; the exporter tags it BD_."""
+    bm = bmesh.new()
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        f = [bm.verts.new(p) for p in ((ax, ay, -1), (bx, by, -1), (bx, by, h), (ax, ay, h))]; bm.faces.new(f)
+        f = [bm.verts.new(p) for p in ((ax, ay, h), (bx, by, h), (bx, by, -1), (ax, ay, -1))]; bm.faces.new(f)
+    o = new("Bound", bm, DARK()); o.hide_render = True; return o
+
+
 def join(obs, name):
     obs = [o for o in obs if o]
     C.activate(obs[0])
@@ -531,7 +540,7 @@ def station():
     for i in range(8):        # telephone poles walking off into the dark
         x = -48 + i * 14; cyl("Pole", (x, -18.5, 0), 0.10, 6.4, WOOD(), 10, 0.07); box("Arm", (x, -18.5, 5.9), (0.09, 1.3, 0.09), WOOD(), 0, 0, 0.01)
     athel((-10, 9, 0), 4.6, 3); athel((13, 10, 0), 4.0, 8)
-    marker("SPAWN_player", (0, -9.5, 0.1), 0); marker("CREATURE_jarallah", (-1.4, 4.0, 0.06), 0); marker("TAPE_01", (0.95, 4.3, 0.55)); marker("EXIT_hijra", (-20, -13, 0))
+    marker("SPAWN_player", (0, -9.5, 0.1), math.pi); marker("CREATURE_jarallah", (-1.4, 4.0, 0.06), 0); marker("TAPE_01", (0.95, 4.3, 0.55)); marker("EXIT_hijra", (-19, -13, 0)); marker("ECHO_pickup", (9.5, 1.5, 1)); marker("TRIG_shop", (-1.5, 3.2, 0)); bound((-22, -17), (14.5, -17), (14.5, 12.8), (-9, 12.8), (-9, -8), (-22, -8), (-22, -17))
     night(0.055, 0.6)
 
 
@@ -677,7 +686,11 @@ def hijra(rows=None):
     lantern((-1.12, 12.0, dune(-1.1, 12)), 38); lantern((0.0, 29.6, dune(0, 29.6)), 45); lantern((0.1, 41.2, dune(0, 41.2)), 30); lantern((3.7, 74.2, 0.15), 30)
     for i, ((x, y, z), rz) in enumerate(samri_rows()):
         marker(f"CREATURE_radeed_{i:02d}", (x, y, dune(x, y)), rz)
-    marker("SPAWN_player", (0, -6, 0.1)); marker("TAPE_02", (0.9, 8.2, 0.1)); marker("CREATURE_munadi", (8.0, 42.5, 9.55), math.radians(-35)); marker("CREATURE_siluwa", (0, 58, 0.1)); marker("EXIT_dahl", (0, 72, 0))
+    marker("SPAWN_player", (0, -6, 0.1), math.pi); marker("TAPE_02", (0.9, 8.2, 0.1)); marker("CREATURE_munadi", (8.0, 42.5, 9.55), math.radians(-35)); marker("CREATURE_siluwa", (0, 58, 0.1)); marker("EXIT_dahl", (0, 76, 0))
+    for n, x, y in (("PATROL_a0", 0, 4), ("PATROL_a1", 0, 22), ("PATROL_b0", -7, 28), ("PATROL_b1", 8.5, 28), ("PATROL_b2", 5, 45.5), ("PATROL_b3", -8, 45), ("PATROL_c0", 0, 49), ("PATROL_c1", 0, 62), ("DIRECTOR_0", 0, 21.5), ("DIRECTOR_1", -9.5, 36), ("DIRECTOR_2", 9.5, 30), ("DIRECTOR_3", 0, 5), ("DIRECTOR_4", -5, 66), ("DIRECTOR_5", 5, 66),
+                    ("TRIG_gate", 0, 1.0), ("TRIG_house", -0.6, 17.2), ("TRIG_square", 0, 26), ("TRIG_mid", 0, 35.4), ("TRIG_alley", 0, 48.5), ("TRIG_pit", 0, 64), ("KNOCK_door", -1.5, 17.2), ("RELIC_tar", 0, 60), ("TAPE_04", 9.5, 36.5), ("TAPE_05", 3.2, 66)):
+        marker(n, (x, y, dune(x, y) + 0.05), math.pi)
+    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9))
     for i, p in enumerate(((-1.0, 24.5), (9.5, 26), (-10.2, 44), (0.6, 62))):
         marker(f"HIDE_{i}", (*p, 0))
     night(0.06, 1.7, (-0.55, 0.5, -0.62)); return dune
@@ -710,13 +723,18 @@ def mouth_wall(vox=0.015, wide=9.0, high=6.4):
     """فم الدحل: villagers fused into wet limestone around one enormous breathing mouth."""
     faces = [face_mesh(i % 3 != 0, i, [26, 34, 18, 0, 38, 30][i % 6], [0.35, 0.6, 0.2, 0, 0.7, 0.5][i % 6]) for i in range(6)]; hands = [hand_mesh(0)]
     parts = []; r = np.random.default_rng(11); placed = []
-    surf = lambda x, z: 0.55 * noise.fractal(Vector((x * 0.45, z * 0.45, 7)), 0.9, 2, 5) + 0.10 * (x * x) * 0.22
+    bend = lambda x, z: max(0, abs(x) - wide / 2 + 1.3, z - high + 1.3) ** 2 * 1.1
+    surf = lambda x, z: -bend(x, z) + 0.55 * noise.fractal(Vector((x * 0.45, z * 0.45, 7)), 0.9, 2, 5) + 0.10 * (x * x) * 0.22
+    def gape(x, z):
+        """1 on the lips: a lopsided, sagging, torn mouth instead of a neat oval."""
+        a = math.atan2(z - 2.55, x); k = 1 + 0.16 * noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 5))) + 0.05 * noise.noise(Vector((math.cos(a) * 6, math.sin(a) * 6, 8)))
+        return math.hypot((x + 0.16 * (z - 2.55)) / 1.12, (z - 2.55) / 1.95) / k
     bm = bmesh.new(); nx, nz = int(wide / 0.07), int(high / 0.07); V = []
     for j in range(nz + 1):
         V.append([])
         for i in range(nx + 1):
-            x, z = (i / nx - 0.5) * wide, j / nz * high; e = math.hypot(x / 1.25, (z - 2.55) / 1.75); y = -surf(x, z)
-            y += -0.42 * math.exp(-((e - 1.08) / 0.17) ** 2) * (1 + 0.35 * noise.noise(Vector((math.atan2(z - 2.55, x) * 5, 0, 3)))) + (2.6 * (1 - min(1, e / 0.97)) ** 0.45 if e < 0.97 else 0)
+            x, z = (i / nx - 0.5) * wide, j / nz * high; e = gape(x, z); y = -surf(x, z)
+            y += -0.46 * math.exp(-((e - 1.10) / 0.17) ** 2) * (1 + 0.55 * noise.noise(Vector((math.atan2(z - 2.55, x) * 7, e * 1.5, 3)))) + (2.6 * (1 - min(1, e / 0.97)) ** 0.45 if e < 0.97 else 0)
             V[-1].append(bm.verts.new((x, y, z)))
     for j in range(nz):
         for i in range(nx):
@@ -727,20 +745,23 @@ def mouth_wall(vox=0.015, wide=9.0, high=6.4):
     bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); base = new("FamAlDahl", bm); parts.append(base)
     # Stalactite teeth.
     for i in range(26):
-        a = 2 * math.pi * i / 26 + r.uniform(-0.05, 0.05); x, z = 1.25 * 0.98 * math.cos(a), 2.55 + 1.75 * 0.98 * math.sin(a); up = math.sin(a) > 0; L = r.uniform(0.28, 0.80) * (1 if up else 0.7) * (0.35 + 0.65 * abs(math.sin(a)))
+        a = 2 * math.pi * i / 26 + r.uniform(-0.05, 0.05); x, z = 1.25 * 0.98 * math.cos(a), 2.55 + 1.75 * 0.98 * math.sin(a); up = math.sin(a) > 0; L = r.uniform(0.18, 0.95) * (1 if up else 0.7) * (0.35 + 0.65 * abs(math.sin(a)))
+        if r.random() < 0.18:
+            continue
+        q_ = gape(x, z); x /= q_; z = 2.55 + (z - 2.55) / q_
         parts.append(cyl("Tooth", (x, -0.18 - surf(x, z) * 0.5 + r.uniform(-0.05, 0.15), z + (0.12 if up else -0.12)), 0.095, L + 0.12, None, 12, 0.012, 8, 0.02, axis=(-math.cos(a) * 0.35, -0.12, -1 if up else 1)))
     tries = 0
-    while len(placed) < 46 and tries < 4000:
-        tries += 1; x, z = r.uniform(-wide / 2 + 0.4, wide / 2 - 0.4), r.uniform(0.3, high - 0.35); e = math.hypot(x / 1.25, (z - 2.55) / 1.75)
-        if e < 1.32 or any((x - a) ** 2 + (z - b) ** 2 < 0.36 ** 2 for a, b in placed):
+    while len(placed) < 58 and tries < 4000:
+        tries += 1; x, z = r.uniform(-wide / 2 + 0.7, wide / 2 - 0.7), r.uniform(0.3, high - 0.7); e = gape(x, z)
+        if e < 1.38 or any((x - a) ** 2 + (z - b) ** 2 < 0.50 ** 2 for a, b in placed):
             continue
-        placed.append((x, z)); f = faces[r.integers(len(faces))]; q = C.link(bpy.data.objects.new("F", f.data.copy())); s = r.uniform(1.0, 1.35); q.data.transform(Matrix.Translation((x, -surf(x, z) - 0.13 + r.uniform(-0.05, 0.05), z)) @ Matrix.Rotation(r.uniform(-0.75, 0.75), 4, "Y") @ Matrix.Rotation(r.uniform(-0.45, 0.45), 4, "Z") @ Matrix.Rotation(r.uniform(-0.45, 0.25), 4, "X") @ Matrix.Scale(s, 4)); parts.append(q)
+        placed.append((x, z)); f = faces[r.integers(len(faces))]; q = C.link(bpy.data.objects.new("F", f.data.copy())); s = r.uniform(1.35, 2.1) * (1.15 if e < 1.9 else 1); q.data.transform(Matrix.Translation((x, -surf(x, z) - 0.055 * s + r.uniform(-0.03, 0.03), z)) @ Matrix.Rotation(r.uniform(-0.75, 0.75), 4, "Y") @ Matrix.Rotation(r.uniform(-0.45, 0.45), 4, "Z") @ Matrix.Rotation(r.uniform(-0.45, 0.25), 4, "X") @ Matrix.Scale(s, 4)); parts.append(q)
     hp = []
     while len(hp) < 26:
-        x, z = r.uniform(-wide / 2 + 0.3, wide / 2 - 0.3), r.uniform(0.2, high - 0.5); e = math.hypot(x / 1.25, (z - 2.55) / 1.75)
+        x, z = r.uniform(-wide / 2 + 0.3, wide / 2 - 0.3), r.uniform(0.2, high - 0.5); e = gape(x, z)
         if e < 1.2 or any((x - a) ** 2 + (z - b) ** 2 < 0.22 ** 2 for a, b in placed):
             continue
-        hp.append((x, z)); q = C.link(bpy.data.objects.new("Hd", hands[0].data.copy())); mir = Matrix.Scale(-1, 4, (1, 0, 0)) if r.random() < 0.5 else Matrix.Identity(4); q.data.transform(Matrix.Translation((x, -surf(x, z) - 0.02, z)) @ Matrix.Rotation(r.uniform(-1.3, 1.3), 4, "Y") @ Matrix.Rotation(r.uniform(-0.5, 0.3), 4, "X") @ mir @ Matrix.Scale(1.15, 4)); parts.append(q)
+        hp.append((x, z)); q = C.link(bpy.data.objects.new("Hd", hands[0].data.copy())); mir = Matrix.Scale(-1, 4, (1, 0, 0)) if r.random() < 0.5 else Matrix.Identity(4); q.data.transform(Matrix.Translation((x, -surf(x, z) - 0.02, z)) @ Matrix.Rotation(r.uniform(-1.3, 1.3), 4, "Y") @ Matrix.Rotation(r.uniform(-0.5, 0.3), 4, "X") @ mir @ Matrix.Scale(1.7, 4)); parts.append(q)
     for o in faces + hands:
         bpy.data.objects.remove(o)
     # Close every part so the voxel remesher can fuse them.
@@ -763,7 +784,8 @@ def dahl(vox=0.015):
     for a, b in zip(L, L[1:]):
         for i in range(N):
             bm.faces.new((a[i], a[(i + 1) % N], b[(i + 1) % N], b[i]))
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=1, use_grid_fill=True); c = new("Cave", bm, rock, True); rough(c, 0.10, 1.6, 3, 0.02)
+    bm.faces.new(L[-1]); bm.faces.new(L[0][::-1])
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2 and all(len(f.verts) == 4 for f in e.link_faces)], cuts=1, use_grid_fill=True); c = new("Cave", bm, rock, True); rough(c, 0.10, 1.6, 3, 0.02)
     r = np.random.default_rng(5); st = []
     for i in range(70):
         x, y = r.uniform(-4, 4), r.uniform(-7, 11); top = 2.1 + 3.6 + 0.6 * r.random() if y > 4 else 2.1 + 2.7; Ln = r.uniform(0.3, 1.9) * (1 if abs(x) > 1 else 0.6)
@@ -772,8 +794,8 @@ def dahl(vox=0.015):
             st.append(cyl("Mite", (x, y, -0.1), r.uniform(0.10, 0.26), r.uniform(0.2, 0.9), rock, 12, 0.03, 8, 0.03))
     join(st, "Stalactites")
     g = M.G("BlackWater"); v = g.coord(); wat = g.out(Base_Color=(0.004, 0.005, 0.006), Roughness=0.03, Normal=g.bump(g.noise(v, 3.5, 3), 0.05, 0.01)); ground("Water", (9, 14), 1.0, lambda x, y: 0.035, wat, (0, 6))
-    lantern((1.9, 8.8, 0.10), 110); lantern((-3.1, 10.2, 0.16), 60); S.light("SPOT", (0, -6.5, 12), (0, -6.5, 0), 900, (0.50, 0.64, 1.0), 0.6, 26, name="Shaft"); marker("LIGHT_shaft", (0, -6.5, 5)); S.light("AREA", (0, 14.6, 2.4), (0, 10, 2.4), 26, (0.85, 0.10, 0.05), 0.8, name="Throat"); marker("LIGHT_throat", (0, 13.8, 2.4))
-    cyl("Rope", (0.0, -6.5, 0.1), 0.02, 9, M.flat("Rope3", (0.16, 0.11, 0.06), 0.95), 8); marker("SPAWN_player", (0, -6, 0.1)); marker("CREATURE_fam", (0, 12.2, 2.4)); marker("TAPE_06", (1.6, 1.2, 0.1)); S.world((0.004, 0.005, 0.007), 1)
+    lantern((2.1, 9.6, 0.10), 230); lantern((-2.4, 9.9, 0.12), 190); S.light("SPOT", (0, -6.5, 12), (0, -6.5, 0), 900, (0.50, 0.64, 1.0), 0.6, 26, name="Shaft"); marker("LIGHT_shaft", (0, -6.5, 5)); S.light("AREA", (0, 14.6, 2.4), (0, 10, 2.4), 30, (0.85, 0.10, 0.05), 0.8, name="Throat"); marker("LIGHT_throat", (0, 13.8, 2.4))
+    cyl("Rope", (0.0, -6.5, 0.1), 0.02, 9, M.flat("Rope3", (0.16, 0.11, 0.06), 0.95), 8); marker("SPAWN_player", (0, -6, 0.1), math.pi); marker("CREATURE_fam", (0, 11.6, 0.1)); marker("DIRECTOR_0", (-2.6, -1, 0.1)); marker("DIRECTOR_1", (2.6, -1, 0.1)); marker("DIRECTOR_2", (0, -6.5, 0.1)); marker("TRIG_wall", (0, 5.5, 0.1)); marker("TAPE_06", (1.6, 1.2, 0.1)); S.world((0.004, 0.005, 0.007), 1)
 
 
 BUILD = {"station": station, "hijra": hijra, "dahl": dahl}

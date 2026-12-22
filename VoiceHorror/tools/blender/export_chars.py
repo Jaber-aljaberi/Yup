@@ -16,6 +16,13 @@ def kind(o):
     return n.split("_")[-1] if "_" in n and not n.startswith("Socket") else n
 
 
+def without(src, parts):
+    """The skin-weight source minus some limbs, so cloth resting against a hand never sticks to it."""
+    import bmesh
+    o = src.copy(); o.data = src.data.copy(); C.link(o); w = C.group_weights(o, [g.name for g in o.vertex_groups if g.name.startswith(parts)])
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if w[v.index] > 0.5], context="VERTS"); bm.to_mesh(o.data); bm.free(); return o
+
+
 def finalize(arm, kneel):
     ms = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("Plane")]
     for o in list(bpy.data.objects):
@@ -37,10 +44,11 @@ def finalize(arm, kneel):
     for a in list(bpy.data.actions):
         bpy.data.actions.remove(a)
     K.clear(arm)
+    handless = without(src, ("wrist", "finger")); torso = without(src, ("wrist", "finger", "lowerarm", "upperarm", "upperleg", "lowerleg", "foot", "toe"))
     for o in ms:
         k = kind(o)
         if k in SKIRTED or k == "Shemagh":
-            C.transfer_weights(src, o, arm=arm if (k in SKIRTED and not kneel) else None); o.modifiers.clear(); o.parent = None
+            C.transfer_weights(torso if k == "Shemagh" else handless, o, arm=arm if (k in SKIRTED and not kneel) else None); o.modifiers.clear(); o.parent = None
         elif k in ("Agal", "Beard", "Moustache"):
             K.parent_to_bone(o, arm, "head" if k != "Beard" else "jaw")
         elif k == "Hair":
@@ -49,14 +57,21 @@ def finalize(arm, kneel):
                 w = min(0.8, max(0, (hz - 0.05 - v.co.z) / 0.45))
                 if w > 0.01:
                     g.add([v.index], w, "REPLACE"); o.vertex_groups["head"].add([v.index], 1 - w, "REPLACE")
-        elif k == "Cardboard":
+        elif k in ("Cardboard", "CardText"):
             K.parent_to_bone(o, arm, "spine01")
-        r = RATIO.get(k, 1.0)
+        r = RATIO.get(k, 1.0) * (0.6 if kneel and k in ("Thobe", "Body", "Teeth") else 1)      # eighteen of them are on screen at once
         if r < 1:
             m = o.modifiers.new("D", "DECIMATE"); m.ratio = r; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); o.modifiers.clear(); o.data = me
         H.bind(o, arm)
-    bpy.data.objects.remove(src)
+    for o in (src, handless, torso):
+        bpy.data.objects.remove(o)
     return ms
+
+
+def double_sided(o):
+    """Single-layer cloth and hair cards get real back faces, so any Unity shader shows both sides."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(o.data); d = bmesh.ops.duplicate(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces)); bmesh.ops.reverse_faces(bm, faces=[g for g in d["geom"] if isinstance(g, bmesh.types.BMFace)]); bm.to_mesh(o.data); bm.free()
 
 
 def bake(ms, name, out, size):
@@ -73,9 +88,9 @@ def bake(ms, name, out, size):
             if base:       # keep the pattern coming from the original map while baking into the new one
                 o.data.uv_layers[base].active_render = True
         px = max(128, int(size * SIZE.get(k, 0.125))); mats = [m for m in o.data.materials if m]
-        alpha = k in ("Hair", "Beard", "Moustache", "Brows"); tag = f"{name}_{k}"
+        alpha = k in ("Hair", "Beard", "Moustache", "Brows", "CardText"); tag = f"{name}_{k}"
         maps = {"A": ("DIFFUSE", True), "N": ("NORMAL", False), "R": ("ROUGHNESS", False)}
-        if k in ("Hair", "Beard", "Moustache", "Brows"):
+        if alpha:
             im = [n.image for n in mats[0].node_tree.nodes if n.type == "TEX_IMAGE"][0]; save(im, os.path.join(out, tag + "_A.png"))
             report[k] = {"alpha": True}
         else:
@@ -85,9 +100,12 @@ def bake(ms, name, out, size):
                 for m in mats:
                     n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = im; n.name = "BAKE"; m.node_tree.nodes.active = n
                     for q in m.node_tree.nodes:
-                        q.select = q is n
+                        q.select = q == n      # wrappers are recreated on access, so identity never holds
                 C.activate(o); kw = {"pass_filter": {"COLOR"}} if typ == "DIFFUSE" else {}
                 bpy.ops.object.bake(type=typ, uv_layer=o.data.uv_layers.active.name, **kw); got[key] = im
+                px_ = np.empty(px * px * 4, np.float32); im.pixels.foreach_get(px_)
+                if k in ("Body", "Thobe", "Shemagh", "Dress", "Farwa", "Abaya", "Bisht") and px_.reshape(-1, 4)[:, :3].std() < 0.004:
+                    raise RuntimeError(f"blank bake: {tag} {typ}")
                 for m in mats:
                     m.node_tree.nodes.remove(m.node_tree.nodes["BAKE"])
             save(got["A"], os.path.join(out, tag + "_A.jpg"))
@@ -109,6 +127,8 @@ def bake(ms, name, out, size):
 
 
 def save(im, path):
+    w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a)        # copy: file-backed images lose their pixels when repointed
+    q = bpy.data.images.new("save", w, h, alpha=path.endswith("png")); q.colorspace_settings.name = im.colorspace_settings.name; q.alpha_mode = im.alpha_mode if path.endswith("png") else "NONE"; q.pixels.foreach_set(a); im = q
     im.filepath_raw = path; im.file_format = "PNG" if path.endswith("png") else "JPEG"
     im.save(filepath=path, quality=88) if path.endswith("jpg") else im.save()
 
@@ -286,6 +306,9 @@ if __name__ == "__main__":
     bpy.ops.wm.open_mainfile(filepath=src); arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]; kneel = "Kneel" in name
     ms = finalize(arm, kneel); print("finalized", {kind(o): len(o.data.polygons) for o in ms}, flush=True)
     bake(ms, name, os.path.join(out, "Textures"), size); print("baked", flush=True)
+    for o in ms:
+        if kind(o) in ("Shemagh", "Hair", "Beard", "Moustache", "Abaya", "Bisht", "Farwa", "Dress", "Thobe"):
+            double_sided(o)
     for o in ms:
         o.name = o.data.name = f"{name}_{kind(o)}"
     kneel_clips(arm) if kneel else stand_clips(arm, name); print("clips", [a.name for a in bpy.data.actions], flush=True)
