@@ -1,0 +1,561 @@
+{
+ "materials": [
+  {
+   "name": "Hijra_Ash",
+   "source": "Ash",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.04500000178813934,
+    0.041999999433755875,
+    0.03999999910593033
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Mud",
+   "source": "Mud",
+   "albedo": "Hijra_Mud_A.jpg",
+   "normal": "Hijra_Mud_N.jpg",
+   "smooth": "Hijra_Mud_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Sadu0",
+   "source": "Sadu0",
+   "albedo": "Hijra_Sadu0_A.jpg",
+   "normal": "Hijra_Sadu0_N.jpg",
+   "smooth": "Hijra_Sadu0_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Sadu1",
+   "source": "Sadu1",
+   "albedo": "Hijra_Sadu1_A.jpg",
+   "normal": "Hijra_Sadu1_N.jpg",
+   "smooth": "Hijra_Sadu1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Wood",
+   "source": "Wood",
+   "albedo": "Hijra_Wood_A.jpg",
+   "normal": "Hijra_Wood_N.jpg",
+   "smooth": "Hijra_Wood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_DarkHole",
+   "source": "DarkHole",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.004000000189989805,
+    0.003000000026077032,
+    0.0020000000949949026
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Ember",
+   "source": "Ember",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.10000000149011612,
+    0.019999999552965164,
+    0.004999999888241291
+   ],
+   "emission": [
+    9.0,
+    1.4399999678134918,
+    0.17999999597668648
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Brass",
+   "source": "Brass",
+   "albedo": "Hijra_Brass_A.jpg",
+   "normal": "Hijra_Brass_N.jpg",
+   "smooth": "Hijra_Brass_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 1.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Chalk",
+   "source": "Chalk",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.41999998688697815,
+    0.3799999952316284,
+    0.3199999928474426
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Hide",
+   "source": "Hide",
+   "albedo": "Hijra_Hide_A.jpg",
+   "normal": "Hijra_Hide_N.jpg",
+   "smooth": "Hijra_Hide_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Iron",
+   "source": "Iron",
+   "albedo": "Hijra_Iron_A.jpg",
+   "normal": "Hijra_Iron_N.jpg",
+   "smooth": "Hijra_Iron_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Rope2",
+   "source": "Rope2",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.1599999964237213,
+    0.10999999940395355,
+    0.05999999865889549
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Tin",
+   "source": "Tin",
+   "albedo": "Hijra_Tin_A.jpg",
+   "normal": "Hijra_Tin_N.jpg",
+   "smooth": "Hijra_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Rope",
+   "source": "Rope",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.1599999964237213,
+    0.10999999940395355,
+    0.05999999865889549
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Leather",
+   "source": "Leather",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.054999999701976776,
+    0.029999999329447746,
+    0.017999999225139618
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_DryStone",
+   "source": "DryStone",
+   "albedo": "Hijra_DryStone_A.jpg",
+   "normal": "Hijra_DryStone_N.jpg",
+   "smooth": "Hijra_DryStone_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Ornr",
+   "source": "Ornr",
+   "albedo": "Hijra_Ornr_A.jpg",
+   "normal": "Hijra_Ornr_N.jpg",
+   "smooth": "Hijra_Ornr_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Orny",
+   "source": "Orny",
+   "albedo": "Hijra_Orny_A.jpg",
+   "normal": "Hijra_Orny_N.jpg",
+   "smooth": "Hijra_Orny_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Orng",
+   "source": "Orng",
+   "albedo": "Hijra_Orng_A.jpg",
+   "normal": "Hijra_Orng_N.jpg",
+   "smooth": "Hijra_Orng_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Flame",
+   "source": "Flame",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    1.0,
+    0.5,
+    0.10000000149011612
+   ],
+   "emission": [
+    12.0,
+    5.039999842643738,
+    1.2000000178813934
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Glass",
+   "source": "Glass",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    0.9,
+    0.8,
+    0.6
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "opacity": 0.18
+  },
+  {
+   "name": "Hijra_PitRock",
+   "source": "PitRock",
+   "albedo": "Hijra_PitRock_A.jpg",
+   "normal": "Hijra_PitRock_N.jpg",
+   "smooth": "Hijra_PitRock_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_SandHijra",
+   "source": "SandHijra",
+   "albedo": "Hijra_SandHijra_A.jpg",
+   "normal": "Hijra_SandHijra_N.jpg",
+   "smooth": "Hijra_SandHijra_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  }
+ ],
+ "lights": [
+  {
+   "name": "LGT_0",
+   "kind": "Hearth",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.30000001192092896,
+    0.07000000029802322
+   ],
+   "energy": 95.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_1",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 60.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_2",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 38.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_3",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 45.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_4",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 30.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_5",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 30.0,
+   "angle": 0.0
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "materials": [
+  {
+   "name": "Dahl_Limestone",
+   "source": "Limestone",
+   "albedo": "Dahl_Limestone_A.jpg",
+   "normal": "Dahl_Limestone_N.jpg",
+   "smooth": "Dahl_Limestone_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_MouthRock",
+   "source": "MouthRock",
+   "albedo": "Dahl_MouthRock_A.jpg",
+   "normal": "Dahl_MouthRock_N.jpg",
+   "smooth": "Dahl_MouthRock_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Flame",
+   "source": "Flame",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    1.0,
+    0.5,
+    0.10000000149011612
+   ],
+   "emission": [
+    12.0,
+    5.039999842643738,
+    1.2000000178813934
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Tin",
+   "source": "Tin",
+   "albedo": "Dahl_Tin_A.jpg",
+   "normal": "Dahl_Tin_N.jpg",
+   "smooth": "Dahl_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Glass",
+   "source": "Glass",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    0.9,
+    0.8,
+    0.6
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "opacity": 0.18
+  },
+  {
+   "name": "Dahl_Rope3",
+   "source": "Rope3",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.1599999964237213,
+    0.10999999940395355,
+    0.05999999865889549
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_BlackWater",
+   "source": "BlackWater",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.004000000189989805,
+    0.004999999888241291,
+    0.006000000052154064
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9700000006705523,
+   "opacity": 1.0
+  }
+ ],
+ "lights": [
+  {
+   "name": "LGT_0",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 230.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_1",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 190.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_2",
+   "kind": "Shaft",
+   "type": "SPOT",
+   "color": [
+    0.5,
+    0.6399999856948853,
+    1.0
+   ],
+   "energy": 900.0,
+   "angle": 25.999999585151052
+  },
+  {
+   "name": "LGT_3",
+   "kind": "Throat",
+   "type": "AREA",
+   "color": [
+    0.8500000238418579,
+    0.10000000149011612,
+    0.05000000074505806
+   ],
+   "energy": 30.0,
+   "angle": 0.0
+  }
+ ]
+}

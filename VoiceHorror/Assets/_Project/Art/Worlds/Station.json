@@ -1,0 +1,618 @@
+{
+ "materials": [
+  {
+   "name": "Station_Concrete",
+   "source": "Concrete",
+   "albedo": "Station_Concrete_A.jpg",
+   "normal": "Station_Concrete_N.jpg",
+   "smooth": "Station_Concrete_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Stripe",
+   "source": "Stripe",
+   "albedo": "Station_Stripe_A.jpg",
+   "normal": "Station_Stripe_N.jpg",
+   "smooth": "Station_Stripe_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_PumpRed",
+   "source": "PumpRed",
+   "albedo": "Station_PumpRed_A.jpg",
+   "normal": "Station_PumpRed_N.jpg",
+   "smooth": "Station_PumpRed_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Cream",
+   "source": "Cream",
+   "albedo": "Station_Cream_A.jpg",
+   "normal": "Station_Cream_N.jpg",
+   "smooth": "Station_Cream_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Dial.001",
+   "source": "Dial.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.012000000104308128,
+    0.012000000104308128,
+    0.012000000104308128
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7999999970197678,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Kerb.001",
+   "source": "Kerb.001",
+   "albedo": "Station_Kerb.001_A.jpg",
+   "normal": "Station_Kerb.001_N.jpg",
+   "smooth": "Station_Kerb.001_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Rubber.001",
+   "source": "Rubber.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Iron",
+   "source": "Iron",
+   "albedo": "Station_Iron_A.jpg",
+   "normal": "Station_Iron_N.jpg",
+   "smooth": "Station_Iron_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_CarPaint",
+   "source": "CarPaint",
+   "albedo": "Station_CarPaint_A.jpg",
+   "normal": "Station_CarPaint_N.jpg",
+   "smooth": "Station_CarPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_CarGlass",
+   "source": "CarGlass",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.009999999776482582,
+    0.012000000104308128,
+    0.014000000432133675
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.880000002682209,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Tyre",
+   "source": "Tyre",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.012000000104308128,
+    0.010999999940395355,
+    0.009999999776482582
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Wood",
+   "source": "Wood",
+   "albedo": "Station_Wood_A.jpg",
+   "normal": "Station_Wood_N.jpg",
+   "smooth": "Station_Wood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Tin",
+   "source": "Tin",
+   "albedo": "Station_Tin_A.jpg",
+   "normal": "Station_Tin_N.jpg",
+   "smooth": "Station_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_RoadLine",
+   "source": "RoadLine",
+   "albedo": "Station_RoadLine_A.jpg",
+   "normal": "Station_RoadLine_N.jpg",
+   "smooth": "Station_RoadLine_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_SignText",
+   "source": "SignText",
+   "albedo": "Station_SignText_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_SignText2",
+   "source": "SignText2",
+   "albedo": "Station_SignText2_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_DarkHole",
+   "source": "DarkHole",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.004000000189989805,
+    0.003000000026077032,
+    0.0020000000949949026
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Canopy",
+   "source": "Canopy",
+   "albedo": "Station_Canopy_A.jpg",
+   "normal": "Station_Canopy_N.jpg",
+   "smooth": "Station_Canopy_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Drum",
+   "source": "Drum",
+   "albedo": "Station_Drum_A.jpg",
+   "normal": "Station_Drum_N.jpg",
+   "smooth": "Station_Drum_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Sand",
+   "source": "Sand",
+   "albedo": "Station_Sand_A.jpg",
+   "normal": "Station_Sand_N.jpg",
+   "smooth": "Station_Sand_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_NeonOn",
+   "source": "NeonOn",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    8.640000343322754,
+    11.399999856948853,
+    10.559999942779541
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_NeonOff",
+   "source": "NeonOff",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5999999940395355,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Dial",
+   "source": "Dial",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.012000000104308128,
+    0.012000000104308128,
+    0.012000000104308128
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7999999970197678,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Kerb",
+   "source": "Kerb",
+   "albedo": "Station_Kerb_A.jpg",
+   "normal": "Station_Kerb_N.jpg",
+   "smooth": "Station_Kerb_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Rubber",
+   "source": "Rubber",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Asphalt",
+   "source": "Asphalt",
+   "albedo": "Station_Asphalt_A.jpg",
+   "normal": "Station_Asphalt_N.jpg",
+   "smooth": "Station_Asphalt_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_StationWall",
+   "source": "StationWall",
+   "albedo": "Station_StationWall_A.jpg",
+   "normal": "Station_StationWall_N.jpg",
+   "smooth": "Station_StationWall_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_ShopFloor",
+   "source": "ShopFloor",
+   "albedo": "Station_ShopFloor_A.jpg",
+   "normal": "Station_ShopFloor_N.jpg",
+   "smooth": "Station_ShopFloor_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  }
+ ],
+ "lights": [
+  {
+   "name": "LGT_0",
+   "kind": "Neon",
+   "type": "AREA",
+   "color": [
+    0.699999988079071,
+    0.9599999785423279,
+    0.8799999952316284
+   ],
+   "energy": 130.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_1",
+   "kind": "ShopBulb",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5600000023841858,
+    0.23999999463558197
+   ],
+   "energy": 60.0,
+   "angle": 0.0
+  }
+ ]
+}
