@@ -1,4 +1,5 @@
-"""Nayef's arms for the first-person view: real hands, a thobe sleeve with a French cuff, and the lantern he carries.
+"""Nayef's arms for the first-person view: real hands, and a thobe sleeve with a French cuff.
+What they hold is in props.py.
 The armature's origin is the player's eye; it faces -Y (Blender) = +Z (Unity).
    python hands.py preview <outdir> [pose ...]
    python hands.py export <Assets/_Project/Art/Characters> [nobake]"""
@@ -6,6 +7,7 @@ import bpy, bmesh, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import human as H, garments as C, mats as M, scene as S, characters as K
+from props import tube_mesh, attr, lantern, mishaab, tar, join, bake_layer, bake, fbx
 from mathutils import Vector, Matrix
 
 NAME = "NayefArms"
@@ -155,22 +157,6 @@ def cloth(name, cuff=False):
 
 # ---------------------------------------------------------------- sleeve
 
-def tube_mesh(name, rings, close=False):
-    """rings: list of (seg, 3) arrays. Returns an object with a clean UV strip."""
-    seg = len(rings[0]); bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); R = [[bm.verts.new(p) for p in r] for r in rings]
-    for a in range(len(R) - 1):
-        for i in range(seg):
-            f = bm.faces.new((R[a][i], R[a][(i + 1) % seg], R[a + 1][(i + 1) % seg], R[a + 1][i])); f.smooth = True
-            for l, (x, y) in zip(f.loops, ((i, a), (i + 1, a), (i + 1, a + 1), (i, a + 1))):
-                l[uv].uv = (x / seg, y / (len(R) - 1))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    return C.link(bpy.data.objects.new(name, me))
-
-
-def attr(o, name, fn):
-    a = o.data.attributes.new(name, "FLOAT", "POINT"); a.data.foreach_set("value", np.array([fn(i) for i in range(len(o.data.vertices))], np.float32))
-
-
 def sleeve(arm, s):
     """The thobe's sleeve gathers in soft slanting folds above a stiff turned-back cuff with one stud."""
     B = arm.data.bones; e, w = B[f"lowerarm01.{s}"].head_local.copy(), B[f"wrist.{s}"].head_local.copy(); L = (w - e).length; u = (w - e).normalized()
@@ -266,36 +252,6 @@ def pose(arm, *names):
 
 # ---------------------------------------------------------------- things in the hands
 
-def lantern():
-    """Hurricane lantern hanging from its bail; the origin is where the fingers hold it."""
-    m = M.G("Tin"); v = m.coord(); rust = m.ramp(m.noise(v, 28, 8, 0.7, 0.6), (0.50, 0.0), (0.66, 1.0))
-    m.out(Base_Color=m.mix(rust, (0.040, 0.075, 0.062), (0.17, 0.075, 0.032)), Metallic=m.math("SUBTRACT", 0.75, m.math("MULTIPLY", rust, 0.65)), Roughness=m.mix(rust, (0.38,) * 3, (0.88,) * 3), Normal=m.bump(m.noise(v, 90, 6, 0.7), 0.35, 0.002)); m = m.m
-    seg = 28; ang = np.linspace(0, 2 * np.pi, seg, endpoint=False); lathe = lambda n, pr: tube_mesh(n, [[(r * math.cos(a), r * math.sin(a), z) for a in ang] for r, z in pr])
-    z0 = -0.268; o = []
-    o.append(lathe("tank", [(0.001, z0), (0.050, z0), (0.054, z0 + 0.004), (0.054, z0 + 0.030), (0.050, z0 + 0.038), (0.030, z0 + 0.044), (0.022, z0 + 0.048), (0.022, z0 + 0.060), (0.036, z0 + 0.062), (0.037, z0 + 0.067), (0.020, z0 + 0.069), (0.001, z0 + 0.069)]))
-    o.append(lathe("cap", [(0.030, z0 + 0.158), (0.034, z0 + 0.160), (0.034, z0 + 0.168), (0.024, z0 + 0.176), (0.022, z0 + 0.196), (0.030, z0 + 0.198), (0.030, z0 + 0.204), (0.014, z0 + 0.212), (0.001, z0 + 0.213)]))
-    wire = lambda pts, r: curve(pts, r)
-    for sx in (-1, 1):
-        o.append(wire([(sx * 0.050, 0, z0 + 0.020), (sx * 0.063, 0, z0 + 0.050), (sx * 0.064, 0, z0 + 0.110), (sx * 0.060, 0, z0 + 0.165), (sx * 0.044, 0, z0 + 0.186), (sx * 0.022, 0, z0 + 0.190)], 0.0042))
-    for k in range(2):      # guard wires round the globe
-        zz = z0 + 0.092 + 0.040 * k; o.append(wire([(0.043 * math.cos(a), 0.043 * math.sin(a), zz) for a in np.linspace(0, 2 * np.pi, 25)], 0.0011))
-    o.append(wire([(-0.062, 0, z0 + 0.150), (-0.066, 0, z0 + 0.200), (-0.050, 0, -0.030), (-0.030, 0, -0.004), (0, 0, 0), (0.030, 0, -0.004), (0.050, 0, -0.030), (0.066, 0, z0 + 0.200), (0.062, 0, z0 + 0.150)], 0.0019))
-    for q in o:
-        q.data.materials.clear(); q.data.materials.append(m)
-    C.activate(o[0]); [q.select_set(True) for q in o]; bpy.ops.object.join(); tin = bpy.context.object; tin.name = "Tin"
-    glass = lathe("Glass", [(0.022, z0 + 0.067), (0.031, z0 + 0.080), (0.0375, z0 + 0.105), (0.036, z0 + 0.128), (0.029, z0 + 0.150), (0.026, z0 + 0.162)]); g = M.G("Glass")
-    g.out(Base_Color=(1, 0.85, 0.6), Alpha=0.16, Roughness=0.1); glass.data.materials.append(g.m)
-    flame = lathe("Flame", [(0.0005, z0 + 0.070), (0.006, z0 + 0.076), (0.0075, z0 + 0.084), (0.005, z0 + 0.098), (0.0005, z0 + 0.114)]); flame.data.materials.append(M.flat("Flame", (1, 0.5, 0.1), 1, 0, (1.0, 0.45, 0.12), 14))
-    return [tin, glass, flame]
-
-
-def curve(pts, r):
-    cu = bpy.data.curves.new("w", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r; cu.bevel_resolution = 2; cu.resolution_u = 5; s = cu.splines.new("BEZIER"); s.bezier_points.add(len(pts) - 1)
-    for b, p in zip(s.bezier_points, pts):
-        b.co = p; b.handle_left_type = b.handle_right_type = "AUTO"
-    o = C.link(bpy.data.objects.new("w", cu)); C.activate(o); bpy.ops.object.convert(target="MESH"); bpy.ops.object.shade_smooth(); return bpy.context.object
-
-
 def grip(arm, s):
     """World frame of the held bar: x = across the palm, y = along the bar (thumb side), z = along the hand."""
     P = arm.pose.bones; g = P[f"grip.{s}"].head; y = (P[f"grip_up.{s}"].head - g).normalized(); z = (P[f"grip_fwd.{s}"].head - g).normalized(); x = y.cross(z)
@@ -303,10 +259,7 @@ def grip(arm, s):
 
 
 def preview(out, which, close=False):
-    arm, parts, fr = build(); lan = lantern(); wood = M.flat("W", (0.16, 0.08, 0.035), 0.6); hide = M.flat("Hide", (0.52, 0.40, 0.26), 0.7)
-    stick = C.tube("Stick", (0, -0.30, 0), (0, 0.58, 0), 0.011, 0.014, 12); stick.data.materials.append(wood)
-    drum = tube_mesh("Drum", [[(r * math.cos(a), r * math.sin(a), z) for a in np.linspace(0, 6.283, 48, endpoint=False)] for r, z in ((0.102, -0.017), (0.110, -0.017), (0.110, 0.017), (0.102, 0.017))]); drum.data.materials.append(wood)
-    memb = C.loft("Memb", [(0, 0, -0.0165, 0.108, 0.108), (0, 0, -0.0155, 0.108, 0.108)]); memb.data.materials.append(hide)
+    arm, parts, fr = build(); lan = lantern(); stick = mishaab(); drum = tar()
     cam = S.camera((0, 0, 0), V(0, 0, 1)); cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(70); cam.data.clip_start = 0.05
     S.world((0.02, 0.025, 0.04), 1.0); S.light("SPOT", V(0.25, -0.2, 0.1) * 1.0, V(0, 0, 5), 4, (1, .86, .65), 0.05, 60); S.light("AREA", V(0.3, 1.2, -0.3), V(0, -0.2, 0.4), 5, (0.6, 0.72, 1.0), 0.8)
     pl = S.light("POINT", (0, 0, 0), (0, 0, 1), 1.1, (1.0, 0.62, 0.30), 0.03); K.clear(arm)
@@ -318,8 +271,8 @@ def preview(out, which, close=False):
         for o in lan:
             o.matrix_world = mat
         pl.location = mat @ Vector((0, 0, -0.19)); G = grip(arm, "R")
-        stick.hide_render = "Stick" not in r; drum.hide_render = memb.hide_render = "Drum" not in r
-        stick.matrix_world = G; drum.matrix_world = memb.matrix_world = G @ Matrix.Translation(DRUM)
+        stick.hide_render = "Stick" not in r; drum.hide_render = "Drum" not in r
+        stick.matrix_world = G @ Matrix.Rotation(-math.pi / 2, 4, "X"); drum.matrix_world = G @ Matrix.Translation(DRUM) @ Matrix.Rotation(math.pi, 4, "Y") @ Matrix.Scale(DRUM_SCALE, 4)
         if close:
             for s in ("L", "R"):
                 if s == "L" and r != "R_Stick":
@@ -329,53 +282,25 @@ def preview(out, which, close=False):
         cam.data.angle = math.radians(62 if l == "L_Raise" else 70); S.render(os.path.join(out, r + ".png"))
 
 
-DRUM = Vector((0.112, 0, -0.022))     # the drum's centre in the grip's frame (FirstPersonRig uses the same offset)
+DRUM = Vector((0.112, 0, -0.022))     # the drum's centre in the grip's frame (FirstPersonRig uses the same offset and scale)
+DRUM_SCALE = 0.55
 
 
-def join(name, parts):
-    C.activate(parts[0]); [o.select_set(True) for o in parts]
-    bpy.ops.object.join(); o = bpy.context.object; o.name = o.data.name = name; return o
-
-
-def bake_layer(o, smart=False):
-    """A second UV layer that fills the texture; the first keeps feeding the source material."""
-    base = o.data.uv_layers[0].name; o.data.uv_layers.active = o.data.uv_layers.new(name="Bake"); C.activate(o)
-    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-    if smart:
-        bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0.004)
-    else:
-        bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=0.004)
-    bpy.ops.object.mode_set(mode="OBJECT"); o.data.uv_layers[base].active_render = True
-
-
-def fbx(path, objs, anim):
-    bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in objs]
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=anim, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
-                             bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", path_mode="STRIP", mesh_smooth_type="FACE", use_armature_deform_only=False)
-
-
-def export(out, bake=True):
-    import export_chars as X
-    arm, parts, _ = build(); hands = parts[0]; hands.name = hands.data.name = "Hands"; sl = join("Sleeve", parts[1:]); lan = lantern(); tin, _, flame = lan
-    wick = Vector((0, 0, min(v.co.z for v in flame.data.vertices))); flame.data.transform(Matrix.Translation(-wick)); flame.location = wick     # it grows from the wick
-    bake_layer(hands); bake_layer(sl); bake_layer(tin, True)
-    if bake:
-        X.SIZE.update(Hands=1.0, Sleeve=0.5, Tin=0.25); tex = os.path.join(out, "Textures"); X.bake([hands, sl, tin], "Nayef", tex, 2048)
-        for k in ("Hands", "Sleeve", "Tin"):
-            a = np.empty(4 * 65536, np.float32); im = bpy.data.images.load(os.path.join(tex, f"Nayef_{k}_A.jpg")); im.scale(256, 256); im.pixels.foreach_get(a)
-            if a.reshape(-1, 4)[:, :3].std() < 0.004:
-                raise RuntimeError("blank bake: " + k)
+def export(out, textures=True):
+    arm, parts, _ = build(); hands = parts[0]; hands.name = hands.data.name = "Hands"; sl = join("Sleeve", parts[1:])
+    if textures:
+        bake([hands, sl], out, {"Hands": 1.0, "Sleeve": 0.5})
     else:       # geometry and poses only: the textures already exist
-        for o in (hands, sl, tin):
-            o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new("Nayef_" + o.name)); o.data.polygons.foreach_set("material_index", np.zeros(len(o.data.polygons), np.int32)); o.data.uv_layers.remove(o.data.uv_layers[0])
+        for o in (hands, sl):
+            bake_layer(o); o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new("Nayef_" + o.name)); o.data.polygons.foreach_set("material_index", np.zeros(len(o.data.polygons), np.int32)); o.data.uv_layers.remove(o.data.uv_layers[0])
     arm.animation_data_create()
     for n in POSES:
         a = bpy.data.actions.new(n); a.use_fake_user = True; arm.animation_data.action = a; K.clear(arm); pose(arm, n)
         for f in (0, 2):
             K.key(arm, f)
         arm.animation_data.action = None
-    K.clear(arm); print({o.name: len(o.data.polygons) for o in (hands, sl, *lan)})
-    fbx(os.path.join(out, NAME + ".fbx"), [arm, hands, sl], True); fbx(os.path.join(out, "NayefLantern.fbx"), lan, False)
+    K.clear(arm); print({o.name: len(o.data.polygons) for o in (hands, sl)})
+    fbx(os.path.join(out, NAME + ".fbx"), [arm, hands, sl], True)
 
 if __name__ == "__main__":
     if sys.argv[1] in ("preview", "close"):

@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using VoiceHorror.Art;
 using VoiceHorror.Audio;
-using VoiceHorror.Characters;
 using VoiceHorror.Core;
 using VoiceHorror.Dsp;
 using VoiceHorror.Gameplay.Noise;
@@ -21,11 +19,12 @@ namespace VoiceHorror.Gameplay.Player
     [DefaultExecutionOrder(150)]
     public sealed class FirstPersonRig : MonoBehaviour
     {
-        public CharacterPalette palette = new CharacterPalette();
         [Tooltip("NayefArms model under the camera: origin at the eye, facing +Z.")]
         public Transform arms;
         [Tooltip("NayefLantern model: origin where the fingers hold the bail. Has a child named Flame.")]
         public Transform lantern;
+        [Tooltip("NayefStick and NayefDrum models: origin at the middle of the grip and at the middle of the skin.")]
+        public Transform stick, drum;
         public Light lanternLight;
         /// <summary>What the dark leaves of the lantern (1 = all of it; the passages set this).</summary>
         public static float LanternScale = 1f;
@@ -50,7 +49,6 @@ namespace VoiceHorror.Gameplay.Player
         Arm _left, _right;
         Transform _propR, _flame;
         Vector3 _flameScale;
-        ProceduralCharacter _stick, _drum;
         string _held;
         float _switch = 1f;
         Vector2 _swing, _swingVel;
@@ -68,7 +66,7 @@ namespace VoiceHorror.Gameplay.Player
             _weapons = GetComponentInParent<WeaponController>();
             _health = GetComponentInParent<PlayerHealth>();
 
-            if (arms == null || lantern == null) { enabled = false; return; }
+            if (arms == null || lantern == null || stick == null || drum == null) { enabled = false; return; }
 
             _left = FindArm("L");
             _right = FindArm("R");
@@ -102,17 +100,18 @@ namespace VoiceHorror.Gameplay.Player
             // The right hand's socket: +Y along the held bar (thumb side), +Z along the hand, -X out of the palm.
             _propR = new GameObject("Held").transform;
             _propR.SetParent(transform, false);
-            _stick = Spawn(_propR, Blueprints.PropStick, "Camel stick");
-            _drum = Spawn(_propR, Blueprints.PropDrum, "Drum");
+            stick.SetParent(_propR, false);
+            drum.SetParent(_propR, false);
             // The rim sits in the hand; small enough that the crosshair and the way ahead stay in sight.
-            _drum.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            _drum.transform.localPosition = new Vector3(-0.112f, 0f, -0.022f);
-            _drum.transform.localScale = Vector3.one * 0.55f;
+            drum.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            drum.localPosition = new Vector3(-0.112f, 0f, -0.022f);
+            drum.localScale = Vector3.one * 0.55f;
             var rl = new GameObject("Relic Light");
             rl.transform.SetParent(_propR, false);
+            rl.transform.localPosition = new Vector3(-0.10f, 0.10f, -0.24f); // on the player's side, so the face of the drum is lit
             _relicLight = rl.AddComponent<Light>();
             _relicLight.type = LightType.Point;
-            _relicLight.range = 3f;
+            _relicLight.renderMode = LightRenderMode.ForcePixel; // else it is dropped next to brighter lamps
             _relicLight.intensity = 0f;
             _relicLight.shadows = LightShadows.None;
         }
@@ -155,21 +154,6 @@ namespace VoiceHorror.Gameplay.Player
             root.rotation = transform.rotation * turn * Quaternion.Inverse(transform.rotation) * root.rotation;
         }
 
-        ProceduralCharacter Spawn(Transform parent, string id, string name)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.SetActive(false); // configure before Awake builds it
-            var pc = go.AddComponent<ProceduralCharacter>();
-            pc.blueprintId = id;
-            pc.palette = palette;
-            pc.castShadows = false;
-            pc.strands = false;
-            go.SetActive(true);
-            foreach (var r in pc.Renderers) r.gameObject.layer = gameObject.layer;
-            return pc;
-        }
-
         void LateUpdate()
         {
             if (_left == null) return;
@@ -187,8 +171,8 @@ namespace VoiceHorror.Gameplay.Player
             _switch = Mathf.MoveTowards(_switch, relic == _held ? 1f : 0f, dt * 5f);
             bool swapped = _switch <= 0f && relic != _held;
             if (swapped) _held = relic;
-            _stick.gameObject.SetActive(_held == "w_sadafa");
-            _drum.gameObject.SetActive(_held == "w_tar");
+            stick.gameObject.SetActive(_held == "w_sadafa");
+            drum.gameObject.SetActive(_held == "w_tar");
             Color relicColor = _weapons?.Selected?.def != null ? _weapons.Selected.def.color : Color.white;
 
             // --- Targets.
@@ -260,8 +244,13 @@ namespace VoiceHorror.Gameplay.Player
             }
             if (_relicLight != null)
             {
-                _relicLight.color = relicColor;
-                _relicLight.intensity = _perform * (0.4f + voice * 2.5f) + Mathf.Max(0f, strike) * 3f;
+                // At rest a little of the lantern's own light falls on what the hand holds.
+                float glow = _perform * (0.4f + voice * 2.5f) + Mathf.Max(0f, strike) * 3f;
+                float spill = 0.22f * LanternScale * (1f - _hidden) * (1f - _dead);
+                Color warm = lanternLight != null ? lanternLight.color : relicColor;
+                _relicLight.color = Color.Lerp(warm, relicColor, glow / (glow + spill + 1e-4f));
+                _relicLight.intensity = glow + spill;
+                _relicLight.range = glow > 0.01f ? 3f : 0.9f; // at rest it reaches the hand and no further
             }
         }
     }

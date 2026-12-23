@@ -79,8 +79,8 @@ namespace VoiceHorror.EditorTools
             k.Box("Cover Wall", new Vector3(7f, 1.5f, 10f), new Vector3(4f, 3f, 0.4f), k.Coral, true);
             Dummy(k, new Vector3(7f, 0, 12f));
 
-            k.Relic("w_sadafa", new Vector3(-3f, 0.4f, 2f), Blueprints.PropStick, new Vector3(0f, 0f, 14f));
-            k.Relic("w_tar", new Vector3(-4.5f, 0.4f, 2f), Blueprints.PropDrum, new Vector3(70f, 0f, 0f));
+            k.Relic("w_sadafa", new Vector3(-3f, 0.4f, 2f), "NayefStick", new Vector3(0f, 0f, 14f));
+            k.Relic("w_tar", new Vector3(-4.5f, 0.4f, 2f), "NayefDrum", new Vector3(70f, 0f, 0f));
             k.Systems(SceneMode.WeaponRange, true, false, false);
             k.UiRoot(true, false);
             k.Player(new Vector3(0, 0.05f, -4f), 0f);
@@ -351,7 +351,7 @@ namespace VoiceHorror.EditorTools
             k.Trigger("alley", Up(hijra.Pos("TRIG_alley"), 1.5f), new Vector3(5f, 3f, 1.2f), "", "radio.alley");
             k.Trigger("drag", Up(Vector3.Lerp(hijra.Pos("TRIG_alley"), hijra.Pos("TRIG_pit"), 0.6f), 1.5f), new Vector3(8f, 3f, 1.2f), "", "radio.drag").unlessFlag = StoryProgress.Drum;
             k.Trigger("pit", Up(hijra.Pos("TRIG_pit"), 1.5f), new Vector3(18f, 3f, 1.2f), "", "radio.pit");
-            k.Relic("w_sadafa", hijra.Pos("RELIC_mishaab"), Blueprints.PropStick, new Vector3(0f, 0f, 14f));
+            k.Relic("w_sadafa", hijra.Pos("RELIC_mishaab"), "NayefStick", new Vector3(0f, 0f, 14f));
             k.SafeRoomVolume(hijra.Pos("SAFE_house"), new Vector3(7.8f, 3f, 9.6f));
             for (int i = 0; hijra.Has("HIDE_" + i); i++) k.HideAt(hijra.Pos("HIDE_" + i), i * 90f);
 
@@ -447,7 +447,7 @@ namespace VoiceHorror.EditorTools
             well.beginLines = new string[0];
             well.leaveDistance = 4f;
             well.throwPoints = new[] { nakhl["THROW_0"], nakhl["THROW_1"], nakhl["THROW_2"] };
-            well.drum = k.Relic("w_tar", nakhl.Pos("RELIC_tar"), Blueprints.PropDrum, new Vector3(70f, 0f, 0f)).gameObject;
+            well.drum = k.Relic("w_tar", nakhl.Pos("RELIC_tar"), "NayefDrum", new Vector3(70f, 0f, 0f)).gameObject;
             var wellMid = nakhl.Pos("PUZ_well") + (nakhl.Pos("PUZ_well") - nakhl.Pos("TRIG_well")).normalized * 1.25f;
             var rope = k.Cylinder("Rope and bucket", Vector3.zero, 0.16f, 0.3f, k.Wood);
             Object.DestroyImmediate(rope.GetComponent<Collider>());

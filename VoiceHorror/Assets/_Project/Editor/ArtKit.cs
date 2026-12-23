@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using VoiceHorror.Gameplay.Creatures;
 using VoiceHorror.Gameplay.Noise;
+using VoiceHorror.Gameplay.Player;
 using VoiceHorror.Gameplay.World;
 using Object = UnityEngine.Object;
 
@@ -52,13 +53,26 @@ namespace VoiceHorror.EditorTools
             return go.transform;
         }
 
-        /// <summary>The player's arms and the lantern they carry, under the camera. Neither casts shadows.</summary>
-        public static Transform Arms(Transform camera, Material glass, Material flame, out Transform lantern)
+        static Exception Missing(string name) => new InvalidOperationException($"{name}.fbx is missing from {CharDir}.");
+
+        /// <summary>A model that is one mesh. Such an FBX keeps its axis conversion on its own root, so it goes under a pivot that is free to turn.</summary>
+        public static Transform Prop(string name, Transform parent)
         {
-            var arms = Character("NayefArms", camera);
-            lantern = Character("NayefLantern", camera);
-            if (arms == null || lantern == null) throw new InvalidOperationException($"NayefArms.fbx or NayefLantern.fbx is missing from {CharDir}.");
-            foreach (var root in new[] { arms, lantern })
+            var pivot = new GameObject(name).transform;
+            pivot.SetParent(parent, false);
+            if (Character(name, pivot) == null) throw Missing(name);
+            return pivot;
+        }
+
+        /// <summary>The player's arms and what they carry, under the camera. None of it casts shadows.</summary>
+        public static void Arms(FirstPersonRig rig, Transform camera, Material glass, Material flame)
+        {
+            Transform Part(string name) => Character(name, camera) ?? throw Missing(name);
+            rig.arms = Part("NayefArms");
+            rig.lantern = Part("NayefLantern");
+            rig.stick = Prop("NayefStick", camera);
+            rig.drum = Prop("NayefDrum", camera);
+            foreach (var root in new[] { rig.arms, rig.lantern, rig.stick, rig.drum })
                 foreach (var r in root.GetComponentsInChildren<Renderer>(true))
                 {
                     r.shadowCastingMode = ShadowCastingMode.Off;
@@ -66,7 +80,6 @@ namespace VoiceHorror.EditorTools
                     if (r.name == "Glass") r.sharedMaterial = glass;
                     if (r.name == "Flame") r.sharedMaterial = flame;
                 }
-            return arms;
         }
 
         /// <summary>Hooks a model into the creature: the brain talks to ModelBody through ICreatureVisual.</summary>

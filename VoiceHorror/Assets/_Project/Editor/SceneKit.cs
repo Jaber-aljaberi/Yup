@@ -28,7 +28,7 @@ namespace VoiceHorror.EditorTools
 
         public readonly ConfigAssets.Bundle Config;
         public readonly Material Stone, Coral, Wood, DarkWood, Sand, Sea, Cloth, Metal, Lamp, CreatureDark, TapeMat, RelicMat, Fx;
-        public readonly Material Hair, Bone, Ghost, PlayerSkin, Abaya, ThobeWhite, CharGlow, LanternGlass;
+        public readonly Material Hair, Bone, Ghost, Abaya, CharGlow, LanternGlass;
         readonly Dictionary<string, Material> _skins = new Dictionary<string, Material>();
         Transform _geometry;
 
@@ -51,9 +51,7 @@ namespace VoiceHorror.EditorTools
             Hair = ConfigAssets.Lit("Hair", new Color(0.025f, 0.02f, 0.02f), 0.55f);
             Bone = ConfigAssets.Lit("BoneShell", new Color(0.86f, 0.82f, 0.72f), 0.35f);
             Ghost = ConfigAssets.Transparent("Ghost", new Color(0.55f, 0.85f, 0.95f, 0.38f));
-            PlayerSkin = ConfigAssets.Lit("PlayerSkin", new Color(0.72f, 0.55f, 0.42f), 0.3f);
             Abaya = ConfigAssets.Lit("Abaya", new Color(0.05f, 0.045f, 0.05f), 0.25f);
-            ThobeWhite = ConfigAssets.Lit("Thobe", new Color(0.7f, 0.68f, 0.62f), 0.15f);
             LanternGlass = ConfigAssets.Transparent("LanternGlass", new Color(1f, 0.6f, 0.24f, 0.28f));
             CharGlow = ConfigAssets.Lit("CharGlow", new Color(1f, 0.85f, 0.55f), 0.4f, new Color(1.6f, 1.2f, 0.7f));
         }
@@ -246,8 +244,7 @@ namespace VoiceHorror.EditorTools
 
             camGo.AddComponent<CameraFx>();
             var rig = camGo.AddComponent<FirstPersonRig>();
-            rig.palette = new CharacterPalette { skin = PlayerSkin, cloth = ThobeWhite, dark = CreatureDark, glow = LanternGlass, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
-            rig.arms = ArtKit.Arms(camGo.transform, LanternGlass, CharGlow, out rig.lantern);
+            ArtKit.Arms(rig, camGo.transform, LanternGlass, CharGlow);
 
             var pc = go.AddComponent<PlayerController>();
             pc.cameraPivot = head;
@@ -590,15 +587,13 @@ namespace VoiceHorror.EditorTools
         }
 
         /// <summary>A relic shown as the object itself (camel stick, drum) instead of a glowing ball.</summary>
-        public WeaponPickup Relic(string weaponId, Vector3 pos, string blueprint, Vector3 euler)
+        public WeaponPickup Relic(string weaponId, Vector3 pos, string model, Vector3 euler)
         {
             var p = Relic(weaponId, pos);
             Object.DestroyImmediate(p.GetComponent<MeshRenderer>());
             p.transform.localScale = Vector3.one;
             ((SphereCollider)p.GetComponent<Collider>()).radius = 0.45f;
-            var prop = Character("Prop", blueprint, p.transform.position, 0f, HumanPalette(Bone, Cloth));
-            prop.transform.SetParent(p.transform, true);
-            prop.transform.localRotation = Quaternion.Euler(euler);
+            ArtKit.Prop(model, p.transform).localRotation = Quaternion.Euler(euler);
             return p;
         }
 
@@ -610,23 +605,6 @@ namespace VoiceHorror.EditorTools
             var wool = sadu != null ? sadu : Cloth;
             foreach (var r in spot.GetComponentsInChildren<Renderer>()) r.sharedMaterial = wool;
             return spot;
-        }
-
-        public CharacterPalette HumanPalette(Material skin, Material cloth) => new CharacterPalette
-        {
-            skin = skin, cloth = cloth, dark = CreatureDark, glow = CharGlow, hair = Hair,
-            wood = Wood, metal = Metal, ghost = Ghost, shell = Bone,
-        };
-
-        static ProceduralCharacter Character(string name, string blueprint, Vector3 pos, float yaw, CharacterPalette palette, float scale = 1f)
-        {
-            var go = new GameObject(name);
-            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
-            var ch = go.AddComponent<ProceduralCharacter>();
-            ch.blueprintId = blueprint;
-            ch.palette = palette;
-            ch.scale = scale;
-            return ch;
         }
 
         /// <summary>A gallery exhibit: a creature driven by GalleryPuppet instead of AI.</summary>
