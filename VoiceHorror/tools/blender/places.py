@@ -199,47 +199,6 @@ def drag_marks(dune):
 
 # ================================================================ 4. النخل والقليب
 
-def frond(bm, base, d, L, droop, r, keep=1.0):
-    """One palm leaf: a drooping spine with two rows of blades, seen from both sides."""
-    n = 9; p = Vector(base); d = Vector(d).normalized(); side = d.cross(Vector((0, 0, 1))).normalized(); P = [p.copy()]
-    for i in range(n):
-        d = (d + Vector((0, 0, -droop * (0.35 + i / n)))).normalized(); p = p + d * L / n; P.append(p.copy())
-    def face(*q):
-        bm.faces.new([bm.verts.new(v) for v in q]); bm.faces.new([bm.verts.new(v) for v in q[::-1]])
-    for i in range(n):
-        w = 0.030 * (1 - i / n) + 0.006; face(P[i] - side * w, P[i] + side * w, P[i + 1] + side * w * 0.8, P[i + 1] - side * w * 0.8)
-        if i < 1:
-            continue
-        for k in range(2):
-            for s in (-1, 1):
-                if r.random() > keep:
-                    continue
-                q = P[i].lerp(P[i + 1], k / 2); t = (P[i + 1] - P[i]).normalized(); l = L * 0.24 * math.sin(math.pi * (0.16 + 0.80 * (i + k / 2) / n)); e = q + (side * s * 0.80 + t * 0.62 + Vector((0, 0, -0.18 - r.uniform(0, 0.25)))).normalized() * l
-                face(q, q + t * 0.075, e)
-
-
-def palm(seed, h, dead=False):
-    r = np.random.default_rng(seed); bark = _get("bark", lambda: W.wood("PalmBark", (0.045, 0.032, 0.022), (0.17, 0.125, 0.085), "x")); leaf = _get("leaf", lambda: M.flat("PalmLeaf", (0.040, 0.050, 0.026), 0.8)); dry = _get("dryleaf", lambda: M.flat("PalmDry", (0.135, 0.095, 0.050), 0.95))
-    bend = Vector((r.uniform(-1, 1), r.uniform(-1, 1), 0)) * 0.5; ctr = lambda t: Vector((bend.x * t * t, bend.y * t * t, h * t)); bm = bmesh.new(); N, K = 10, int(h / 0.21); L = []
-    for j in range(K + 1):
-        t = j / K; q = (0.20 - 0.05 * t + 0.10 * max(0, 1 - t * 9)) * (1.12 if j % 2 else 0.94); c = ctr(t); L.append([bm.verts.new(c + Vector((q * math.cos(a), q * math.sin(a), 0))) for a in np.linspace(0, 2 * math.pi, N, endpoint=False) + (j % 2) * 0.3])
-    for a, b in zip(L, L[1:]):
-        for i in range(N):
-            bm.faces.new((a[i], a[(i + 1) % N], b[(i + 1) % N], b[i]))
-    T = new("PalmTrunk", bm, bark, False); top = ctr(1); out = [T]
-    live, drybm = bmesh.new(), bmesh.new()
-    if not dead:
-        for i in range(17):
-            a = 2.4 * i + r.uniform(-0.2, 0.2); up = 1.15 - 0.075 * i; frond(live, top, (math.cos(a), math.sin(a), up), r.uniform(2.5, 3.2), 0.17 + 0.012 * i, r)
-    for i in range(12 if not dead else 7):       # the skirt of dead leaves
-        a = 2.4 * i + r.uniform(-0.3, 0.3); frond(drybm, top - Vector((0, 0, 0.15 + 0.05 * i)), (math.cos(a) * 0.8, math.sin(a) * 0.8, -0.25 - 0.09 * i), r.uniform(1.5, 2.2), 0.34, r, 0.6)
-    if live.verts:
-        out.append(new("PalmLeaf", live, leaf))
-    else:
-        live.free()
-    out.append(new("PalmDry", drybm, dry)); return out
-
-
 def garden_wall(a, b, gaps=(), h=2.3):
     return wall(a, b, h, MUD(), 0.5, shurfa=False, holes=False, band=False, doors=[(p, w, h) for p, w in gaps])
 
@@ -257,7 +216,7 @@ def nakhl():
     W.well((0, 34, 0.02), True)
     # المنحاة: the sloping walk of the draught camels, a trench running away from the well.
     m = [box("Mastaba", (s * 1.7, 27.0, 0), (0.45, 9.0, 0.75), MUD(), 0.35, 0.03, 0.06) for s in (-1, 1)] + [box("Mastaba", (0, 23.0 + i * 1.6, 0), (3.0, 1.7, 0.05 + 0.10 * i), MUD(), 0.35, 0.02, 0.04) for i in range(5)]; join(m, "Mastaba")
-    import well as Q; W.R.integers(1000); Q.move(Q.trough(), (2.35, 34, 0))
+    import palm as Pa, well as Q; W.R.integers(1000); Q.move(Q.trough(), (2.35, 34, 0))
     # عشّة: the watchman's hut of palm ribs.
     hx, hy = -15.0, 22.0; hut = []
     for i in range(40):
@@ -271,12 +230,14 @@ def nakhl():
             if abs(((a - 0.13 + math.pi) % (2 * math.pi)) - math.pi) < 0.42 and z < 2:
                 continue
             p = Vector((hx + 2.06 * math.cos(a), hy + 2.06 * math.sin(a), z)); q = Vector((hx + 2.06 * math.cos(b), hy + 2.06 * math.sin(b), z)); hut.append(cyl("Rib", p, 0.02, (q - p).length, WOOD(), 6, axis=tuple(q - p)))
-    join(hut, "Hut"); bm = bmesh.new(); rr = np.random.default_rng(4)
+    join(hut, "Hut"); thatch = Pa.Mesh(); rr = np.random.default_rng(4)
     for i in range(34):
-        a = 2 * math.pi * i / 34 + rr.uniform(-0.1, 0.1); frond(bm, (hx + 0.2 * math.cos(a), hy + 0.2 * math.sin(a), 3.0 + rr.uniform(-0.1, 0.1)), (math.cos(a), math.sin(a), -0.18), 2.9, 0.05, rr)
-    new("PalmDry", bm, _get("dryleaf", lambda: M.flat("PalmDry", (0.135, 0.095, 0.050), 0.95))); box("Mat", (hx - 0.3, hy, 0.05), (1.7, 1.0, 0.05), sadu(1), 0.2, 0.01, 0.02); box("Stool", (hx + 0.2, hy + 1.2, 0.03), (0.5, 0.4, 0.36), WOOD(), 0, 0.01, 0.02); lantern((hx + 0.2, hy + 1.2, 0.40), 34)
+        a = 2 * math.pi * i / 34 + rr.uniform(-0.1, 0.1); Pa.frond(thatch, (hx + 0.2 * math.cos(a), hy + 0.2 * math.sin(a), 3.0 + rr.uniform(-0.1, 0.1)), (math.cos(a), math.sin(a), -0.18), 2.9, 0.05, (Pa.CROWN, Pa.SKIRT)[i % 2], rr, 0.05, 1.15, loose=0.12)
+    for i in range(9):                       # the tuft that closes the top
+        a = 2 * math.pi * i / 9; Pa.frond(thatch, (hx - 0.45 * math.cos(a), hy - 0.45 * math.sin(a), 3.10 + 0.01 * i), (math.cos(a), math.sin(a), 0.02), 1.7, 0.10, Pa.SKIRT, rr, 0.0, 1.3, 4, loose=0.1)
+    thatch.obj("PalmLeaf", Pa.LEAF()); box("Mat", (hx - 0.3, hy, 0.05), (1.7, 1.0, 0.05), sadu(1), 0.2, 0.01, 0.02); box("Stool", (hx + 0.2, hy + 1.2, 0.03), (0.5, 0.4, 0.36), WOOD(), 0, 0.01, 0.02); lantern((hx + 0.2, hy + 1.2, 0.40), 34)
     # The palms: rows of them, except on the paths.
-    kinds = [palm(100 + i, hh) for i, hh in enumerate((5.4, 6.3, 7.0, 4.6))] + [palm(120, 5.0, True)]; r = np.random.default_rng(12); lane = [((0, -4), (0, 31)), ((0, 38), (18, 47)), ((18, 47), (18, 54)), ((18, 54), (-17, 60)), ((-17, 60), (-17, 68)), ((-17, 68), (10, 74)), ((10, 74), (10, 91)), ((0, 18), (-14, 22))]
+    kinds = [[Pa.palm(100 + i + 10 * v, hh) for v in range(2)] for i, hh in enumerate((5.4, 6.3, 7.0, 4.6))] + [[Pa.palm(120, 5.0, 1), Pa.palm(122, 5.6, 2)]]; spots = []; r = np.random.default_rng(12); lane = [((0, -4), (0, 31)), ((0, 38), (18, 47)), ((18, 47), (18, 54)), ((18, 54), (-17, 60)), ((-17, 60), (-17, 68)), ((-17, 68), (10, 74)), ((10, 74), (10, 91)), ((0, 18), (-14, 22))]
     def off(p):
         d = 99
         for a, b in lane:
@@ -289,14 +250,16 @@ def nakhl():
             if off(p) < 1.7 or (p - Vector((0, 34))).length < 6 or (p - Vector((hx, hy))).length < 3.6 or min(abs(p.y - q) for q in (50, 64, 78)) < 1.2 or abs(p.x) > 23 or (p.y > 77 and 0 < p.x < 20):
                 continue
             k = kinds[4] if r.random() < 0.16 else kinds[int(r.integers(4))]; z = h(p.x, p.y) - 0.08; T = Matrix.Translation((p.x, p.y, z)) @ Matrix.Rotation(r.uniform(0, 6.28), 4, "Z") @ Matrix.Scale(r.uniform(0.9, 1.12), 4); count += 1
-            for o in k:
-                q = C.link(bpy.data.objects.new(o.name.split(".")[0], o.data.copy())); q.data.transform(T)
-    for k in kinds:
-        for o in k:
-            bpy.data.objects.remove(o)
+            spots.append((p.x, p.y, (2, 0, 3, 1)[count % 4], 5 if count % 6 == 0 else 0))
+            ring = [[Vector((p.x + 0.44 * math.cos(q), p.y + 0.44 * math.sin(q), z + e)) for q in np.linspace(0, 2 * math.pi, 9)] for e in (0, 2.3)]; Pa.make("Bound", ring[0] + ring[1], [(i, i + 1, i + 10, i + 9) for i in range(8)], [(0, 0)] * 32, [DARK()])      # keeps a walker's eyes out of the bark
+            for o in k[count % 2]:
+                q = C.link(bpy.data.objects.new(o.name.split(".")[0], o.data.copy())); q["own_uv"] = 1; q.data.transform(T)
+    for o in [o for k in kinds for v in k for o in v]:
+        bpy.data.objects.remove(o)
+    Pa.litter(spots, h)
     print("palms", count, flush=True)
     # A trunk that has come down across the way you came, but only once you have the drum.
-    f = palm(131, 7.5); fl = join([o for o in f if o.name.startswith("PalmTrunk")] + [o for o in f if not o.name.startswith("PalmTrunk")], "Fallen"); fl.name = "KEEP_CO_FALLEN"; fl.data.transform(Matrix.Translation((-3.6, 20.6, 0.35)) @ Matrix.Rotation(math.radians(86), 4, "Y"))
+    fl = join(Pa.palm(131, 7.5, 0, True, 0.35), "Fallen"); fl.name = "KEEP_CO_FALLEN"; fl.data.transform(Matrix.Translation((-3.6, 20.6, 0.35)) @ Matrix.Rotation(math.radians(86), 4, "Y"))
     for x, y in ((16.4, 49.2), (-15.3, 63.2), (8.4, 77.2), (1.6, 31.2), (0.9, 1.5), (8.4, 92.0)):
         lantern((x, y, h(x, y) + 0.02), 42)
     z = lambda x, y: h(x, y) + 0.06

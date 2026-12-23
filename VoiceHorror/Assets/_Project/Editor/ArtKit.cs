@@ -283,7 +283,9 @@ namespace VoiceHorror.EditorTools
         {
             Shader lit = Srp ? Shader.Find("Universal Render Pipeline/Lit") : null;
             bool urp = lit != null;
-            var m = Asset(name, urp ? lit : Shader.Find("Standard"));
+            // Leaves that bend in the wind. Under URP they keep the plain Lit shader and stand still.
+            Shader windy = !urp && name.EndsWith("_PalmLeaf") ? Shader.Find("VoiceHorror/Palm Leaf") : null;
+            var m = Asset(name, urp ? lit : windy != null ? windy : Shader.Find("Standard"));
 
             m.SetTexture(urp ? "_BaseMap" : "_MainTex", albedo);
             m.SetColor(urp ? "_BaseColor" : "_Color", color);

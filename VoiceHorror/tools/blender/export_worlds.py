@@ -13,11 +13,11 @@ import garments as C, human as H, scene as S, worlds as W, places
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
-NOCOL = ("PalmLeaf", "PalmDry", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
-RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "PalmTrunk": 0.7, "PalmLeaf": 1.0, "PalmDry": 1.0, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
+NOCOL = ("PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
+RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FAM_TRIS = 150000
 FLOORLIKE = ("Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
-TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "MouthRock": 3.0, "PitRock": 5.0, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "MouthRock": 3.0, "PitRock": 5.0, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
 BIG = ("TunnelRock", "Soil", "Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
 CELL = 16.0
 
@@ -97,7 +97,10 @@ def materials(used, name, out, keep):
         if p.inputs["Transmission Weight"].default_value > 0.5:
             d.update(alpha=True, color=[0.9, 0.8, 0.6], smoothness=0.9, metallic=0.0, opacity=0.18)
         elif p.inputs["Alpha"].is_linked and ims:
-            im = ims[0]; a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); write(a.reshape(im.size[1], im.size[0], 4), os.path.join(out, tag + "_A.png"), True); d.update(albedo=tag + "_A.png", alpha=True, opacity=1.0)
+            px = lambda im: (a := np.empty(im.size[0] * im.size[1] * 4, np.float32), im.pixels.foreach_get(a), a.reshape(im.size[1], im.size[0], 4))[2]
+            write(px(bpy.data.images[m["albedo_image"]] if "albedo_image" in m else ims[0]), os.path.join(out, tag + "_A.png"), True); d.update(albedo=tag + "_A.png", alpha=True, opacity=1.0)
+            if "normal_image" in m:
+                write(px(bpy.data.images[m["normal_image"]]), os.path.join(out, tag + "_N.jpg"), False); d["normal"] = tag + "_N.jpg"
         elif lk:
             if not (keep and all(os.path.exists(os.path.join(out, tag + e)) for e in ("_A.jpg", "_N.jpg", "_S.png"))):
                 bake_tile(m, out, tag)
@@ -161,7 +164,7 @@ def main(world, name, outdir, keep=""):
         o.hide_render = False
     json.dump(dict(materials=rep, lights=lights), open(os.path.join(outdir, name + ".json"), "w"), indent=1)
     bpy.ops.object.select_all(action="DESELECT")
-    bpy.ops.export_scene.fbx(filepath=os.path.join(outdir, name + ".fbx"), object_types={"EMPTY", "MESH"}, bake_anim=False, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", path_mode="STRIP", mesh_smooth_type="FACE")
+    bpy.ops.export_scene.fbx(filepath=os.path.join(outdir, name + ".fbx"), object_types={"EMPTY", "MESH"}, bake_anim=False, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", path_mode="STRIP", colors_type="LINEAR", mesh_smooth_type="FACE")
     print("ok", os.path.getsize(os.path.join(outdir, name + ".fbx")) // 1024, "KB", flush=True)
 
 

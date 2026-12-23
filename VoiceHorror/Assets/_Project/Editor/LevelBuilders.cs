@@ -434,6 +434,9 @@ namespace VoiceHorror.EditorTools
             down.missingKey = "self.no_drum";
 
             // ---------------- 3. The palms: the drum, the well, and the one who hid it
+            var wind = new GameObject("Palm wind").AddComponent<PalmWind>();
+            wind.transform.SetParent(k.Geometry, false);
+            wind.area = new Bounds(nakhl.Pos("PUZ_well") + Vector3.back * 10f, new Vector3(52f, 40f, 104f));
             k.Trigger("palms", Up(nakhl.Pos("TRIG_nakhl"), 1.5f), new Vector3(20f, 3f, 1.2f), "", "radio.palms");
             k.Trigger("well", Up(nakhl.Pos("TRIG_well"), 1.5f), new Vector3(20f, 3f, 1.2f), "", "radio.well").unlessFlag = StoryProgress.Drum;
             k.Cassette("tape_09", nakhl.Pos("TAPE_09"));

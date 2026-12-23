@@ -229,7 +229,7 @@ namespace VoiceHorror.Audio
             }
         }
 
-        static AudioClip _mortar, _crumble, _gust;
+        static AudioClip _mortar, _crumble, _gust, _rustle;
 
         /// <summary>النجر: a brass pestle in a brass mortar.</summary>
         public static AudioClip Mortar => _mortar ? _mortar : _mortar = Make("mortar", 1.6f, (i, t) =>
@@ -273,6 +273,33 @@ namespace VoiceHorror.Audio
                     return b * k * 3.2f;
                 });
                 return _gust;
+            }
+        }
+
+        /// <summary>Dry palm leaves scraping on each other: thin hiss broken into thousands of small ticks. Loops.</summary>
+        public static AudioClip Rustle
+        {
+            get
+            {
+                if (_rustle) return _rustle;
+                const float length = 8f, join = 0.5f;
+                uint s = 0x51EEDu;
+                float low = 0f, body = 0f, grain = 0f;
+                int n = Mathf.CeilToInt(length * Rate), over = Mathf.CeilToInt(join * Rate);
+                var d = new float[n + over];
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float x = Noise(ref s), t = i / (float)Rate;
+                    low += (x - low) * 0.25f;                                // what is above ~2 kHz stays
+                    body += (x - low - body) * 0.55f;
+                    if (Noise(ref s) > 0.9965f) grain = 0.4f + 0.6f * Mathf.Abs(Noise(ref s));
+                    grain *= 0.9975f;
+                    float slow = 0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 0.75f * t + 2f * Mathf.Sin(2f * Mathf.PI * 0.25f * t));
+                    d[i] = body * (0.22f + 0.9f * grain) * slow * 0.8f;
+                }
+                for (int i = 0; i < over; i++) { float k = i / (float)over; d[i] = d[i] * k + d[n + i] * (1f - k); }
+                _rustle = Make("rustle", length, (i, t) => d[i]);
+                return _rustle;
             }
         }
 

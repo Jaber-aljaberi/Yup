@@ -1,6 +1,27 @@
 {
  "materials": [
   {
+   "name": "Nakhl_DarkHole",
+   "source": "DarkHole",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.004000000189989805,
+    0.003000000026077032,
+    0.0020000000949949026
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
    "name": "Nakhl_WellHide",
    "source": "WellHide",
    "albedo": "Nakhl_WellHide_A.jpg",
@@ -169,16 +190,16 @@
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_PalmDry",
-   "source": "PalmDry",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Nakhl_PalmBoot",
+   "source": "PalmBoot",
+   "albedo": "Nakhl_PalmBoot_A.jpg",
+   "normal": "Nakhl_PalmBoot_N.jpg",
+   "smooth": "Nakhl_PalmBoot_S.png",
    "alpha": false,
    "color": [
-    0.13500000536441803,
-    0.0949999988079071,
-    0.05000000074505806
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -186,20 +207,20 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.050000011920928955,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
    "name": "Nakhl_PalmLeaf",
    "source": "PalmLeaf",
-   "albedo": "",
-   "normal": "",
+   "albedo": "Nakhl_PalmLeaf_A.png",
+   "normal": "Nakhl_PalmLeaf_N.jpg",
    "smooth": "",
-   "alpha": false,
+   "alpha": true,
    "color": [
-    0.03999999910593033,
-    0.05000000074505806,
-    0.026000000536441803
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -207,7 +228,7 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.19999998807907104,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
