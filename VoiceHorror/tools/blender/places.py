@@ -122,11 +122,11 @@ def house_fahd(x0, y0, x1, y1):
     t.append(cyl("Toy", (cx + 0.4, cy - 1.0, 0.2), 0.006, 0.85, IRON(), 6, axis=(-0.7, 0, 0.7))); join(t, "ToyTruck")
     # Charcoal drawings: a row of kneeling people, a tower, a door with a man in front of it.
     for i in range(12):
-        x = x0 + 1.0 + i * 0.33; box("Mark", (x, y1 - 0.31, 0.80), (0.05, 0.006, 0.22), coal(), 0, 0, 0); cyl("Mark", (x, y1 - 0.305, 1.08), 0.045, 0.006, coal(), 12, axis=(0, -1, 0))
+        x = x0 + 1.0 + i * 0.33; box("Mark", (x, y1, 0.80), (0.05, 0.006, 0.22), coal(), 0, 0, 0); cyl("Mark", (x, y1, 1.08), 0.045, 0.006, coal(), 12, axis=(0, -1, 0))
     for z, w in ((0.7, 0.34), (1.0, 0.28), (1.3, 0.22), (1.6, 0.17)):
-        box("Mark", (x1 - 1.3, y1 - 0.31, z), (w, 0.006, 0.26), coal(), 0, 0, 0)
+        box("Mark", (x1 - 1.3, y1, z), (w, 0.006, 0.26), coal(), 0, 0, 0)
     for i in range(20):      # the count, in fives
-        g, j = divmod(i, 5); box("Mark", (x0 + 0.31, cy - 1.6 + g * 0.55 + (j * 0.08 if j < 4 else 0.12), 1.1), (0.006, 0.02 if j < 4 else 0.36, 0.26 if j < 4 else 0.02), chalk(), 0, 0, 0)
+        g, j = divmod(i, 5); box("Mark", (x0, cy - 1.6 + g * 0.55 + (j * 0.08 if j < 4 else 0.12), 1.1), (0.006, 0.02 if j < 4 else 0.36, 0.26 if j < 4 else 0.02), chalk(), 0, 0, 0)
     lantern((cx + 1.7, y1 - 0.8, 0.09), 60); marker("PUZ_fahd", (cx - 0.8, y1 - 1.2, 0.5)); marker("VOICE_fahd", (cx - 0.8, y1 - 1.2, 0.5)); marker("HIDE_fahd", (x0 + 0.8, y0 + 0.9, 0.1), math.pi); paper("EV_3", (cx + 0.2, cy + 0.6, 0.09), -0.4)
 
 
@@ -151,7 +151,7 @@ def house_emir(x0, y0, x1, y1):
         box("Card", (x1 - 1.6 + R.uniform(-0.1, 0.1), y1 - 0.9 + R.uniform(-0.1, 0.1), 0.08 + i * 0.012), (0.5, 0.36, 0.01), board(), 0, 0.001, 0.002, R.uniform(-0.4, 0.4))
     for z in range(5):       # charcoal lines, the same sentence over and over
         for i in range(7):
-            box("Mark", (x1 - 0.31, cy - 2.6 + i * 0.75 + R.uniform(-0.05, 0.05), 0.95 + z * 0.17), (0.006, R.uniform(0.3, 0.6), 0.022), coal(), 0, 0, 0)
+            box("Mark", (x1, cy - 2.6 + i * 0.75 + R.uniform(-0.05, 0.05), 0.95 + z * 0.17), (0.006, R.uniform(0.3, 0.6), 0.022), coal(), 0, 0, 0)
     lantern((cx + 1.2, y1 - 1.0, 0.82), 80); marker("PUZ_emir", (cx, y1 - 1.0, 0.8)); marker("VOICE_emir", (x0 + 1.1, y1 - 1.2, 1.2)); paper("EV_4", (cx - 0.35, y1 - 1.0, 0.83), 0.15); marker("KEY_alley", (cx + 0.35, y1 - 1.1, 0.84))
 
 

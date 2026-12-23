@@ -169,6 +169,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_HouseMud",
+   "source": "HouseMud",
+   "albedo": "Hijra_HouseMud_A.jpg",
+   "normal": "Hijra_HouseMud_N.jpg",
+   "smooth": "Hijra_HouseMud_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_DarkHole",
    "source": "DarkHole",
    "albedo": "",
@@ -187,6 +208,90 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Ornr",
+   "source": "Ornr",
+   "albedo": "Hijra_Ornr_A.jpg",
+   "normal": "Hijra_Ornr_N.jpg",
+   "smooth": "Hijra_Ornr_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_MudSpall",
+   "source": "MudSpall",
+   "albedo": "Hijra_MudSpall_A.png",
+   "normal": "Hijra_MudSpall_N.jpg",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Juss",
+   "source": "Juss",
+   "albedo": "Hijra_Juss_A.jpg",
+   "normal": "Hijra_Juss_N.jpg",
+   "smooth": "Hijra_Juss_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_JussFrieze",
+   "source": "JussFrieze",
+   "albedo": "Hijra_JussFrieze_A.png",
+   "normal": "Hijra_JussFrieze_N.jpg",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -250,6 +355,27 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Jareed",
+   "source": "Jareed",
+   "albedo": "Hijra_Jareed_A.jpg",
+   "normal": "Hijra_Jareed_N.jpg",
+   "smooth": "Hijra_Jareed_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -505,48 +631,6 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Chalk.001",
-   "source": "Chalk.001",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
-   "alpha": false,
-   "color": [
-    0.41999998688697815,
-    0.3799999952316284,
-    0.3199999928474426
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.0,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_Ornr",
-   "source": "Ornr",
-   "albedo": "Hijra_Ornr_A.jpg",
-   "normal": "Hijra_Ornr_N.jpg",
-   "smooth": "Hijra_Ornr_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
    "name": "Hijra_Orny",
    "source": "Orny",
    "albedo": "Hijra_Orny_A.jpg",
@@ -650,6 +734,27 @@
    "metallic": 0.0,
    "smoothness": 0.9,
    "opacity": 0.18
+  },
+  {
+   "name": "Hijra_Chalk.001",
+   "source": "Chalk.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.41999998688697815,
+    0.3799999952316284,
+    0.3199999928474426
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
   },
   {
    "name": "Hijra_PitRock",

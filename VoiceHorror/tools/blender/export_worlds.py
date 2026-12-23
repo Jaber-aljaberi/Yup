@@ -13,12 +13,12 @@ import garments as C, human as H, scene as S, worlds as W, places
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
-NOCOL = ("PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
-RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
+NOCOL = ("Trim", "PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
+RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.34, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FAM_TRIS = 150000
-FLOORLIKE = ("Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
-TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "MouthRock": 3.0, "PitRock": 5.0, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
-BIG = ("TunnelRock", "Soil", "Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
+FLOORLIKE = ("Jareed", "Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
+TILE = {"Mud": 4.0, "HouseMud": 4.5, "Juss": 2.0, "Jareed": 1.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "MouthRock": 3.0, "PitRock": 5.0, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+BIG = ("HouseMud", "TunnelRock", "Soil", "Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
 CELL = 16.0
 
 
@@ -36,7 +36,7 @@ def decimate(o):
         r = min(1, FAM_TRIS / (2 * n))
     else:
         r = RATIO.get("KEEP_OC_TUNNEL_" if b.startswith("KEEP_OC_TUNNEL") else b, 0.6)
-    if n < 160 or r >= 1 or o.get("own_uv"):
+    if n < 160 or r >= 1 or o.get("own_uv") or o.get("whole"):
         return
     m = o.modifiers.new("D", "DECIMATE"); m.ratio = r
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()), preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get()); o.modifiers.clear(); o.data = me

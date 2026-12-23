@@ -18,13 +18,13 @@ def mud(name="Mud", a=(0.30, 0.195, 0.115), b=(0.44, 0.315, 0.20), straw=True, b
     c = g.mix(g.math("MULTIPLY", g.ramp(n2, (0.35, 1.0), (0.55, 0.0)), 0.45), c, tuple(x * 0.55 for x in a))
     streak = g.noise(g.coord(scale=(5, 5, 0.35)), 2.2, 7, 0.6)
     c = g.mix(g.math("MULTIPLY", g.ramp(streak, (0.5, 0.0), (0.75, 1.0)), 0.4), c, tuple(x * 0.6 for x in a))
-    cr = g.cracks(g.coord(warp=0.25), 2.6, 0.022); crm = g.ramp(g.noise(v, 0.7, 4), (0.45, 0.0), (0.62, 1.0))
+    cr = g.cracks(g.coord(warp=0.35), 4.6, 0.016); crm = g.ramp(g.noise(v, 1.0, 4), (0.50, 0.0), (0.66, 1.0))
     crk = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, cr), crm)
     c = g.mix(crk, c, (0.05, 0.03, 0.018))
     h = g.math("ADD", g.math("MULTIPLY", n2, 0.5), g.math("MULTIPLY", g.noise(v, 70, 5, 0.7), 0.18))
-    h = g.math("SUBTRACT", h, g.math("MULTIPLY", crk, 0.9))
+    h = g.math("SUBTRACT", h, g.math("MULTIPLY", crk, 0.5))
     if straw:
-        st = g.ramp(g.n("TexWave", i_Vector=g.coord(scale=(9, 9, 34), warp=0.8), i_Scale=1.6, i_Distortion=9.0, i_Detail=4.0).outputs[1], (0.93, 0.0), (0.97, 1.0))
+        st = g.ramp(g.noise(g.coord(scale=(14, 90, 120), warp=0.02), 1.0, 1, 0.4), (0.70, 0.0), (0.74, 1.0))
         c = g.mix(g.math("MULTIPLY", st, 0.5), c, (0.55, 0.43, 0.25)); h = g.math("ADD", h, g.math("MULTIPLY", st, 0.12))
     return g.out(Base_Color=c, Roughness=0.96, Normal=g.bump(h, 0.85, 0.035))
 
@@ -321,29 +321,6 @@ def name_door(q, who, c, w, rz):
     marker(f"DOOR_{who}", (c[0], c[1], 0.05), rz); marker(f"HINGE_{who}", (c[0] - math.cos(rz) * w / 2, c[1] - math.sin(rz) * w / 2, 0), rz)
 
 
-def house(x0, y0, x1, y1, h, doors=(), roof=True, shurfa=True):
-    """doors: {side: [(pos, w, h, kind)]}, side in s,n,w,e; kind open|closed|sealed|gap"""
-    obs = []; D = dict(doors)
-    for side, a, b, rz in (("s", (x0, y0), (x1, y0), 0), ("n", (x1, y1), (x0, y1), math.pi), ("w", (x0, y1), (x0, y0), -math.pi / 2), ("e", (x1, y0), (x1, y1), math.pi / 2)):
-        ds = D.get(side, [])
-        obs += wall(a, b, h, MUD(), doors=[(p, w, dh) for p, w, dh, _ in ds], shurfa=shurfa)
-        A, B = Vector(a), Vector(b); d = (B - A).normalized()
-        for p, w, dh, k in ds:
-            if k == "gap":
-                continue
-            c = A + d * p; k, _, who = k.partition(":")
-            q = door((c.x, c.y, 0), w, dh, rz, {"open": 1.9, "ajar": 0.45}.get(k, 0.0), k == "sealed"); obs += q
-            if who:              # a door the game can open: kept as its own objects, with its hinge
-                name_door(q, who, c, w, rz)
-    if roof:
-        obs.append(box("Roof", ((x0 + x1) / 2, (y0 + y1) / 2, h - 1.0), (x1 - x0 - 0.3, y1 - y0 - 0.3, 0.22), MUD(), 0.4, 0.03, 0.02))
-        n = int((x1 - x0) / 0.55)
-        obs.append(join([cyl("Beam", (x0 + 0.4 + i * 0.55, y0 + 0.1, h - 1.09), 0.065, y1 - y0 - 0.2, WOOD(), 8, 0.05, 6, 0.02, axis=(0, 1, 0)) for i in range(max(1, n))], "Beams"))
-        for i in range(int((x1 - x0) / 2.6)):      # wooden rain spouts
-            obs.append(cyl("Spout", (x0 + 1.4 + i * 2.6, y0 - 0.2, h - 0.9), 0.06, 0.65, WOOD(), 8, 0.05, axis=(0, -1, -0.12)))
-    return obs
-
-
 def tower(c, r, h, mat=None, crown=True):
     """Marqab: the tapering watch tower."""
     mat = mat or MUD(); obs = [cyl("Tower", c, r, h, mat, 40, r * 0.68, 24, 0.05)]
@@ -620,7 +597,7 @@ def majlis(x0, y0, x1, y1):
         box("Rug", ((x0 + x1) / 2, (a + b) / 2, 0.035), (x1 - x0 - 1.6, b - a - 0.4, 0.02), wool[0], 0.3, 0.008, 0.008)
     for i in range(4):
         box("Cushion", (x0 + 0.62, y0 + 1.1 + i * 1.55, 0.04), (0.65, 1.45, 0.18), wool[i % 2], 0.15, 0.02, 0.06); box("Markaa", (x0 + 0.42, y0 + 1.85 + i * 1.55, 0.22), (0.28, 0.42, 0.30), wool[0], 0.1, 0.015, 0.06)
-    w = box("WoolWall", (x0 + 0.32, (y0 + y1) / 2, 0.6), (0.03, y1 - y0 - 0.9, 1.9), wool[1], 0.2, 0.03, 0.0)
+    w = box("WoolWall", (x0 + 0.05, (y0 + y1) / 2, 0.6), (0.03, y1 - y0 - 0.9, 1.9), wool[1], 0.2, 0.03, 0.0)
     hx, hy = x1 - 1.5, (y0 + y1) / 2; box("Wijar", (hx, hy, 0.02), (1.1, 1.5, 0.20), MUD(), 0.15, 0.015, 0.05); box("Ash", (hx, hy, 0.12), (0.8, 1.15, 0.11), M.flat("Ash", (0.045, 0.042, 0.04), 1), 0.08, 0.02, 0.02)
     ember = M.flat("Ember", (0.1, 0.02, 0.005), 1, 0, (1.0, 0.16, 0.02), 9)
     for i in range(26):
@@ -630,7 +607,7 @@ def majlis(x0, y0, x1, y1):
         dallah((hx - 0.12, hy - 0.52 + i * 0.30, 0.225), s)
     marks = M.flat("Chalk", (0.42, 0.38, 0.32), 1)
     for i, z in enumerate((0.78, 0.86, 0.95, 1.03, 1.10, 1.17, 1.24, 1.36, 1.47, 1.58, 1.66, 1.71, 1.74, 1.755)):
-        box("Mark", (x1 - 0.60, y1 - 0.305, z), (0.16 + R.uniform(0, 0.05), 0.006, 0.007), marks, 0, 0, 0)
+        box("Mark", (x1 - 0.60, y1, z), (0.16 + R.uniform(0, 0.05), 0.006, 0.007), marks, 0, 0, 0)
     lantern((x0 + 1.55, y0 + 1.0, 0.05), 60)
     marker("TAPE_03", (hx - 0.9, hy + 1.6, 0.1)); marker("RELIC_mishaab", (x1 - 0.6, y0 + 0.5, 0.3)); marker("SAFE_house", ((x0 + x1) / 2, (y0 + y1) / 2, 1.5), 0, (x1 - x0) / 2)
 
@@ -646,32 +623,32 @@ def _sadu(c, i):
 
 
 def hijra(rows=None):
-    import places as P
+    import places as P, najdi as N
     def flat(x, y):          # the two big houses on the square stand on level ground
         d = min(max(abs(x + 15) - 4.6, abs(y - 35.5) - 10), max(abs(x - 15) - 4.6, abs(y - 31.2) - 7.4)); return min(1, max(0, d / 2.5))
     dune = lambda x, y: flat(x, y) * (max(0, abs(x) - 15) * 0.06 + noise.fractal(Vector((x * 0.05, y * 0.05, 3)), 0.9, 2, 5) * 1.4 * min(1, max(0, max(abs(x) - 13, -y - 2, y - 62)) / 10)) + noise.noise(Vector((x * 0.8, y * 0.8, 2))) * 0.05 + noise.noise(Vector((x * 0.25, y * 0.25, 9))) * 0.05
     pit = lambda x, y: math.hypot(x, y - 76)
     ground("Sand", (90, 110), 0.5, lambda x, y: dune(x, y) * min(1, max(0, pit(x, y) - 4.2) / 4) - (9 if pit(x, y) < 3.0 else 0), sand("SandHijra"), (0, 38))
     H_ = 3.7
-    # Alley.
-    house(-10, 2, -1.5, 11, H_, {"e": [(4.0, 1.15, 2.05, "sealed:muznah")], "s": [(6.4, 1.1, 2.0, "sealed")]})
-    house(1.5, 2, 9.5, 9.5, H_ - 0.3, {"w": [(3.2, 1.15, 2.05, "sealed")], "s": [(1.9, 1.1, 2.0, "closed")]})
-    house(1.5, 10.6, 10, 23, H_ + 0.4, {"w": [(3.0, 1.15, 2.05, "sealed:saud"), (9.4, 1.15, 2.05, "ajar")]})
+    # Alley. The houses that had a coffee fire for guests are the ones with gypsum on them.
+    N.house(-10, 2, -1.5, 11, H_, {"e": [(4.0, 1.15, 2.05, "sealed:muznah")], "s": [(6.4, 1.1, 2.0, "sealed")]}, front="se", inside=True, worn=2)
+    N.house(1.5, 2, 9.5, 9.5, H_ - 0.3, {"w": [(3.2, 1.15, 2.05, "sealed")], "s": [(1.9, 1.1, 2.0, "closed")]}, front="ws", worn=2)
+    N.house(1.5, 10.6, 10, 23, H_ + 0.4, {"w": [(3.0, 1.15, 2.05, "sealed:saud"), (9.4, 1.15, 2.05, "ajar")]}, True, front="wn", inside=True, upper=(4.4, 14.5, 9.6, 20.5))
     # Manahi's house.
-    house(-10, 12.2, -1.5, 22.5, H_ + 0.2, {"e": [(5.0, 1.2, 2.1, "open")]}); majlis(-9.7, 12.5, -1.8, 22.2)
+    N.house(-10, 12.2, -1.5, 22.5, H_ + 0.2, {"e": [(5.0, 1.2, 2.1, "open")]}, True, front="en", inside=True); majlis(-9.7, 12.5, -1.8, 22.2)
     # Square.
-    house(-19, 26, -11, 45, H_, {"e": [(4, 1.2, 2.1, "sealed"), (13, 1.2, 2.1, "sealed:fahd")]}); wall((-18.8, 35.2), (-11.2, 35.2), H_ - 0.9, MUD(), shurfa=False, band=False)
-    house(11, 24.5, 19, 38, H_ + 0.3, {"w": [(5, 1.2, 2.1, "closed:emir"), (10, 1.2, 2.1, "closed")]})
+    N.house(-19, 26, -11, 45, H_, {"e": [(4, 1.2, 2.1, "sealed"), (13, 1.2, 2.1, "sealed:fahd")]}, front="e", inside=True, upper=(-18.6, 37.0, -13.4, 43.4), worn=2); N.Wall((-18.8, 35.2), (-11.2, 35.2), H_ - 0.9, (), 0.0, bands=False, both=True)
+    N.house(11, 24.5, 19, 38, H_ + 0.3, {"w": [(5, 1.2, 2.1, "closed:emir"), (10, 1.2, 2.1, "closed")]}, True, front="w", inside=True, upper=(12.6, 26.0, 18.6, 32.0), worn=0)
     P.house_muznah(-9.7, 2.3, -1.8, 10.7); P.house_saud(1.8, 10.9, 9.7, 22.7); P.house_fahd(-18.7, 35.5, -11.3, 44.7); P.house_emir(11.3, 24.8, 18.7, 37.7)
-    house(-11, 23.6, -8.4, 26, H_ - 0.4); 
+    N.house(-11, 23.6, -8.4, 26, H_ - 0.4, worn=0); N.bench((-10.45, 34.4), 2.4, math.pi / 2); N.bench((10.45, 30.5), 2.6, math.pi / 2); P.jar((-10.5, 36.2, -0.05), 0.9); P.jar((10.5, 34.6, -0.05), 1.0)
     for a, b in (((-11, 47), (-1.0, 47)), ((1.0, 47), (12, 47)), ((10, 23), (12, 24.5))):
-        wall(a, b, H_ - 0.5, MUD())
+        N.fence(a, b, H_ - 0.5, 0.08)
     tower((8.0, 42.5, 0), 1.9, 9.5, crown=False); P.tower_stair((8.0, 42.5), 1.9, 9.5, 2.7)
     name_door(door((0, 47, 0), 1.75, 2.3, 0.0), "alley", (0, 47), 1.75, 0.0); box("W", (0, 47, 2.45), (2.2, 0.5, H_ - 2.95), MUD(), 0.28, 0.03, 0.04)
     well((-6.8, 41.5, 0))
     # The narrow alley to the sinkhole.
-    wall((-1.0, 47), (-1.0, 63), H_ + 0.6, MUD()); wall((1.0, 63), (1.0, 47), H_ + 0.3, MUD())
-    house(-10, 48, -1.6, 61, H_); house(1.6, 48.5, 9, 60, H_ + 0.2)
+    N.fence((-1.0, 47), (-1.0, 63), H_ + 0.6, worn=3); N.fence((1.0, 63), (1.0, 47), H_ + 0.3, worn=3)
+    N.house(-10, 48, -1.6, 61, H_, front="n"); N.house(1.6, 48.5, 9, 60, H_ + 0.2, front="n")
     # Beams spanning the alley (ساباط).
     join([cyl("Sabat", (-1.7, 16.6 + i * 0.42, H_ - 0.55), 0.07, 3.4, WOOD(), 10, None, 6, 0.02, axis=(1, 0, 0)) for i in range(6)], "Sabat"); box("SabatRoof", (0, 17.6, H_ - 0.46), (3.2, 2.6, 0.18), MUD(), 0.3, 0.03, 0.02)
     # Sinkhole mouth, rope and tripod.
@@ -684,7 +661,7 @@ def hijra(rows=None):
     for i in range(3):
         a = 2 * math.pi * i / 3 + 0.5; b = Vector((4.4 * math.cos(a), 76 + 4.4 * math.sin(a), 0)); t = Vector((0, 76, 4.2)); cyl("Tripod", b, 0.10, (t - b).length + 0.3, WOOD(), 12, 0.07, 8, 0.02, axis=tuple(t - b))
     cyl("PitRope", (0, 76, -11), 0.022, 15.0, M.flat("Rope2", (0.16, 0.11, 0.06), 0.95), 8)
-    for p, s in (((-12.5, 0, 0), 1), ((11.5, 13, 0), 2), ((-9.4, 29.5, 0), 5), ((12.5, 52, 0), 6), ((-7.5, 70, 0), 9), ((8, 72, 0), 11)):
+    for p, s in (((-12.5, 0, 0), 1), ((14.5, 13, 0), 2), ((-9.4, 29.5, 0), 5), ((12.5, 52, 0), 6), ((-7.5, 70, 0), 9), ((8, 72, 0), 11)):
         athel(p, 4.8, s)
     # Drums on the sand between the rows.
     for i, (x, y) in enumerate(((-0.55, 32.0), (0.35, 34.6), (-0.25, 37.6), (0.6, 39.8))):

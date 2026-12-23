@@ -229,7 +229,7 @@ namespace VoiceHorror.Audio
             }
         }
 
-        static AudioClip _mortar, _crumble, _gust, _rustle;
+        static AudioClip _mortar, _crumble, _gust, _wind;
 
         /// <summary>النجر: a brass pestle in a brass mortar.</summary>
         public static AudioClip Mortar => _mortar ? _mortar : _mortar = Make("mortar", 1.6f, (i, t) =>
@@ -276,30 +276,34 @@ namespace VoiceHorror.Audio
             }
         }
 
-        /// <summary>Dry palm leaves scraping on each other: thin hiss broken into thousands of small ticks. Loops.</summary>
-        public static AudioClip Rustle
+        /// <summary>A light wind in the open: soft, low air with no whistle in it. Loops.</summary>
+        public static AudioClip Wind
         {
             get
             {
-                if (_rustle) return _rustle;
-                const float length = 8f, join = 0.5f;
+                if (_wind) return _wind;
+                const float length = 14f, join = 2f;
                 uint s = 0x51EEDu;
-                float low = 0f, body = 0f, grain = 0f;
+                float a = 0f, b = 0f, c = 0f, floor = 0f;
+                double sum = 0;
                 int n = Mathf.CeilToInt(length * Rate), over = Mathf.CeilToInt(join * Rate);
                 var d = new float[n + over];
                 for (int i = 0; i < d.Length; i++)
                 {
-                    float x = Noise(ref s), t = i / (float)Rate;
-                    low += (x - low) * 0.25f;                                // what is above ~2 kHz stays
-                    body += (x - low - body) * 0.55f;
-                    if (Noise(ref s) > 0.9965f) grain = 0.4f + 0.6f * Mathf.Abs(Noise(ref s));
-                    grain *= 0.9975f;
-                    float slow = 0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 0.75f * t + 2f * Mathf.Sin(2f * Mathf.PI * 0.25f * t));
-                    d[i] = body * (0.22f + 0.9f * grain) * slow * 0.8f;
+                    float w = 2f * Mathf.PI * i / n;                         // everything slow comes round with the loop
+                    float open = 0.5f + 0.3f * Mathf.Sin(2f * w) + 0.2f * Mathf.Sin(5f * w + 1.3f);
+                    float k = 0.030f + 0.035f * open;                        // 200 to 450 Hz
+                    a += (Noise(ref s) - a) * k;
+                    b += (a - b) * k;
+                    c += (b - c) * 0.16f;
+                    floor += (c - floor) * 0.009f;                           // no rumble under 60 Hz
+                    d[i] = (c - floor) * (0.65f + 0.35f * open);
                 }
-                for (int i = 0; i < over; i++) { float k = i / (float)over; d[i] = d[i] * k + d[n + i] * (1f - k); }
-                _rustle = Make("rustle", length, (i, t) => d[i]);
-                return _rustle;
+                for (int i = 0; i < over; i++) { float x = i / (float)over; d[i] = d[i] * Mathf.Sqrt(x) + d[n + i] * Mathf.Sqrt(1f - x); }
+                for (int i = 0; i < n; i++) sum += d[i] * d[i];
+                float gain = 0.12f / Mathf.Sqrt((float)(sum / n));
+                _wind = Make("wind", length, (i, t) => Mathf.Clamp(d[i] * gain, -1f, 1f));
+                return _wind;
             }
         }
 

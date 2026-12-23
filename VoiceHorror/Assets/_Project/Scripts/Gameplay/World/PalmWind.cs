@@ -6,7 +6,8 @@ namespace VoiceHorror.Gameplay.World
 {
     /// <summary>
     /// The wind over the palm gardens. Gusts travel across the grove, so one palm moves after another; the leaves are
-    /// bent by Art/Shaders/PalmLeaf.shader, and the rustle you hear is the gust that is passing over you.
+    /// bent by Art/Shaders/PalmLeaf.shader. The sound is a light wind that belongs to the open grove alone: between the
+    /// houses of the village, and inside them, the air stands still.
     /// </summary>
     public sealed class PalmWind : MonoBehaviour
     {
@@ -16,12 +17,12 @@ namespace VoiceHorror.Gameplay.World
         public float heading = 130f;
         [Tooltip("How far the leaves give way. 0 = a dead calm.")]
         [Range(0f, 3f)] public float strength = 1.7f;
-        [Range(0f, 1f)] public float rustleVolume = 0.32f;
-        [Tooltip("The grove. The rustle fades out over the last metres outside it.")]
+        [Range(0f, 1f)] public float volume = 0.3f;
+        [Tooltip("The grove. The wind fades out over the last metres outside it.")]
         public Bounds area = new Bounds(Vector3.zero, new Vector3(60f, 40f, 120f));
         public float fade = 15f;
 
-        AudioSource _rustle;
+        AudioSource _air;
         float _time;
 
         public Vector2 Direction => new Vector2(Mathf.Sin(heading * Mathf.Deg2Rad), Mathf.Cos(heading * Mathf.Deg2Rad));
@@ -37,8 +38,8 @@ namespace VoiceHorror.Gameplay.World
 
         void Start()
         {
-            _rustle = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Rustle, true, 0f, 0f);
-            _rustle.Play();
+            _air = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Wind, true, 0f, 0f);
+            _air.Play();
         }
 
         void Update()
@@ -50,8 +51,8 @@ namespace VoiceHorror.Gameplay.World
             Vector3 p = PlayerController.Instance.transform.position;
             float near = 1f - Mathf.Clamp01(Mathf.Sqrt(area.SqrDistance(p)) / fade);
             float g = Gust(new Vector2(p.x, p.z), d, _time) * Mathf.Clamp01(strength);
-            _rustle.volume = rustleVolume * near * g;
-            _rustle.pitch = 0.85f + 0.25f * g;
+            _air.volume = Mathf.MoveTowards(_air.volume, volume * near * Mathf.Lerp(0.45f, 1f, g), Time.deltaTime * 0.15f);
+            _air.pitch = 0.95f + 0.1f * g;
         }
 
         void OnDisable() => Shader.SetGlobalVector(Wind, Vector4.zero);
