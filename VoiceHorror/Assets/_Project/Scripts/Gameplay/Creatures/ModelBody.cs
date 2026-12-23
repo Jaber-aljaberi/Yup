@@ -18,7 +18,7 @@ namespace VoiceHorror.Gameplay.Creatures
         [Tooltip("Ground speed, in m/s, at which the Walk / Run clips do not slide.")]
         public float walkClipSpeed = 0.86f;
         public float runClipSpeed = 3.5f;
-        public float headTurnLimit = 70f;
+        public float headTurnLimit = ClipPlayer.MaxTurn;
         public float footstepVolume = 0.5f;
         [Tooltip("Mobile creatures switch between Walk and Run; others only use poses.")]
         public bool mobile = true;
@@ -181,6 +181,9 @@ namespace VoiceHorror.Gameplay.Creatures
     /// <summary>Thin wrapper over a legacy Animation component: play by short name, turn the head afterwards.</summary>
     public sealed class ClipPlayer
     {
+        /// <summary>Degrees. Any farther and the shemagh, which lies on the shoulders, tears at the neck.</summary>
+        public const float MaxTurn = 42f;
+
         readonly Animation _anim;
         readonly Transform _neck;
         public readonly Transform Head;
@@ -217,8 +220,9 @@ namespace VoiceHorror.Gameplay.Creatures
         /// </summary>
         public void TurnHead(float yaw, float pitch = 0f, float weight = 1f)
         {
-            Turn(_neck, ref _neckBase, ref _neckSet, yaw * 0.4f * weight, 0f);
-            Turn(Head, ref _headBase, ref _headSet, yaw * 0.6f * weight, pitch * weight);
+            yaw = Mathf.Clamp(yaw, -MaxTurn, MaxTurn);
+            Turn(_neck, ref _neckBase, ref _neckSet, yaw * 0.5f * weight, 0f);
+            Turn(Head, ref _headBase, ref _headSet, yaw * 0.5f * weight, pitch * weight);
         }
 
         Quaternion _neckBase, _neckSet, _headBase, _headSet;

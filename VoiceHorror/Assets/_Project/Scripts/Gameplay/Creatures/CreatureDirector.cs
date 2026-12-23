@@ -60,7 +60,6 @@ namespace VoiceHorror.Gameplay.Creatures
             if (template == null || spawnPoints == null || spawnPoints.Length == 0) return null;
             var pc = PlayerController.Instance;
             Vector3 playerPos = pc != null ? pc.transform.position : Vector3.zero;
-            Vector3 origin = near ?? playerPos;
             float minDist = near.HasValue ? 3f : GameConfig.Balance.minSpawnDistance;
 
             Transform best = null;
@@ -70,7 +69,8 @@ namespace VoiceHorror.Gameplay.Creatures
                 if (sp == null) continue;
                 float dPlayer = Vector3.Distance(sp.position, playerPos);
                 if (dPlayer < minDist || dPlayer > maxSpawnDistance) continue; // another zone
-                float score = Vector3.Distance(sp.position, origin);
+                // Summoned help comes from the point farthest from the player: in a small cave the nearest one is right behind them.
+                float score = near.HasValue ? -dPlayer : dPlayer;
                 if (score < bestScore) { bestScore = score; best = sp; }
             }
             if (best == null) return null;

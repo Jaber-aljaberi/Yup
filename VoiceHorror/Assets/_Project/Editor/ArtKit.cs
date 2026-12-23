@@ -269,7 +269,9 @@ namespace VoiceHorror.EditorTools
             m.globalIlluminationFlags = glow ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
 
             bool cut = blend == Blend.Cutout, fade = blend == Blend.Fade;
-            m.SetFloat("_Cutoff", 0.4f);
+            // Strands are thinner than a texel at any distance; at 0.4 most of the hair disappears.
+            bool strands = name.Contains("Hair") || name.Contains("Beard") || name.Contains("Moustache");
+            m.SetFloat("_Cutoff", strands ? 0.25f : 0.4f);
             Key(m, "_ALPHATEST_ON", cut);
             if (urp)
             {
