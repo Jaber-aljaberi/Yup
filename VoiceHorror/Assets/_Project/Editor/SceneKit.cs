@@ -52,8 +52,8 @@ namespace VoiceHorror.EditorTools
             Bone = ConfigAssets.Lit("BoneShell", new Color(0.86f, 0.82f, 0.72f), 0.35f);
             Ghost = ConfigAssets.Transparent("Ghost", new Color(0.55f, 0.85f, 0.95f, 0.38f));
             Abaya = ConfigAssets.Lit("Abaya", new Color(0.05f, 0.045f, 0.05f), 0.25f);
-            LanternGlass = ConfigAssets.Transparent("LanternGlass", new Color(1f, 0.6f, 0.24f, 0.28f));
-            CharGlow = ConfigAssets.Lit("CharGlow", new Color(1f, 0.85f, 0.55f), 0.4f, new Color(1.6f, 1.2f, 0.7f));
+            LanternGlass = ConfigAssets.Transparent("LanternGlass", new Color(1f, 0.74f, 0.42f, 0.13f));
+            CharGlow = ConfigAssets.Lit("CharGlow", new Color(1f, 0.85f, 0.55f), 0.4f, new Color(4.2f, 2.5f, 1.0f));
         }
 
         // ------------------------------------------------------------ Scene lifecycle
@@ -153,7 +153,7 @@ namespace VoiceHorror.EditorTools
             go.AddComponent<MicCapture>();
             go.AddComponent<VoiceLevelMeter>();
             if (threat) go.AddComponent<ThreatMeter>();
-            if (atmosphere) go.AddComponent<AtmosphereController>();
+            if (atmosphere) { go.AddComponent<AtmosphereController>(); go.AddComponent<NearShadows>(); go.AddComponent<NightSounds>(); }
             if (navmesh)
             {
                 var baker = go.AddComponent<RuntimeNavMeshBaker>();
@@ -201,7 +201,15 @@ namespace VoiceHorror.EditorTools
             go.AddComponent<AudioListener>();
             go.transform.position = pos;
             go.transform.LookAt(lookAt);
+            Film(cam);
             return cam;
+        }
+
+        /// <summary>The film look is a Built-in pipeline effect; under URP the camera stays as it is.</summary>
+        static void Film(Camera cam)
+        {
+            if (GraphicsSettings.currentRenderPipeline != null) return;
+            cam.gameObject.AddComponent<FilmLook>().shader = Shader.Find("Hidden/VoiceHorror/Film Look");
         }
 
         // ------------------------------------------------------------ Player
@@ -237,11 +245,12 @@ namespace VoiceHorror.EditorTools
             var flash = flashGo.AddComponent<Light>();
             flash.type = LightType.Spot;
             flash.range = 16f;
-            flash.spotAngle = 60f;
-            flash.intensity = 1.7f;
+            flash.spotAngle = 88f; // FirstPersonRig gives it a soft edge
+            flash.intensity = 1.9f;
             flash.color = new Color(1f, 0.86f, 0.65f);
             flash.shadows = LightShadows.Soft;
 
+            Film(cam);
             camGo.AddComponent<CameraFx>();
             var rig = camGo.AddComponent<FirstPersonRig>();
             ArtKit.Arms(rig, camGo.transform, LanternGlass, CharGlow);
@@ -583,7 +592,32 @@ namespace VoiceHorror.EditorTools
             t.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
             // A target easier to look at than the cassette itself.
             ((BoxCollider)t.GetComponent<Collider>()).size = new Vector3(3f, 12f, 4f);
+            t.transform.localScale = new Vector3(0.105f, 0.014f, 0.066f);
+            t.GetComponent<Renderer>().sharedMaterial = ConfigAssets.Lit("CassetteShell", new Color(0.055f, 0.05f, 0.05f), 0.55f);
+            var paper = ConfigAssets.Lit("CassetteLabel", new Color(0.72f, 0.64f, 0.46f), 0.05f);
+            var ink = ConfigAssets.Lit("CassetteInk", new Color(0.42f, 0.09f, 0.06f), 0.05f);
+            var hole = ConfigAssets.Lit("CassetteHub", new Color(0.012f, 0.012f, 0.012f), 0.3f);
+            Part(t.transform, PrimitiveType.Cube, new Vector3(0f, 0.5f, 0.06f), new Vector3(0.90f, 0.10f, 0.66f), paper);
+            Part(t.transform, PrimitiveType.Cube, new Vector3(0f, 0.53f, 0.30f), new Vector3(0.90f, 0.08f, 0.05f), ink);
+            Part(t.transform, PrimitiveType.Cube, new Vector3(0f, 0.54f, 0.02f), new Vector3(0.52f, 0.10f, 0.24f), hole);
+            foreach (float x in new[] { -0.21f, 0.21f }) Part(t.transform, PrimitiveType.Cylinder, new Vector3(x, 0.58f, 0.02f), new Vector3(0.105f, 0.05f, 0.167f), paper);
+            Part(t.transform, PrimitiveType.Cube, new Vector3(0f, 0.5f, -0.41f), new Vector3(0.62f, 0.22f, 0.15f), hole);
+            var glow = t.GetComponentInChildren<Light>();
+            glow.transform.localPosition = Vector3.up * 16f;
+            glow.intensity = 0.35f;
+            glow.range = 1.4f;
+            glow.color = new Color(1f, 0.82f, 0.58f);
             return t;
+        }
+
+        static void Part(Transform on, PrimitiveType shape, Vector3 at, Vector3 size, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(shape);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(on, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = mat;
         }
 
         /// <summary>A relic shown as the object itself (camel stick, drum) instead of a glowing ball.</summary>
@@ -601,9 +635,12 @@ namespace VoiceHorror.EditorTools
         {
             var spot = Closet(pos, yaw);
             spot.name = "Wool screen (hiding spot)";
-            var sadu = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Generated/ArtMaterials/Hijra_Sadu1.mat");
-            var wool = sadu != null ? sadu : Cloth;
-            foreach (var r in spot.GetComponentsInChildren<Renderer>()) r.sharedMaterial = wool;
+            // The cloth and its poles are part of the world (household.screen); here is only the place to stand.
+            foreach (var r in spot.GetComponentsInChildren<MeshRenderer>())
+            {
+                Object.DestroyImmediate(r.GetComponent<MeshFilter>());
+                Object.DestroyImmediate(r);
+            }
             return spot;
         }
 

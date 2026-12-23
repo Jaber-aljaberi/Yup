@@ -85,6 +85,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Nakhl_Khous",
+   "source": "Khous",
+   "albedo": "Nakhl_Khous_A.jpg",
+   "normal": "Nakhl_Khous_N.jpg",
+   "smooth": "Nakhl_Khous_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Nakhl_WellStoneA",
    "source": "WellStoneA",
    "albedo": "Nakhl_WellStoneA_A.jpg",
@@ -274,11 +295,221 @@
    "opacity": 1.0
   },
   {
+   "name": "Nakhl_GoatSkin",
+   "source": "GoatSkin",
+   "albedo": "Nakhl_GoatSkin_A.jpg",
+   "normal": "Nakhl_GoatSkin_N.jpg",
+   "smooth": "Nakhl_GoatSkin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Brass",
+   "source": "Brass",
+   "albedo": "Nakhl_Brass_A.jpg",
+   "normal": "Nakhl_Brass_N.jpg",
+   "smooth": "Nakhl_Brass_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 1.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Nakhl_Tin",
    "source": "Tin",
    "albedo": "Nakhl_Tin_A.jpg",
    "normal": "Nakhl_Tin_N.jpg",
    "smooth": "Nakhl_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Sadu1",
+   "source": "Sadu1",
+   "albedo": "Nakhl_Sadu1_A.jpg",
+   "normal": "Nakhl_Sadu1_N.jpg",
+   "smooth": "Nakhl_Sadu1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Sadu0",
+   "source": "Sadu0",
+   "albedo": "Nakhl_Sadu0_A.jpg",
+   "normal": "Nakhl_Sadu0_N.jpg",
+   "smooth": "Nakhl_Sadu0_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_ThobCloth",
+   "source": "ThobCloth",
+   "albedo": "Nakhl_ThobCloth_A.jpg",
+   "normal": "Nakhl_ThobCloth_N.jpg",
+   "smooth": "Nakhl_ThobCloth_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Quilt2",
+   "source": "Quilt2",
+   "albedo": "Nakhl_Quilt2_A.jpg",
+   "normal": "Nakhl_Quilt2_N.jpg",
+   "smooth": "Nakhl_Quilt2_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_HouseMud",
+   "source": "HouseMud",
+   "albedo": "Nakhl_HouseMud_A.jpg",
+   "normal": "Nakhl_HouseMud_N.jpg",
+   "smooth": "Nakhl_HouseMud_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Juss",
+   "source": "Juss",
+   "albedo": "Nakhl_Juss_A.jpg",
+   "normal": "Nakhl_Juss_N.jpg",
+   "smooth": "Nakhl_Juss_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Iron",
+   "source": "Iron",
+   "albedo": "Nakhl_Iron_A.jpg",
+   "normal": "Nakhl_Iron_N.jpg",
+   "smooth": "Nakhl_Iron_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_DoorPaint",
+   "source": "DoorPaint",
+   "albedo": "Nakhl_DoorPaint_A.jpg",
+   "normal": "Nakhl_DoorPaint_N.jpg",
+   "smooth": "Nakhl_DoorPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -337,12 +568,12 @@
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_Iron",
-   "source": "Iron",
-   "albedo": "Nakhl_Iron_A.jpg",
-   "normal": "Nakhl_Iron_N.jpg",
-   "smooth": "Nakhl_Iron_S.png",
-   "alpha": false,
+   "name": "Nakhl_MudSpall",
+   "source": "MudSpall",
+   "albedo": "Nakhl_MudSpall_A.png",
+   "normal": "Nakhl_MudSpall_N.jpg",
+   "smooth": "",
+   "alpha": true,
    "color": [
     1.0,
     1.0,
@@ -377,27 +608,6 @@
    "metallic": 0.0,
    "smoothness": 0.9,
    "opacity": 0.18
-  },
-  {
-   "name": "Nakhl_Sadu1",
-   "source": "Sadu1",
-   "albedo": "Nakhl_Sadu1_A.jpg",
-   "normal": "Nakhl_Sadu1_N.jpg",
-   "smooth": "Nakhl_Sadu1_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
   },
   {
    "name": "Nakhl_Soil",

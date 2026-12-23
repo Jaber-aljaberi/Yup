@@ -90,10 +90,16 @@ namespace VoiceHorror.Gameplay.Player
                 var lg = new GameObject("Lantern Light");
                 lanternLight = lg.AddComponent<Light>();
                 lanternLight.type = LightType.Point;
-                lanternLight.range = 7f;
+                lanternLight.range = 8f;
                 lanternLight.color = new Color(1f, 0.72f, 0.42f);
-                lanternLight.shadows = LightShadows.None;
+                lanternLight.shadows = LightShadows.Soft; // the shadows swing with the hand
+                lanternLight.shadowStrength = 0.9f;
+                lanternLight.shadowNearPlane = 0.25f;
+                lanternLight.shadowBias = 0.12f;
+                lanternLight.renderMode = LightRenderMode.ForcePixel;
             }
+            var ahead = transform.Find("Lantern");
+            if (ahead != null) ahead.GetComponent<Light>().cookie = SoftEdge();
             lanternLight.transform.SetParent(lantern, false);
             lanternLight.transform.position = _flame.GetComponent<Renderer>().bounds.center;
 
@@ -114,6 +120,28 @@ namespace VoiceHorror.Gameplay.Player
             _relicLight.renderMode = LightRenderMode.ForcePixel; // else it is dropped next to brighter lamps
             _relicLight.intensity = 0f;
             _relicLight.shadows = LightShadows.None;
+        }
+
+        static Texture2D _softEdge;
+
+        /// <summary>A lantern has no lens: the light ahead of it dies away without a rim, and not quite evenly.</summary>
+        static Texture2D SoftEdge()
+        {
+            if (_softEdge != null) return _softEdge;
+            const int N = 128;
+            _softEdge = new Texture2D(N, N, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f, r = Mathf.Sqrt(u * u + v * v);
+                    float a = Mathf.Pow(Mathf.Clamp01(1f - r), 1.4f) * (0.82f + 0.36f * Mathf.PerlinNoise(u * 2.3f + 5f, v * 2.3f + 9f));
+                    if (x == 0 || y == 0 || x == N - 1 || y == N - 1) a = 0f;
+                    px[y * N + x] = new Color(a, a, a, a);
+                }
+            _softEdge.SetPixels(px);
+            _softEdge.Apply();
+            return _softEdge;
         }
 
         Arm FindArm(string side)

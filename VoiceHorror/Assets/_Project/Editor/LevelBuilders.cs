@@ -159,7 +159,7 @@ namespace VoiceHorror.EditorTools
         // ================================================================ M4 — «الدحل» (docs/STORY.md)
 
         static readonly Vector3 StationAt = Vector3.zero, HijraAt = new Vector3(400f, 0f, 0f), DahlAt = new Vector3(800f, 0f, 0f), NakhlAt = new Vector3(1200f, 0f, 0f), MasaribAt = new Vector3(1600f, 0f, 0f);
-        static readonly Color NightFog = new Color(0.020f, 0.026f, 0.040f), NightAmbient = new Color(0.075f, 0.088f, 0.125f);
+        static readonly Color NightFog = new Color(0.020f, 0.026f, 0.040f), NightAmbient = new Color(0.185f, 0.212f, 0.290f);
 
         static bool HasWorlds()
         {
@@ -168,10 +168,11 @@ namespace VoiceHorror.EditorTools
             return false;
         }
 
-        static void Mood(Vector3 at, Color fog, float density, Color ambient, float moon)
+        static void Mood(ZoneMood.Place place, Vector3 at, Color fog, float density, Color ambient, float moon)
         {
             var z = new GameObject("Zone Mood").AddComponent<ZoneMood>();
             z.transform.position = at;
+            z.place = place;
             z.fogColor = fog;
             z.fogDensity = density;
             z.ambient = ambient;
@@ -209,6 +210,23 @@ namespace VoiceHorror.EditorTools
             e.delay = delay;
             e.cave = cave;
             return e;
+        }
+
+        static GameObject Point(SceneKit k, Vector3 at, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(k.Geometry, false);
+            go.transform.position = at;
+            return go;
+        }
+
+        /// <summary>Walls answer: steps, doors and voices take the size of the place they are in.</summary>
+        static void Room(SceneKit k, Vector3 at, float radius, AudioReverbPreset preset)
+        {
+            var z = Point(k, at, "Echo of the place").AddComponent<AudioReverbZone>();
+            z.minDistance = radius;
+            z.maxDistance = radius * 1.25f;
+            z.reverbPreset = preset;
         }
 
         static WorldSound Sound(GameObject on, WorldSound.Kind kind, float volume, float pitch, float distance)
@@ -321,11 +339,11 @@ namespace VoiceHorror.EditorTools
             var masarib = ArtKit.Place("Masarib", MasaribAt, k.Geometry);
             ArtKit.DarkReflections(dahl, k.Geometry);
             ArtKit.DarkReflections(masarib, k.Geometry);
-            Mood(StationAt, NightFog, 0.012f, NightAmbient, 0.32f);
-            Mood(HijraAt, NightFog, 0.017f, NightAmbient, 0.34f);
-            Mood(DahlAt, new Color(0.012f, 0.010f, 0.012f), 0.030f, new Color(0.030f, 0.028f, 0.034f), 0f);
-            Mood(NakhlAt + Vector3.forward * 40f, new Color(0.018f, 0.024f, 0.036f), 0.020f, new Color(0.070f, 0.084f, 0.120f), 0.36f);
-            Mood(MasaribAt, new Color(0.004f, 0.005f, 0.007f), 0.022f, new Color(0.008f, 0.009f, 0.012f), 0f);
+            Mood(ZoneMood.Place.Station, StationAt, NightFog, 0.012f, NightAmbient, 0.52f);
+            Mood(ZoneMood.Place.Village, HijraAt, NightFog, 0.017f, NightAmbient, 0.55f);
+            Mood(ZoneMood.Place.Cave, DahlAt, new Color(0.012f, 0.010f, 0.012f), 0.030f, new Color(0.030f, 0.028f, 0.034f), 0f);
+            Mood(ZoneMood.Place.Palms, NakhlAt + Vector3.forward * 40f, new Color(0.018f, 0.024f, 0.036f), 0.020f, new Color(0.180f, 0.207f, 0.283f), 0.58f);
+            Mood(ZoneMood.Place.Cave, MasaribAt, new Color(0.004f, 0.005f, 0.007f), 0.022f, new Color(0.008f, 0.009f, 0.012f), 0f);
             Vector3 Up(Vector3 p, float h) => p + Vector3.up * h;
 
             // ---------------- 1. The station: an old man who will not speak
@@ -338,9 +356,14 @@ namespace VoiceHorror.EditorTools
             k.Trigger("shop", Up(station.Pos("TRIG_shop"), 1.5f), new Vector3(7f, 3f, 5f), "obj.follow_road", "");
             Echo(k, station.Pos("TRIG_shop"), new Vector3(7f, 3f, 5f), station["ECHO_pickup"], 1, 6f, false);
             Sound(station["ECHO_pickup"].gameObject, WorldSound.Kind.Hum, 0.16f, 0.9f, 30f); // the chant from the tape, out there
+            Sound(Point(k, StationAt + new Vector3(2.9f, 1.2f, -8.45f), "Shop radio"), WorldSound.Kind.Static, 0.10f, 1f, 9f);
             Gate(k, station, "EXIT_hijra", new Vector3(3f, 3f, 10f), hijra, "obj.find_house");
 
             // ---------------- 2. The village
+            Sound(Point(k, HijraAt + new Vector3(-16.4f, 0.9f, -25.4f), "Emir's radio"), WorldSound.Kind.Static, 0.12f, 0.94f, 8f);
+            Room(k, DahlAt, 90f, AudioReverbPreset.Cave);
+            Room(k, MasaribAt, 120f, AudioReverbPreset.Cave);
+            foreach (var h in new[] { "PUZ_saud", "PUZ_muznah", "PUZ_fahd", "SAFE_house" }) if (hijra.Has(h)) Room(k, hijra.Pos(h), 4.5f, AudioReverbPreset.Livingroom);
             k.Cassette("tape_02", hijra.Pos("TAPE_02"));
             k.Cassette("tape_03", hijra.Pos("TAPE_03"));
             k.Cassette("tape_04", hijra.Pos("TAPE_04"));

@@ -1,12 +1,12 @@
 """The longer night: what is behind the sealed doors, and the palm gardens. Registers its worlds in worlds.BUILD."""
 import bpy, bmesh, math, os
 import numpy as np
-import garments as C, mats as M, scene as S, worlds as W
+import garments as C, mats as M, scene as S, worlds as W, household as Q_
 from mathutils import Vector, Matrix, noise
 from worlds import box, cyl, marker, bound, join, wall, new, ground, lantern, MUD, WOOD, DARK, IRON, _get
 
 R = np.random.default_rng(21)
-sadu = lambda i: _get(f"wool{i}", lambda: W._sadu(((0.28, 0.025, 0.02), (0.02, 0.018, 0.018))[i], i))
+sadu = Q_.SADU
 clay = lambda: _get("clay", lambda: W.paint("Clay", (0.30, 0.14, 0.07), 0.25))
 chalk = lambda: _get("chalk", lambda: M.flat("Chalk", (0.42, 0.38, 0.32), 1))
 coal = lambda: _get("coaldust", lambda: M.flat("CharcoalLine", (0.012, 0.010, 0.009), 1))
@@ -42,22 +42,6 @@ def hearth(hx, hy, w=1.1, d=1.5, lit=True, energy=80):
         S.light("POINT", (hx, hy, 0.6), (0, 0, 0), energy, (1.0, 0.30, 0.07), 0.15, name="Hearth")
 
 
-def niche_shelf(x, y, rz, n=5):
-    """كمار: shelves cut for cups and pots."""
-    M4 = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rz, 4, "Z"); o = [box("Kamar", (0, 0, 0.55 + k * 0.42), (1.9, 0.30, 0.05), MUD(), 0.25, 0.01, 0.02) for k in range(4)] + [box("Kamar", (s * 0.95, 0, 0.35), (0.10, 0.32, 1.7), MUD(), 0.25, 0.01, 0.03) for s in (-1, 1)]
-    for k in range(3):
-        for i in range(n):
-            if R.random() < 0.3:
-                continue
-            o.append(lathe("Cup", (-0.75 + i * 0.36 + R.uniform(-0.05, 0.05), 0, 0.605 + k * 0.42), ((0.022, 0), (0.030, 0.02), (0.046, 0.07), (0.043, 0.07), (0.026, 0.02)), [brass(), clay()][int(R.integers(2))], 12))
-    q = join(o, "Kamar"); q.data.transform(M4); return q
-
-
-def cushions(x, y0, n, face=1):
-    for i in range(n):
-        box("Cushion", (x, y0 + i * 1.5, 0.08), (0.65, 1.4, 0.18), sadu(i % 2), 0.15, 0.02, 0.06); box("Markaa", (x - face * 0.2, y0 + 0.75 + i * 1.5, 0.26), (0.28, 0.42, 0.30), sadu(0), 0.1, 0.015, 0.06)
-
-
 def paper(name, loc, rz=0.3, flat=True, s=1.0):
     o = box("Card", (0, 0, 0), (0.34 * s, 0.24 * s, 0.008), board(), 0, 0.0, 0.002)
     for i in range(4):
@@ -71,13 +55,11 @@ def paper(name, loc, rz=0.3, flat=True, s=1.0):
 def house_saud(x0, y0, x1, y1):
     """سعود: he kept the coffee fire. The brass mortar still beats."""
     floor(x0, y0, x1, y1); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    hearth(x1 - 1.3, cy, energy=130); [W.dallah((x1 - 1.42, cy - 0.5 + i * 0.28, 0.255), s) for i, s in enumerate((1.6, 1.3, 1.1, 0.95))]
-    cushions(x1 - 0.7, y0 + 0.9, 2, -1); cushions(x0 + 0.75, y0 + 1.0, 2); niche_shelf(cx - 0.6, y1 - 0.32, 0); niche_shelf(cx + 2.0, y0 + 0.32, math.pi)
-    box("Rug", (cx, cy, 0.075), (2.8, 3.6, 0.02), sadu(0), 0.3, 0.008, 0.008)
+    hearth(x1 - 1.3, cy, energy=70); [W.dallah((x1 - 1.42, cy - 0.5 + i * 0.28, 0.255), s) for i, s in enumerate((1.6, 1.3, 1.1, 0.95))]; Q_.saud()
     # النجر: the brass mortar and its pestle, alone in the middle of the rug.
     o = [lathe("Nijr", (cx, cy, 0.09), ((0.13, 0), (0.14, 0.03), (0.085, 0.07), (0.10, 0.12), (0.125, 0.24), (0.145, 0.27), (0.11, 0.27), (0.09, 0.12)), brass(), 28)]; join(o, "Nijr")
     p = cyl("Pestle", (cx, cy, 0.20), 0.022, 0.42, brass(), 14, 0.028, 4, 0, axis=(0.18, 0.05, 1)); p.name = "KEEP_NC_PESTLE"
-    lantern((cx - 1.9, cy + 2.3, 0.09), 70); marker("PUZ_saud", (cx, cy, 0.3)); marker("TAPE_07", (x0 + 1.3, y0 + 0.7, 0.1)); marker("VOICE_saud", (x1 - 0.8, cy + 1.6, 1.0)); paper("EV_1", (cx + 1.5, y0 + 0.42, 1.03), 0.1)
+    lantern((cx - 1.9, cy + 2.3, 0.09), 70); marker("PUZ_saud", (cx, cy, 0.3)); marker("TAPE_07", (x0 + 1.3, y0 + 0.7, 0.1)); marker("VOICE_saud", (x1 - 0.8, cy + 1.6, 1.0)); paper("EV_1", (7.025, y0 + 0.30, 0.945), 0.1)
 
 
 def house_muznah(x0, y0, x1, y1):
@@ -99,9 +81,7 @@ def house_muznah(x0, y0, x1, y1):
         for sy in (-1, 1):
             a = Vector((x0 + 1.5 + sx * 0.28, cy + 0.4 + sy * 0.5, 0.8)); b = Vector((x0 + 1.5, cy + 0.4 + sy * 0.12, 2.6)); c.append(cyl("Cord", a, 0.008, (b - a).length, sadu(1), 6, axis=tuple(b - a)))
     c = join(c, "Cradle"); c.name = "KEEP_NC_CRADLE"; marker("CRADLE", (x0 + 1.5, cy + 0.4, 2.6))
-    for i in range(5):
-        lathe("Wool", (x1 - 0.8 - R.uniform(0, 0.8), y0 + 0.8 + i * 0.45, 0.08), ((0.05, 0), (0.16, 0.05), (0.19, 0.14), (0.13, 0.24), (0.03, 0.28)), sadu(i % 2), 14)
-    niche_shelf(cx - 1.5, y0 + 0.32, math.pi); lantern((x1 - 1.0, y1 - 0.9, 0.09), 90); marker("PUZ_muznah", (cx, y1 - 1.1, 1.3)); marker("VOICE_muznah", (x0 + 1.5, cy + 0.4, 0.8)); paper("EV_2", (cx + 0.9, cy - 1.0, 0.22), 0.5)
+    Q_.muznah(); lantern((x1 - 1.0, y1 - 0.9, 0.09), 90); marker("PUZ_muznah", (cx, y1 - 1.1, 1.3)); marker("VOICE_muznah", (x0 + 1.5, cy + 0.4, 0.8)); paper("EV_2", (cx + 0.9, cy - 1.0, 0.22), 0.5)
 
 
 def house_fahd(x0, y0, x1, y1):
@@ -126,20 +106,13 @@ def house_fahd(x0, y0, x1, y1):
         box("Mark", (x1 - 1.3, y1, z), (w, 0.006, 0.26), coal(), 0, 0, 0)
     for i in range(20):      # the count, in fives
         g, j = divmod(i, 5); box("Mark", (x0, cy - 1.6 + g * 0.55 + (j * 0.08 if j < 4 else 0.12), 1.1), (0.006, 0.02 if j < 4 else 0.36, 0.26 if j < 4 else 0.02), chalk(), 0, 0, 0)
-    lantern((cx + 1.7, y1 - 0.8, 0.09), 60); marker("PUZ_fahd", (cx - 0.8, y1 - 1.2, 0.5)); marker("VOICE_fahd", (cx - 0.8, y1 - 1.2, 0.5)); marker("HIDE_fahd", (x0 + 0.8, y0 + 0.9, 0.1), math.pi); paper("EV_3", (cx + 0.2, cy + 0.6, 0.09), -0.4)
+    Q_.fahd(); lantern((cx + 1.7, y1 - 0.8, 0.09), 60); marker("PUZ_fahd", (cx - 0.8, y1 - 1.2, 0.5)); marker("VOICE_fahd", (cx - 0.8, y1 - 1.2, 0.5)); marker("HIDE_fahd", (x0 + 0.8, y0 + 0.9, 0.1), math.pi); paper("EV_3", (cx + 0.2, cy + 0.6, 0.09), -0.4)
 
 
 def house_emir(x0, y0, x1, y1):
     """بيت الأمير: the only door nobody sealed."""
     floor(x0, y0, x1, y1); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    box("Rug", (cx, cy, 0.075), (x1 - x0 - 2.2, y1 - y0 - 3.0, 0.02), sadu(0), 0.3, 0.008, 0.008); cushions(x1 - 0.75, y0 + 1.6, 6, -1); hearth(cx, y0 + 2.6, 1.5, 1.2, False)
-    # الصندوق المبيّت: the studded chest.
-    c = [box("Chest", (cx, y1 - 1.0, 0.14), (1.45, 0.62, 0.58), WOOD(), 0.2, 0.004, 0.015), box("Chest", (cx, y1 - 1.0, 0.72), (1.52, 0.68, 0.10), WOOD(), 0.2, 0.004, 0.02), box("Chest", (cx, y1 - 1.0, 0.08), (1.52, 0.66, 0.07), WOOD(), 0, 0.003, 0.01)]
-    for i in range(13):
-        for j in range(4):
-            if (i + j) % 2 == 0:
-                c.append(cyl("Stud", (cx - 0.66 + i * 0.11, y1 - 1.315, 0.24 + j * 0.13), 0.022, 0.014, brass(), 10, 0.008, axis=(0, -1, 0)))
-    join(c, "Chest")
+    Q_.emir(); hearth(cx, y0 + 2.6, 1.5, 1.2, False)
     # His seat, and the tools by the door.
     box("Mastaba", (x0 + 1.1, y1 - 1.4, 0.05), (1.5, 1.6, 0.42), MUD(), 0.2, 0.015, 0.05); box("Markaa", (x0 + 1.1, y1 - 1.2, 0.47), (1.0, 0.9, 0.12), sadu(1), 0.1, 0.02, 0.05)
     b = [cyl("MudBucket", (x0 + 0.9 + k * 0.5, y0 + 0.8, 0.07), 0.19, 0.32, IRON(), 20, 0.23, 2) for k in range(3)] + [box("Trowel", (x0 + 1.4, y0 + 1.4, 0.09), (0.36, 0.13, 0.03), WOOD(), 0, 0.002, 0.008, 0.5)]
@@ -156,12 +129,7 @@ def house_emir(x0, y0, x1, y1):
 
 def drag_marks(dune):
     """Two furrows and a broken wall: something round was dragged out towards the palms."""
-    o = []
-    for k in range(26):
-        t = k / 25; x, y = -7.6 * t ** 1.4, 63.5 + 5.5 * t + 0.25 * math.sin(t * 9)
-        for s in (-0.22, 0.22):
-            o.append(box("Drag", (x, y + s, dune(x, y + s) + 0.004), (0.36, 0.09, 0.012), DARK(), 0, 0.004, 0.004, 2.5 + 0.4 * t))
-    join(o, "Drag")
+    Q_.furrow([(-7.6 * t ** 1.4, 63.5 + 5.5 * t + 0.25 * math.sin(t * 9)) for t in np.linspace(0, 1, 70)], dune)
     for i in range(16):
         x, y = -8.3 + R.uniform(-0.7, 0.9), 66.4 + (0 if i % 2 else 5.4) + R.uniform(-0.6, 0.6); box("Rubble", (x, y, dune(x, y) - 0.05), tuple(R.uniform(0.2, 0.6, 3)), MUD(), 0.15, 0.03, 0.05, R.uniform(0, 3))
     wall((-8.7, 61), (-8.7, 66.6), 2.6, MUD(), shurfa=False, band=False); wall((-8.7, 71.4), (-8.7, 84), 2.6, MUD(), shurfa=False, band=False)
@@ -170,7 +138,8 @@ def drag_marks(dune):
 # ================================================================ 4. النخل والقليب
 
 def garden_wall(a, b, gaps=(), h=2.3):
-    return wall(a, b, h, MUD(), 0.5, shurfa=False, holes=False, band=False, doors=[(p, w, h) for p, w in gaps])
+    import najdi as N
+    L = math.dist(a, b); w = N.Wall(a, b, h, [(p if p > 0 else L + p, q, h) for p, q in gaps], 0.12, bands=False, both=True); N.patches(w, int(L // 14), []); return w
 
 
 def nakhl():
@@ -182,7 +151,7 @@ def nakhl():
     ground("Sand", (78, 120), 0.6, h, soil, (0, 42))
     # Outer walls, and three cross walls that turn the run into a zigzag.
     E = 25.0; garden_wall((-E, -7), (-E, 95)); garden_wall((E, 95), (E, -7)); garden_wall((-E, -7), (E, -7)); garden_wall((-E, 50), (E, 50), [(E + 18, 2.4)]); garden_wall((-E, 64), (E, 64), [(E - 17, 2.4)]); garden_wall((-E, 78), (E, 78), [(E + 10, 2.4)], 3.0)
-    garden_wall((2, 78), (2, 93), (), 3.0); garden_wall((18, 78), (18, 93), (), 3.0); garden_wall((2, 93), (18, 93), [(8, 2.0)], 3.0)
+    garden_wall((2, 78), (2, 93), (), 3.0); garden_wall((18, 78), (18, 93), (), 3.0); garden_wall((2, 93), (18, 93), [(8, 2.0)], 3.0); W.door((10, 93.05, 0), 1.72, 2.3); box("W", (10, 93, 2.42), (2.1, 0.5, 0.6), MUD(), 0.28, 0.03, 0.04); Q_.palms(h, (-15.0, 22.0))
     W.well((0, 34, 0.02), True)
     # المنحاة: the sloping walk of the draught camels, a trench running away from the well.
     m = [box("Mastaba", (s * 1.7, 27.0, 0), (0.45, 9.0, 0.75), MUD(), 0.35, 0.03, 0.06) for s in (-1, 1)] + [box("Mastaba", (0, 23.0 + i * 1.6, 0), (3.0, 1.7, 0.05 + 0.10 * i), MUD(), 0.35, 0.02, 0.04) for i in range(5)]; join(m, "Mastaba")
@@ -236,7 +205,7 @@ def nakhl():
     for n, x, y, rz in (("SPAWN_player", 0, -4, math.pi), ("EXIT_hijra", 10, 92.6, math.pi), ("PUZ_well", 0, 32.75, math.pi), ("RELIC_tar", 0.75, 32.2, 0), ("CREATURE_wadha", -4.5, 13, math.pi), ("PEN", 10, 84, math.pi), ("TRIG_nakhl", 0, 3, math.pi), ("TRIG_well", 0, 26, math.pi), ("TAPE_09", hx + 0.2, hy - 0.9, 0), ("THROW_0", -18, 40, 0), ("THROW_1", 17, 28, 0), ("THROW_2", -19, 8, 0),
                         ("PATROL_n0", -12, 10, 0), ("PATROL_n1", 12, 12, 0), ("PATROL_n2", 13, 40, 0), ("PATROL_n3", -12, 42, 0), ("DIRECTOR_0", -21, 3, 0), ("DIRECTOR_1", 21, 3, 0), ("DIRECTOR_2", 21, 45, 0), ("DIRECTOR_3", -21, 45, 0), ("HIDE_0", -8.5, 26, 0), ("HIDE_1", 9.0, 20, 0)):
         marker(n, (x, y, z(x, y)), rz)
-    paper("EV_5", (hx + 0.25, hy + 1.05, 0.40), 0.4); W.night(0.05, 1.3, (0.5, 0.45, -0.62))
+    Q_.screens([(*p, z(*p) - 0.04, -math.radians(40 + 110 * i)) for i, p in enumerate(((-8.5, 26), (9.0, 20)))]); paper("EV_5", (hx + 0.25, hy + 1.05, 0.40), 0.4); W.night(0.05, 1.3, (0.5, 0.45, -0.62))
 
 
 W.BUILD.update(nakhl=nakhl)

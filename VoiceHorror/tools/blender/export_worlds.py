@@ -13,7 +13,7 @@ import garments as C, human as H, scene as S, worlds as W, places, cave
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
-NOCOL = ("Trim", "PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
+NOCOL = ("Trim", "Goods", "PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
 RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "Tower": 0.5, "Athel": 0.34, "Roof": 0.3, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FLOORLIKE = ("Jareed", "Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
 TILE = {"Mud": 4.0, "HouseMud": 4.5, "Juss": 2.0, "Jareed": 1.0, "Sand": 5.0, "SandHijra": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
@@ -38,10 +38,18 @@ def decimate(o):
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()), preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get()); o.modifiers.clear(); o.data = me
 
 
+ROCK = [False]                       # true while a cave is exported
+
+
 def box_uv(o):
     me = o.data; n = len(me.loops); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
     vi = np.empty(n, np.int64); me.loops.foreach_get("vertex_index", vi); P = len(me.polygons); no = np.empty(P * 3); me.polygons.foreach_get("normal", no); no = np.abs(no.reshape(-1, 3))
     tot = np.empty(P, np.int64); me.polygons.foreach_get("loop_total", tot); mi = np.empty(P, np.int64); me.polygons.foreach_get("material_index", mi)
+    if ROCK[0] and P > 1200:        # the side a face takes its picture from is agreed on with its neighbours, or single faces stand out
+        pv = np.repeat(np.arange(P), tot); w = no ** 3
+        for _ in range(7):
+            v = np.zeros((len(co), 3)); np.add.at(v, vi, w[pv]); v /= np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None]; q = np.zeros((P, 3)); np.add.at(q, pv, v[vi]); w = q / np.maximum(np.linalg.norm(q, axis=1), 1e-9)[:, None]
+        no = w
     ax = np.repeat(no.argmax(1), tot); p = co[vi]; t = np.array([TILE.get(m.name if m else "", 2.5) for m in me.materials] or [2.5])[np.clip(np.repeat(mi, tot), 0, max(0, len(me.materials) - 1))]
     uv = np.where((ax == 0)[:, None], p[:, [1, 2]], np.where((ax == 1)[:, None], p[:, [0, 2]], p[:, [0, 1]])) / t[:, None]
     while me.uv_layers:
@@ -122,6 +130,7 @@ def pivot(o):
 
 
 def main(world, name, outdir, keep=""):
+    ROCK[0] = world in ("dahl", "masarib")
     if keep:
         cave.KEEP += [m for m in ("MouthWall", "MouthHeads", "BuriedSkin") if os.path.exists(os.path.join(outdir, "Textures", f"{name}_{m}_S.png"))]
     H.reset(); S.setup(64, 64, 1); W.BUILD[world](); TILE.update(cave.SIZE); tex = os.path.join(outdir, "Textures"); os.makedirs(tex, exist_ok=True); bpy.context.view_layer.update()

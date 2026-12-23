@@ -426,7 +426,7 @@ def marqab(c, h=9.5, deck=2.7):
     for k in (-0.45, 0.45):
         p, e = turn(c, 2.22, a0, h - 1.25) + t * k, turn(c, deck + 0.42, a0, h - 0.50) + t * k; whole(cyl("Beam2", p, 0.055, (e - p).length, WOOD(), 8, axis=tuple(e - p)))
     # What the caller left behind: his mat, a jar, a lantern on the way up, and a stroke on the wall for every night.
-    whole(box("Rug", turn(c, 1.75, a1 + 0.85, top), (1.30, 0.80, 0.02), W._get("wool0", lambda: W._sadu((0.28, 0.025, 0.02), 0)), 0.3, 0.004, 0.008)); import places as P; P.jar(turn(c, 2.08, a1 + 2.3, top), 0.8)
+    whole(box("Rug", turn(c, 1.75, a1 + 0.85, top), (1.30, 0.80, 0.02), __import__("household").SADU(0), 0.3, 0.004, 0.008)); import places as P; P.jar(turn(c, 2.08, a1 + 2.3, top), 0.8)
     a = a0 + 3.25; q = s.on(a, rise(a) + 1.35, -1); d = turn((0, 0), 1, a); whole(box("Trim", q - d * 0.10, (0.24, 0.30, 0.04), WOOD(), 0, 0.004, 0.008, a)); W.lantern(tuple(q - d * 0.12 + Vector((0, 0, 0.042))), 34)
     for i in range(95):
         g, k = divmod(i, 5); a = a0 + 0.75 + g * 0.40 + (k * 0.032 if k < 4 else 0.048); z = rise(a0 + 0.75 + g * 0.40) + 1.25 + R.uniform(-0.02, 0.02)

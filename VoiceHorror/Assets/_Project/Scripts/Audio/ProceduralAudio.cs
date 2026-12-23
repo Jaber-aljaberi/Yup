@@ -148,14 +148,35 @@ namespace VoiceHorror.Audio
             get
             {
                 if (_wail) return _wail;
-                uint s = 0xC0FFEEu; float phase = 0f;
-                _wail = Make("wail", 2f, (i, t) =>
+                // A woman's scream that breaks: a rough throat through three moving resonances, and its echo.
+                const int rate = 22050;
+                uint s = 0xC0FFEEu; float phase = 0f, drift = 0f;
+                var y1 = new float[3]; var y2 = new float[3];
+                var past = new float[Mathf.CeilToInt(2.8f * rate)];
+                _wail = Make("wail", 2.8f, (i, t) =>
                 {
-                    float f = Mathf.Lerp(720f, 260f, t / 2f) * (1f + 0.03f * Mathf.Sin(2 * Mathf.PI * 7f * t));
-                    phase += 2 * Mathf.PI * f / Rate;
-                    float env = Mathf.Min(1f, t * 8f) * Mathf.Clamp01((2f - t) * 2f);
-                    return (Mathf.Sin(phase) * 0.5f + Mathf.Sin(phase * 1.5f) * 0.2f + Noise(ref s) * 0.12f) * env;
-                });
+                    float u = Mathf.Clamp01(t / 2f), n = Noise(ref s);
+                    drift += (n - drift) * 0.004f;
+                    float f = Mathf.Lerp(430f, 760f, Mathf.SmoothStep(0f, 1f, t / 0.28f)) * Mathf.Lerp(1f, 0.52f, Mathf.SmoothStep(0.45f, 1f, u));
+                    f *= 1f + 0.035f * Mathf.Sin(2f * Mathf.PI * 6.3f * t) + drift * 1.4f;
+                    phase += f / rate;
+                    float saw = 2f * (phase % 1f) - 1f, under = 2f * ((phase * 0.5f) % 1f) - 1f;
+                    float rough = Mathf.Clamp01((t - 0.35f) * 1.6f);              // the voice tears as it goes on
+                    float src = saw * (1f - 0.45f * rough) + under * 0.6f * rough + n * (0.18f + 0.35f * rough);
+                    src *= 1f - 0.5f * rough * Mathf.Max(0f, Mathf.Sin(2f * Mathf.PI * 71f * t));
+                    float sum = 0f;
+                    for (int r = 0; r < 3; r++)
+                    {
+                        float hz = r == 0 ? Mathf.Lerp(980f, 640f, u) : r == 1 ? Mathf.Lerp(1650f, 1150f, u) : 3100f, w = r == 0 ? 130f : r == 1 ? 170f : 260f;
+                        float q = Mathf.Exp(-Mathf.PI * w / rate), y = src * (1f - q) + 2f * q * Mathf.Cos(2f * Mathf.PI * hz / rate) * y1[r] - q * q * y2[r];
+                        y2[r] = y1[r]; y1[r] = y;
+                        sum += y * (r == 0 ? 1f : r == 1 ? 0.8f : 0.45f);
+                    }
+                    float dry = sum * Mathf.Min(1f, t * 14f) * Mathf.Clamp01((2f - t) * 2.2f);
+                    int back = i - (int)(0.21f * rate);
+                    past[i] = dry + (back >= 0 ? past[back] * 0.34f : 0f);
+                    return Mathf.Clamp(past[i] * 1.5f, -0.95f, 0.95f) * Mathf.Clamp01((2.8f - t) * 8f);
+                }, rate);
                 return _wail;
             }
         }

@@ -174,7 +174,7 @@ namespace VoiceHorror.EditorTools
             {
                 string t = $"{WorldDir}/Textures/";
                 var blend = m.opacity < 0.99f ? Blend.Fade : m.alpha ? Blend.Cutout : Blend.Opaque;
-                var c = Rgb(m.color);
+                var c = Rgb(m.color).gamma; // Blender's numbers are linear, a material's colour is not
                 c.a = m.opacity;
                 var e = Rgb(m.emission);
                 float peak = Mathf.Max(e.r, e.g, e.b);
@@ -217,10 +217,10 @@ namespace VoiceHorror.EditorTools
             go.transform.SetParent(w.root, true);
             go.transform.position = w.Pos(s.name);
             var l = go.AddComponent<Light>();
-            l.color = Rgb(s.color);
+            l.color = Rgb(s.color).gamma; // Blender's numbers are linear, a light's colour is not
             // Blender watts to Unity intensity: a 38 W lantern reads as a small warm pool, a 230 W one lights a chamber.
             float k = Mathf.Sqrt(Mathf.Max(1f, s.energy));
-            l.intensity = Mathf.Clamp(0.45f + k * 0.13f, 0.6f, 3.2f);
+            l.intensity = Mathf.Clamp(0.32f + k * 0.092f, 0.42f, 2.4f);
             l.range = Mathf.Clamp(4f + k * 0.75f, 6f, 20f);
             if (s.type == "SPOT")
             {
@@ -309,6 +309,8 @@ namespace VoiceHorror.EditorTools
             bool urp = lit != null;
             // Leaves that bend in the wind. Under URP they keep the plain Lit shader and stand still.
             Shader windy = !urp && name.EndsWith("_PalmLeaf") ? Shader.Find("VoiceHorror/Palm Leaf") : null;
+            Shader water = !urp && name.EndsWith("_BlackWater") ? Shader.Find("VoiceHorror/Black Water") : null;
+            if (water != null) return Asset(name, water);
             var m = Asset(name, urp ? lit : windy != null ? windy : Shader.Find("Standard"));
 
             m.SetTexture(urp ? "_BaseMap" : "_MainTex", albedo);

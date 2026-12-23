@@ -85,16 +85,16 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Ash.001",
-   "source": "Ash.001",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Hijra_Quilt0",
+   "source": "Quilt0",
+   "albedo": "Hijra_Quilt0_A.jpg",
+   "normal": "Hijra_Quilt0_N.jpg",
+   "smooth": "Hijra_Quilt0_S.png",
    "alpha": false,
    "color": [
-    0.04500000178813934,
-    0.041999999433755875,
-    0.03999999910593033
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -102,7 +102,70 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Juss",
+   "source": "Juss",
+   "albedo": "Hijra_Juss_A.jpg",
+   "normal": "Hijra_Juss_N.jpg",
+   "smooth": "Hijra_Juss_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Wood",
+   "source": "Wood",
+   "albedo": "Hijra_Wood_A.jpg",
+   "normal": "Hijra_Wood_N.jpg",
+   "smooth": "Hijra_Wood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_ChestWood",
+   "source": "ChestWood",
+   "albedo": "Hijra_ChestWood_A.jpg",
+   "normal": "Hijra_ChestWood_N.jpg",
+   "smooth": "Hijra_ChestWood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -127,11 +190,32 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Iron",
-   "source": "Iron",
-   "albedo": "Hijra_Iron_A.jpg",
-   "normal": "Hijra_Iron_N.jpg",
-   "smooth": "Hijra_Iron_S.png",
+   "name": "Hijra_Soot",
+   "source": "Soot",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.009999999776482582,
+    0.008999999612569809,
+    0.00800000037997961
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_RahaStone",
+   "source": "RahaStone",
+   "albedo": "Hijra_RahaStone_A.jpg",
+   "normal": "Hijra_RahaStone_N.jpg",
+   "smooth": "Hijra_RahaStone_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -148,11 +232,53 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Wood",
-   "source": "Wood",
-   "albedo": "Hijra_Wood_A.jpg",
-   "normal": "Hijra_Wood_N.jpg",
-   "smooth": "Hijra_Wood_S.png",
+   "name": "Hijra_Khous",
+   "source": "Khous",
+   "albedo": "Hijra_Khous_A.jpg",
+   "normal": "Hijra_Khous_N.jpg",
+   "smooth": "Hijra_Khous_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Ash.001",
+   "source": "Ash.001",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.04500000178813934,
+    0.041999999433755875,
+    0.03999999910593033
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Iron",
+   "source": "Iron",
+   "albedo": "Hijra_Iron_A.jpg",
+   "normal": "Hijra_Iron_N.jpg",
+   "smooth": "Hijra_Iron_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -253,27 +379,6 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Juss",
-   "source": "Juss",
-   "albedo": "Hijra_Juss_A.jpg",
-   "normal": "Hijra_Juss_N.jpg",
-   "smooth": "Hijra_Juss_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
    "name": "Hijra_JussFrieze",
    "source": "JussFrieze",
    "albedo": "Hijra_JussFrieze_A.png",
@@ -300,6 +405,111 @@
    "albedo": "Hijra_Clay_A.jpg",
    "normal": "Hijra_Clay_N.jpg",
    "smooth": "Hijra_Clay_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Tin",
+   "source": "Tin",
+   "albedo": "Hijra_Tin_A.jpg",
+   "normal": "Hijra_Tin_N.jpg",
+   "smooth": "Hijra_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_China",
+   "source": "China",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.6200000047683716,
+    0.5899999737739563,
+    0.5199999809265137
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7800000011920929,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Quilt1",
+   "source": "Quilt1",
+   "albedo": "Hijra_Quilt1_A.jpg",
+   "normal": "Hijra_Quilt1_N.jpg",
+   "smooth": "Hijra_Quilt1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_NicheMud",
+   "source": "NicheMud",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.05000000074505806,
+    0.032999999821186066,
+    0.020999999716877937
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_GoatSkin",
+   "source": "GoatSkin",
+   "albedo": "Hijra_GoatSkin_A.jpg",
+   "normal": "Hijra_GoatSkin_N.jpg",
+   "smooth": "Hijra_GoatSkin_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -355,6 +565,27 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_ThobCloth",
+   "source": "ThobCloth",
+   "albedo": "Hijra_ThobCloth_A.jpg",
+   "normal": "Hijra_ThobCloth_N.jpg",
+   "smooth": "Hijra_ThobCloth_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -442,6 +673,48 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_Quilt2",
+   "source": "Quilt2",
+   "albedo": "Hijra_Quilt2_A.jpg",
+   "normal": "Hijra_Quilt2_N.jpg",
+   "smooth": "Hijra_Quilt2_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_SandHijra",
+   "source": "SandHijra",
+   "albedo": "Hijra_SandHijra_A.jpg",
+   "normal": "Hijra_SandHijra_N.jpg",
+   "smooth": "Hijra_SandHijra_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_Rope2",
    "source": "Rope2",
    "albedo": "",
@@ -463,11 +736,11 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Tin",
-   "source": "Tin",
-   "albedo": "Hijra_Tin_A.jpg",
-   "normal": "Hijra_Tin_N.jpg",
-   "smooth": "Hijra_Tin_S.png",
+   "name": "Hijra_BishtWool",
+   "source": "BishtWool",
+   "albedo": "Hijra_BishtWool_A.jpg",
+   "normal": "Hijra_BishtWool_N.jpg",
+   "smooth": "Hijra_BishtWool_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -652,32 +925,11 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Orny",
-   "source": "Orny",
-   "albedo": "Hijra_Orny_A.jpg",
-   "normal": "Hijra_Orny_N.jpg",
-   "smooth": "Hijra_Orny_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_Orng",
-   "source": "Orng",
-   "albedo": "Hijra_Orng_A.jpg",
-   "normal": "Hijra_Orng_N.jpg",
-   "smooth": "Hijra_Orng_S.png",
+   "name": "Hijra_DoorPaint",
+   "source": "DoorPaint",
+   "albedo": "Hijra_DoorPaint_A.jpg",
+   "normal": "Hijra_DoorPaint_N.jpg",
+   "smooth": "Hijra_DoorPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -736,27 +988,6 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Glass",
-   "source": "Glass",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
-   "alpha": true,
-   "color": [
-    0.9,
-    0.8,
-    0.6
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.9,
-   "opacity": 0.18
-  },
-  {
    "name": "Hijra_Chalk.001",
    "source": "Chalk.001",
    "albedo": "",
@@ -778,16 +1009,16 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_SandHijra",
-   "source": "SandHijra",
-   "albedo": "Hijra_SandHijra_A.jpg",
-   "normal": "Hijra_SandHijra_N.jpg",
-   "smooth": "Hijra_SandHijra_S.png",
-   "alpha": false,
+   "name": "Hijra_Glass",
+   "source": "Glass",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
    "color": [
-    1.0,
-    1.0,
-    1.0
+    0.9,
+    0.8,
+    0.6
    ],
    "emission": [
     0,
@@ -795,8 +1026,8 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
+   "smoothness": 0.9,
+   "opacity": 0.18
   }
  ],
  "lights": [
@@ -809,7 +1040,7 @@
     0.30000001192092896,
     0.07000000029802322
    ],
-   "energy": 95.0,
+   "energy": 60.0,
    "angle": 0.0
   },
   {
@@ -821,7 +1052,7 @@
     0.30000001192092896,
     0.07000000029802322
    ],
-   "energy": 130.0,
+   "energy": 70.0,
    "angle": 0.0
   },
   {

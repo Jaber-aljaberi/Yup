@@ -270,19 +270,11 @@ def door(c, w, h, rz=0.0, open_=0.0, sealed=False):
         leaf.append(box("Rail", (w / 2, -t * 0.75, h * z - 0.07), (w - 0.02, 0.05, 0.14), WOOD(), 0, 0.003, 0.01))
         for i in range(n * 2):
             leaf.append(cyl("Stud", ((i + 0.5) * w / n / 2, -t * 0.75 - 0.025, h * z), 0.016, 0.016, IRON(), 8, 0.006, axis=(0, -1, 0)))
-    cols = [ORN((0.42, 0.06, 0.03), "r"), ORN((0.55, 0.42, 0.10), "y"), ORN((0.05, 0.16, 0.12), "g")]
-    bm = bmesh.new()
-    for k, (z0, z1) in enumerate(((0.24, 0.42), (0.58, 0.76))):
-        zc = h * (z0 + z1) / 2; rr = h * (z1 - z0) / 2 * 0.86
-        for ix in (0.27, 0.73):
-            for q, (rad, m) in enumerate(((rr, 0), (rr * 0.66, 1), (rr * 0.36, 2))):
-                bm2 = bmesh.new(); N = 16; pts = []
-                for i in range(N):
-                    a = 2 * math.pi * i / N; r = rad * (1 if i % 2 else 0.68)
-                    pts.append(bm2.verts.new((w * ix + r * math.cos(a), -t / 2 - 0.004 - q * 0.003, zc + r * math.sin(a))))
-                bm2.faces.new(pts); leaf.append(new("Orn", bm2, cols[m]))
-    bm.free()
-    L = join(leaf, "DoorLeaf"); L.data.transform(Matrix.Rotation(open_, 4, "Z")); L.data.transform(Matrix.Translation((-w / 2, 0, 0))); L.data.transform(M4); obs.append(L)
+    import household as Q
+    for z0, z1 in ((0.18, 0.5), (0.5, 0.82)):
+        leaf.append(Q.painted(w, h * z0 + 0.085, h * z1 - 0.085, -t / 2 - 0.006))
+    [Q.uvs(p) for p in leaf if not p.get("own_uv")]
+    L = join(leaf, "DoorLeaf"); L["own_uv"] = 1; __import__("najdi").whole(L); L.data.transform(Matrix.Rotation(open_, 4, "Z")); L.data.transform(Matrix.Translation((-w / 2, 0, 0))); L.data.transform(M4); obs.append(L)
     fr = [box("F", (s * (w / 2 + 0.07), 0, 0), (0.14, 0.2, h + 0.1), WOOD(), 0, 0.006, 0.012) for s in (-1, 1)] + [box("F", (0, 0, h), (w + 0.4, 0.22, 0.16), WOOD(), 0, 0.006, 0.012)]
     F = join(fr, "DoorFrame"); F.data.transform(M4); obs.append(F)
     if sealed:
@@ -448,6 +440,9 @@ def pump(c, rz=0.0):
 
 
 def station():
+    import household as Q
+    P = lambda key, *a: _get(key, lambda: Q.old_paint(*a))
+    P("carpaint", "CarPaint", (0.36, 0.33, 0.27), 501, 0.42, 2.6); P("strip", "Stripe", (0.30, 0.030, 0.024), 511, 0.45, 2.0); P("pump", "PumpRed", (0.30, 0.026, 0.020), 521, 0.35, 1.6); P("cream", "Cream", (0.46, 0.42, 0.32), 531, 0.35, 1.6); P("drum", "Drum", (0.040, 0.095, 0.135), 541, 0.62, 1.8)
     h = lambda x, y: noise.fractal(Vector((x * 0.06, y * 0.06, 1)), 0.9, 2, 5) * (0.9 * min(1, max(0, abs(y + 13) - 6) / 14)) + noise.noise(Vector((x * 0.9, y * 0.9, 4))) * 0.035 - 0.03
     g = ground("Desert", (110, 90), 0.55, lambda x, y: h(x, y) if not (-8 < x < 13 and -6 < y < 13) else h(x, y) * 0.12, sand(), (0, 5))
     r = ground("Road", (110, 7.2), 0.6, lambda x, y: 0.035 - 0.012 * ((y + 13) / 3.6) ** 2 + noise.noise(Vector((x * 0.7, y * 0.7, 0))) * 0.012, asphalt(), (0, -13))
@@ -456,14 +451,16 @@ def station():
     for i in range(12):
         plane_decal("Line", (-50 + i * 9, -13, 0.052), (3, 0.12), lin, 0, 0)
     # Shop (بقالة).
-    wall_ = plaster("StationWall", (0.38, 0.52, 0.47)); obs = []
+    wall_ = Q.old_paint("StationWall", (0.30, 0.42, 0.37), 551, 0.30, 4.0, 2048, (0.24, 0.20, 0.155), 0.12); obs = []
     for c, s in (((-5.2 + 1.3, 5, 0), (2.6, 0.25, 3.4)), ((1.3, 5, 0), (3.4, 0.25, 3.4)), ((5.0, 5, 0), (1.6, 0.25, 3.4)), ((-1.5, 5, 2.35), (2.2, 0.25, 1.05)), ((3.6, 5, 2.35), (1.2, 0.25, 1.05)), ((3.6, 5, 0), (1.2, 0.25, 1.0)),
                  ((-5.2, 8, 0), (0.25, 6.2, 3.4)), ((5.8, 8, 0), (0.25, 6.2, 3.4)), ((0.3, 11, 0), (11.2, 0.25, 3.4)), ((0.3, 8, 3.4), (11.6, 6.8, 0.22)), ((0.3, 4.9, 3.6), (11.6, 0.2, 0.55))):
         obs.append(box("Shop", c, s, wall_, 0.5, 0.004, 0.01))
     join(obs, "Shop")
     ground("ShopFloor", (11, 6), 1.0, lambda x, y: 0.07, plaster("ShopFloor", (0.30, 0.27, 0.23)), (0.3, 8))
     # Canopy.
-    can = plaster("Canopy", (0.50, 0.47, 0.40)); box("Canopy", (0.5, -2.6, 4.2), (12.5, 6.6, 0.38), can, 0.6, 0.006, 0.03); st = _get("strip", lambda: paint("Stripe", (0.40, 0.04, 0.03), 0.6)); box("CanopyStripe", (0.5, -2.6, 4.20), (12.56, 6.66, 0.36), st, 0.8, 0.002, 0.01)
+    can = Q.old_paint("Canopy", (0.44, 0.41, 0.34), 561, 0.40, 4.0, 2048, (0.17, 0.085, 0.045), 0.10); box("Canopy", (0.5, -2.6, 4.22), (12.3, 6.4, 0.34), can, 0.6, 0.004, 0.02); st = _get("strip", lambda: None)
+    for c, s_ in (((0.5, -5.9), (12.5, 0.08)), ((0.5, 0.7), (12.5, 0.08)), ((-5.72, -2.6), (0.08, 6.6)), ((6.72, -2.6), (0.08, 6.6))):      # the red board that runs round the edge
+        box("CanopyStripe", (*c, 4.10), (*s_, 0.62), st, 0.8, 0.003, 0.01)
     for x in (-3.6, 4.6):
         cyl("Post", (x, -2.6, 0), 0.15, 4.2, st, 20, None, 4)
     pump((-1.2, -2.6, 0.19), 0.06); pump((2.4, -2.6, 0.19), -0.04)
@@ -481,12 +478,11 @@ def station():
     for x in (-4.2, 3.2, 4.6):
         for z in (0.5, 1.0, 1.5, 2.0):
             box("Shelf", (x, 10.6, z), (1.3, 0.45, 0.03), WOOD(), 0, 0.002, 0.005)
-            for i in range(R.integers(2, 7)):
-                cyl("Tin", (x - 0.55 + i * 0.17, 10.5 + R.uniform(-0.05, 0.05), z + 0.03), 0.05, 0.13, [st, _get("cream", lambda: None), _get("tin", lambda: paint("Tin", (0.055, 0.075, 0.06), 0.7))][R.integers(3)], 14)
+    Q.roadside()
     box("Counter", (-2.2, 8.4, 0.07), (2.4, 0.6, 1.0), WOOD(), 0.4, 0.004, 0.01)
     pickup((8.2, -0.4, 0.02), 2.3)
     for (x, y, l) in ((-6.4, 3.6, False), (-7.0, 3.1, False), (-6.5, 2.7, True)):
-        dr = _get("drum", lambda: paint("Drum", (0.05, 0.12, 0.17), 0.75))
+        dr = _get("drum", lambda: None)
         if l:
             cyl("Drum", (x, y, 0.31), 0.29, 0.88, dr, 28, axis=(0.8, 0.6, 0))
         else:
@@ -562,18 +558,14 @@ def _brass():
 
 def majlis(x0, y0, x1, y1):
     """Inside Manahi's house: wool-lined walls, hearth, coffee pots, the marks of a growing child."""
-    wool = [_get(f"wool{i}", lambda c=c, i=i: _sadu(c, i)) for i, c in enumerate(((0.28, 0.025, 0.02), (0.02, 0.018, 0.018)))]
+    import household as Q
     ground("MajlisFloor", (x1 - x0, y1 - y0), 0.5, lambda x, y: 0.03 + noise.noise(Vector((x, y, 0))) * 0.01, MUD(), ((x0 + x1) / 2, (y0 + y1) / 2))
-    for sx, a, b in ((0, y0 + 0.4, y1 - 0.4),):
-        box("Rug", ((x0 + x1) / 2, (a + b) / 2, 0.035), (x1 - x0 - 1.6, b - a - 0.4, 0.02), wool[0], 0.3, 0.008, 0.008)
-    for i in range(4):
-        box("Cushion", (x0 + 0.62, y0 + 1.1 + i * 1.55, 0.04), (0.65, 1.45, 0.18), wool[i % 2], 0.15, 0.02, 0.06); box("Markaa", (x0 + 0.42, y0 + 1.85 + i * 1.55, 0.22), (0.28, 0.42, 0.30), wool[0], 0.1, 0.015, 0.06)
-    w = box("WoolWall", (x0 + 0.05, (y0 + y1) / 2, 0.6), (0.03, y1 - y0 - 0.9, 1.9), wool[1], 0.2, 0.03, 0.0)
+    Q.manahi()
     hx, hy = x1 - 1.5, (y0 + y1) / 2; box("Wijar", (hx, hy, 0.02), (1.1, 1.5, 0.20), MUD(), 0.15, 0.015, 0.05); box("Ash", (hx, hy, 0.12), (0.8, 1.15, 0.11), M.flat("Ash", (0.045, 0.042, 0.04), 1), 0.08, 0.02, 0.02)
     ember = M.flat("Ember", (0.1, 0.02, 0.005), 1, 0, (1.0, 0.16, 0.02), 9)
     for i in range(26):
         a, r = R.uniform(0, 6.28), R.uniform(0, 0.28); cyl("Coal", (hx + r * math.cos(a), hy + r * math.sin(a), 0.20), 0.035, 0.05, ember if i % 3 == 0 else DARK(), 7, 0.02, 2, 0.012, axis=tuple(R.normal(0, 1, 3)))
-    S.light("POINT", (hx, hy, 0.55), (0, 0, 0), 95, (1.0, 0.30, 0.07), 0.15, name="Hearth"); marker("LIGHT_hearth", (hx, hy, 0.4))
+    S.light("POINT", (hx, hy, 0.55), (0, 0, 0), 60, (1.0, 0.30, 0.07), 0.15, name="Hearth"); marker("LIGHT_hearth", (hx, hy, 0.4))
     for i, s in enumerate((1.5, 1.25, 1.05, 0.9)):
         dallah((hx - 0.12, hy - 0.52 + i * 0.30, 0.225), s)
     marks = M.flat("Chalk", (0.42, 0.38, 0.32), 1)
@@ -583,18 +575,8 @@ def majlis(x0, y0, x1, y1):
     marker("TAPE_03", (hx - 0.9, hy + 1.6, 0.1)); marker("RELIC_mishaab", (x1 - 0.6, y0 + 0.5, 0.3)); marker("SAFE_house", ((x0 + x1) / 2, (y0 + y1) / 2, 1.5), 0, (x1 - x0) / 2)
 
 
-def _sadu(c, i):
-    """Sadu weave: bands of small triangles."""
-    n = 256; a = np.zeros((n, n, 3)); a[:] = c; y, x = np.mgrid[0:n, 0:n]
-    for k, (y0, h, col) in enumerate(((20, 10, (0.45, 0.40, 0.30)), (48, 26, (0.02, 0.018, 0.018)), (92, 8, (0.42, 0.22, 0.03)), (118, 34, (0.45, 0.40, 0.30)), (172, 26, (0.28, 0.025, 0.02)), (214, 12, (0.02, 0.018, 0.018)))):
-        m = (y >= y0) & (y < y0 + h); a[m] = np.array(col); t = m & (np.abs((x % 32) - 16) < (y - y0) * 16 / h); a[t] = (0.28, 0.025, 0.02) if k % 2 else c
-    g = M.G(f"Sadu{i}"); v = g.coord(scale=(0.9, 0.9, 0.9)); im = M.np_image(f"sadu{i}", np.power(a, 1 / 2.2)); t = g.n("TexImage"); t.image = im; t.projection = "BOX"; t.projection_blend = 0.2; g.set(t.inputs[0], v)
-    q = g.mix(g.math("MULTIPLY", g.noise(g.coord(), 6, 7), 0.8), t.outputs[0], (0.13, 0.095, 0.065))
-    return g.out(Base_Color=q, Roughness=1.0, Normal=g.bump(g.noise(g.coord(), 130, 3), 0.5, 0.004))
-
-
 def hijra(rows=None):
-    import places as P, najdi as N, cave as K
+    import places as P, najdi as N, cave as K, household as Q
     def flat(x, y):          # the two big houses on the square stand on level ground
         d = min(max(abs(x + 15) - 4.6, abs(y - 35.5) - 10), max(abs(x - 15) - 4.6, abs(y - 31.2) - 7.4)); return min(1, max(0, d / 2.5))
     dune = lambda x, y: flat(x, y) * (max(0, abs(x) - 15) * 0.06 + noise.fractal(Vector((x * 0.05, y * 0.05, 3)), 0.9, 2, 5) * 1.4 * min(1, max(0, max(abs(x) - 13, -y - 2, y - 62)) / 10)) + noise.noise(Vector((x * 0.8, y * 0.8, 2))) * 0.05 + noise.noise(Vector((x * 0.25, y * 0.25, 9))) * 0.05
@@ -639,9 +621,10 @@ def hijra(rows=None):
     for n, x, y in (("PATROL_a0", 0, 4), ("PATROL_a1", 0, 22), ("PATROL_b0", -7, 28), ("PATROL_b1", 8.5, 28), ("PATROL_b2", 5, 45.5), ("PATROL_b3", -8, 45), ("PATROL_c0", 0, 49), ("PATROL_c1", 0, 62), ("DIRECTOR_0", 0, 21.5), ("DIRECTOR_1", -9.5, 36), ("DIRECTOR_2", 9.5, 30), ("DIRECTOR_3", 0, 5), ("DIRECTOR_4", -5, 66), ("DIRECTOR_5", 5, 66),
                     ("TRIG_gate", 0, 1.0), ("TRIG_house", -0.6, 17.2), ("TRIG_square", 0, 26), ("TRIG_mid", 0, 35.4), ("TRIG_alley", 0, 48.5), ("TRIG_pit", 0, 64), ("KNOCK_door", -1.5, 17.2), ("EXIT_nakhl", -7.0, 69), ("SPAWN_pit", -5.2, 69.5), ("TAPE_04", 9.5, 36.5), ("TAPE_05", 3.2, 66)):
         marker(n, (x, y, dune(x, y) + 0.05), math.pi)
-    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9)); P.drag_marks(dune)
+    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9)); P.drag_marks(dune); Q.village(dune)
     for i, p in enumerate(((-1.0, 24.5), (9.5, 26), (-10.2, 44), (0.6, 62))):
         marker(f"HIDE_{i}", (*p, 0))
+    Q.screens([(*p, dune(*p) - 0.02, -i * math.pi / 2) for i, p in enumerate(((-1.0, 24.5), (9.5, 26), (-10.2, 44), (0.6, 62)))] + [(-17.9, 36.4, 0.07, math.pi)])
     night(0.06, 1.7, (-0.55, 0.5, -0.62)); return dune
 
 

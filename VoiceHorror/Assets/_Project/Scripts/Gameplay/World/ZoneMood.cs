@@ -8,6 +8,9 @@ namespace VoiceHorror.Gameplay.World
     {
         static readonly List<ZoneMood> All = new List<ZoneMood>();
 
+        public enum Place { Open, Station, Village, Palms, Cave }
+        [Tooltip("What the night sounds like here.")]
+        public Place place = Place.Open;
         public Color fogColor = new Color(0.03f, 0.04f, 0.06f);
         public float fogDensity = 0.02f;
         public Color ambient = new Color(0.06f, 0.07f, 0.1f);

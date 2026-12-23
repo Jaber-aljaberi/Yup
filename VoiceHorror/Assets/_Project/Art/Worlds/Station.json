@@ -253,11 +253,11 @@
    "opacity": 1.0
   },
   {
-   "name": "Station_Tin",
-   "source": "Tin",
-   "albedo": "Station_Tin_A.jpg",
-   "normal": "Station_Tin_N.jpg",
-   "smooth": "Station_Tin_S.png",
+   "name": "Station_Label0",
+   "source": "Label0",
+   "albedo": "Station_Label0_A.jpg",
+   "normal": "Station_Label0_N.jpg",
+   "smooth": "Station_Label0_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -270,6 +270,279 @@
     0
    ],
    "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Bottle",
+   "source": "Bottle",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.019999999552965164,
+    0.04500000178813934,
+    0.02800000086426735
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9200000017881393,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Label1",
+   "source": "Label1",
+   "albedo": "Station_Label1_A.jpg",
+   "normal": "Station_Label1_N.jpg",
+   "smooth": "Station_Label1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Khous",
+   "source": "Khous",
+   "albedo": "Station_Khous_A.jpg",
+   "normal": "Station_Khous_N.jpg",
+   "smooth": "Station_Khous_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Label4",
+   "source": "Label4",
+   "albedo": "Station_Label4_A.jpg",
+   "normal": "Station_Label4_N.jpg",
+   "smooth": "Station_Label4_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_ThobCloth",
+   "source": "ThobCloth",
+   "albedo": "Station_ThobCloth_A.jpg",
+   "normal": "Station_ThobCloth_N.jpg",
+   "smooth": "Station_ThobCloth_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Label3",
+   "source": "Label3",
+   "albedo": "Station_Label3_A.jpg",
+   "normal": "Station_Label3_N.jpg",
+   "smooth": "Station_Label3_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Label2",
+   "source": "Label2",
+   "albedo": "Station_Label2_A.jpg",
+   "normal": "Station_Label2_N.jpg",
+   "smooth": "Station_Label2_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_GoatSkin",
+   "source": "GoatSkin",
+   "albedo": "Station_GoatSkin_A.jpg",
+   "normal": "Station_GoatSkin_N.jpg",
+   "smooth": "Station_GoatSkin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_ChestWood",
+   "source": "ChestWood",
+   "albedo": "Station_ChestWood_A.jpg",
+   "normal": "Station_ChestWood_N.jpg",
+   "smooth": "Station_ChestWood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_China",
+   "source": "China",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.6200000047683716,
+    0.5899999737739563,
+    0.5199999809265137
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7800000011920929,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Quilt0",
+   "source": "Quilt0",
+   "albedo": "Station_Quilt0_A.jpg",
+   "normal": "Station_Quilt0_N.jpg",
+   "smooth": "Station_Quilt0_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Soot",
+   "source": "Soot",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.009999999776482582,
+    0.008999999612569809,
+    0.00800000037997961
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Brass",
+   "source": "Brass",
+   "albedo": "Station_Brass_A.jpg",
+   "normal": "Station_Brass_N.jpg",
+   "smooth": "Station_Brass_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 1.0,
    "smoothness": 0.1,
    "opacity": 1.0
   },
@@ -337,6 +610,153 @@
    "opacity": 1.0
   },
   {
+   "name": "Station_SignPaint1409",
+   "source": "SignPaint1409",
+   "albedo": "Station_SignPaint1409_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_SignPaint6020",
+   "source": "SignPaint6020",
+   "albedo": "Station_SignPaint6020_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_SignPaint1546",
+   "source": "SignPaint1546",
+   "albedo": "Station_SignPaint1546_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_SignPaint1364",
+   "source": "SignPaint1364",
+   "albedo": "Station_SignPaint1364_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_CratePaint",
+   "source": "CratePaint",
+   "albedo": "Station_CratePaint_A.jpg",
+   "normal": "Station_CratePaint_N.jpg",
+   "smooth": "Station_CratePaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_CoolerPaint",
+   "source": "CoolerPaint",
+   "albedo": "Station_CoolerPaint_A.jpg",
+   "normal": "Station_CoolerPaint_N.jpg",
+   "smooth": "Station_CoolerPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_GasPaint",
+   "source": "GasPaint",
+   "albedo": "Station_GasPaint_A.jpg",
+   "normal": "Station_GasPaint_N.jpg",
+   "smooth": "Station_GasPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Station_DarkHole",
    "source": "DarkHole",
    "albedo": "",
@@ -363,6 +783,111 @@
    "albedo": "Station_Canopy_A.jpg",
    "normal": "Station_Canopy_N.jpg",
    "smooth": "Station_Canopy_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_StationWall",
+   "source": "StationWall",
+   "albedo": "Station_StationWall_A.jpg",
+   "normal": "Station_StationWall_N.jpg",
+   "smooth": "Station_StationWall_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_ShopFloor",
+   "source": "ShopFloor",
+   "albedo": "Station_ShopFloor_A.jpg",
+   "normal": "Station_ShopFloor_N.jpg",
+   "smooth": "Station_ShopFloor_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_BedPaint",
+   "source": "BedPaint",
+   "albedo": "Station_BedPaint_A.jpg",
+   "normal": "Station_BedPaint_N.jpg",
+   "smooth": "Station_BedPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Quilt1",
+   "source": "Quilt1",
+   "albedo": "Station_Quilt1_A.jpg",
+   "normal": "Station_Quilt1_N.jpg",
+   "smooth": "Station_Quilt1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Sadu0",
+   "source": "Sadu0",
+   "albedo": "Station_Sadu0_A.jpg",
+   "normal": "Station_Sadu0_N.jpg",
+   "smooth": "Station_Sadu0_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -531,48 +1056,6 @@
    "albedo": "Station_Asphalt_A.jpg",
    "normal": "Station_Asphalt_N.jpg",
    "smooth": "Station_Asphalt_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_StationWall",
-   "source": "StationWall",
-   "albedo": "Station_StationWall_A.jpg",
-   "normal": "Station_StationWall_N.jpg",
-   "smooth": "Station_StationWall_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_ShopFloor",
-   "source": "ShopFloor",
-   "albedo": "Station_ShopFloor_A.jpg",
-   "normal": "Station_ShopFloor_N.jpg",
-   "smooth": "Station_ShopFloor_S.png",
    "alpha": false,
    "color": [
     1.0,
