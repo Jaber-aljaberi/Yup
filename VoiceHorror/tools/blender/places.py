@@ -1,4 +1,4 @@
-"""The longer night: what is behind the sealed doors, the stair of the watchtower, the palm gardens and
+"""The longer night: what is behind the sealed doors, the palm gardens and
 the three-storey passages under the sinkhole. Registers its worlds in worlds.BUILD."""
 import bpy, bmesh, math, os
 import numpy as np
@@ -153,35 +153,6 @@ def house_emir(x0, y0, x1, y1):
         for i in range(7):
             box("Mark", (x1, cy - 2.6 + i * 0.75 + R.uniform(-0.05, 0.05), 0.95 + z * 0.17), (0.006, R.uniform(0.3, 0.6), 0.022), coal(), 0, 0, 0)
     lantern((cx + 1.2, y1 - 1.0, 0.82), 80); marker("PUZ_emir", (cx, y1 - 1.0, 0.8)); marker("VOICE_emir", (x0 + 1.1, y1 - 1.2, 1.2)); paper("EV_4", (cx - 0.35, y1 - 1.0, 0.83), 0.15); marker("KEY_alley", (cx + 0.35, y1 - 1.1, 0.84))
-
-
-def tower_stair(c, r, h, deck):
-    """A mud stair wound round the outside of the marqab, and a deck to stand on beside Saad."""
-    x, y = c; turns = 1.45; n = 50; a0 = math.radians(200); top = h + 0.02; o = []
-    for i in range(n):
-        t = i / (n - 1); a = a0 + turns * 2 * math.pi * t; z = top * (i + 1) / n; ri = r + (r * 0.68 - r) * z / h - 0.15; ro = 2.9
-        # The last stretch swings out past the deck: under it there is no room for a head.
-        k = min(1, max(0, (z - (h - 4.2)) / 1.7)); k = k * k * (3 - 2 * k); ro += (deck + 1.45 - ro) * k; ri += (deck - 0.02 - ri) * k
-        rm = (ri + ro) / 2; o.append(box("Step", (x + rm * math.cos(a), y + rm * math.sin(a), max(0, z - 0.42)), (ro - ri, max(0.62, 0.27 * rm), min(0.42, z)), MUD(), 0.3, 0.012, 0.03, a))
-        if i % 5 == 2 and z > 1:
-            rw = r + (r * 0.68 - r) * z / h; q = Vector((x + (rw + 0.05) * math.cos(a), y + (rw + 0.05) * math.sin(a), z - 1.15 - 0.6 * k)); e = Vector((x + (ro - 0.1) * math.cos(a), y + (ro - 0.1) * math.sin(a), z - 0.42)); o.append(cyl("Strut", q, 0.06, (e - q).length, WOOD(), 8, axis=tuple(e - q)))
-    join(o, "Stair"); a1 = a0 + turns * 2 * math.pi
-    # The deck: beams and mud, open where the stair arrives.
-    d = [cyl("Deck", (x, y, h - 0.22), deck, 0.24, MUD(), 40, deck, 2, 0.015)] + [cyl("Beam2", (x - deck * math.cos(b), y - deck * math.sin(b), h - 0.30), 0.07, deck * 2, WOOD(), 8, axis=(math.cos(b), math.sin(b), 0)) for b in np.linspace(0, math.pi, 7, endpoint=False)]
-    N = 26; gap = 0.42
-    for i in range(N):
-        b0, b1 = 2 * math.pi * i / N, 2 * math.pi * (i + 1) / N; bm_ = (b0 + b1) / 2; df = (bm_ - a1 + math.pi) % (2 * math.pi) - math.pi
-        if abs(df) < gap:
-            continue
-        p, q = (x + (deck - 0.12) * math.cos(b0), y + (deck - 0.12) * math.sin(b0)), (x + (deck - 0.12) * math.cos(b1), y + (deck - 0.12) * math.sin(b1)); L = math.dist(p, q)
-        d.append(box("Parapet", ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, h), (L + 0.04, 0.22, 0.85), MUD(), 0.3, 0.015, 0.03, math.atan2(q[1] - p[1], q[0] - p[0])))
-        s = W.shurfa_row((*p, 0), (*q, 0), h + 0.84, MUD(), 0.6, 0.4)
-    join(d, "Deck"); f = lambda rr, a, z: (x + rr * math.cos(a), y + rr * math.sin(a), z)
-    # The mud that closes the foot of the stair until he has no other names left to call.
-    s = [box("Seal", f(2.35, a0 + 0.10 + k * 0.17, j * 0.42), (1.35, 0.55, 0.46), MUD(), 0.15, 0.05, 0.08, a0 + 0.10 + k * 0.17) for j in range(5) for k in range(3)] + [box("Seal", f(3.05, a0 + 0.16, 0), (0.45, 1.6, 1.9), MUD(), 0.15, 0.05, 0.08, a0 + 0.16)]
-    s = join(s, "Seal"); s.name = "KEEP_OC_SEAL_tower"
-    marker("DOOR_tower", f(3.6, a0, 0.05), a0 + math.pi / 2); marker("TOWER_top", f(1.0, a1, h + 0.05), a1 + math.pi / 2 + math.pi); marker("CREATURE_munadi", f(1.25, a1 + math.pi, h + 0.03), a1 + math.pi * 1.5); marker("TAPE_08", f(1.7, a1 + 1.7, h + 0.05))
-    bound(*[f(deck + 0.02, a1 + b, 0)[:2] for b in np.linspace(0.45, 2 * math.pi - 0.45, 20)], h=h + 2.6, z0=h - 0.3)
 
 
 def drag_marks(dune):

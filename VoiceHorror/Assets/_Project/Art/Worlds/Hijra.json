@@ -893,7 +893,7 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 38.0,
+   "energy": 34.0,
    "angle": 0.0
   },
   {
@@ -905,7 +905,7 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 45.0,
+   "energy": 38.0,
    "angle": 0.0
   },
   {
@@ -917,11 +917,23 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 30.0,
+   "energy": 45.0,
    "angle": 0.0
   },
   {
    "name": "LGT_10",
+   "kind": "LanternLight",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.5,
+    0.18000000715255737
+   ],
+   "energy": 30.0,
+   "angle": 0.0
+  },
+  {
+   "name": "LGT_11",
    "kind": "LanternLight",
    "type": "POINT",
    "color": [

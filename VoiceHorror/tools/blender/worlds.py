@@ -321,25 +321,6 @@ def name_door(q, who, c, w, rz):
     marker(f"DOOR_{who}", (c[0], c[1], 0.05), rz); marker(f"HINGE_{who}", (c[0] - math.cos(rz) * w / 2, c[1] - math.sin(rz) * w / 2, 0), rz)
 
 
-def tower(c, r, h, mat=None, crown=True):
-    """Marqab: the tapering watch tower."""
-    mat = mat or MUD(); obs = [cyl("Tower", c, r, h, mat, 40, r * 0.68, 24, 0.05)]
-    for z in (0.32, 0.6, 0.86):
-        rr = r + (r * 0.68 - r) * z; bm = bmesh.new()
-        for i in range(12):
-            a = 2 * math.pi * i / 12; d = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-d.y, d.x, 0)); q = Vector(c) + d * (rr + 0.035) + Vector((0, 0, h * z))
-            bm.faces.new([bm.verts.new(q + t * x0 + Vector((0, 0, z0))) for x0, z0 in ((-0.12, 0), (0.12, 0), (0, 0.24))])
-        obs.append(new("Vents", bm, DARK()))
-    if not crown:
-        return obs
-    rt = r * 0.68; obs.append(cyl("Rim", (c[0], c[1], c[2] + h), rt + 0.10, 0.18, mat, 40, rt + 0.13, 2, 0.02)); n = 14
-    for i in range(n):
-        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
-        s = shurfa_row((c[0] + rt * math.cos(a0), c[1] + rt * math.sin(a0), 0), (c[0] + rt * math.cos(a1), c[1] + rt * math.sin(a1), 0), c[2] + h + 0.18, mat, 0.62, 0.55)
-        obs.append(s)
-    return obs
-
-
 def athel(c, h=4.5, seed=0, dead=True):
     """A dead tamarisk (أثل)."""
     r = np.random.default_rng(seed); cu = bpy.data.curves.new("Athel", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 1; cu.bevel_resolution = 2; cu.resolution_u = 4
@@ -643,7 +624,7 @@ def hijra(rows=None):
     N.house(-11, 23.6, -8.4, 26, H_ - 0.4, worn=0); N.bench((-10.45, 34.4), 2.4, math.pi / 2); N.bench((10.45, 30.5), 2.6, math.pi / 2); P.jar((-10.5, 36.2, -0.05), 0.9); P.jar((10.5, 34.6, -0.05), 1.0)
     for a, b in (((-11, 47), (-1.0, 47)), ((1.0, 47), (12, 47)), ((10, 23), (12, 24.5))):
         N.fence(a, b, H_ - 0.5, 0.08)
-    tower((8.0, 42.5, 0), 1.9, 9.5, crown=False); P.tower_stair((8.0, 42.5), 1.9, 9.5, 2.7)
+    N.marqab((8.0, 42.5))
     name_door(door((0, 47, 0), 1.75, 2.3, 0.0), "alley", (0, 47), 1.75, 0.0); box("W", (0, 47, 2.45), (2.2, 0.5, H_ - 2.95), MUD(), 0.28, 0.03, 0.04)
     well((-6.8, 41.5, 0))
     # The narrow alley to the sinkhole.

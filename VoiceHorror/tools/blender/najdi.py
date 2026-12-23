@@ -1,6 +1,7 @@
 """The mud houses of the Hijra: battered walls that rain has eaten at the foot, gypsum on the parapets, small shuttered
 windows, patches where the plaster fell off the bricks, rooms on the roofs and ceilings of palm ribs.
-    python najdi.py <out prefix> [views, e.g. 02]     renders a street of four houses for a quick look."""
+    python najdi.py <out prefix> [views, e.g. 02]     renders a street of four houses for a quick look;
+    views 4 and up show the watchtower."""
 import bpy, bmesh, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -129,6 +130,7 @@ def batter(z, h, foot):
 
 class Wall:
     """One wall as a single skin. Outside is to the right of a -> b."""
+    metre = 1.0                          # metres in one unit of "along"
 
     def __init__(self, a, b, h, doors=(), foot=0.10, trim=None, mat=None, base=0.0, bands=True, both=False, hollow=False):
         self.a, self.b = Vector((*a, 0)), Vector((*b, 0)); self.L = (self.b - self.a).length; self.d = (self.b - self.a) / self.L; self.out = Vector((self.d.y, -self.d.x, 0)); self.h, self.base, self.foot = h, base, foot
@@ -189,7 +191,7 @@ class Wall:
         n = self.out * side; p = self.a + self.d * x + Vector((0, 0, z + self.base)); hit = self.tree.ray_cast(p + n * 0.9, -n, 1.0)[0]
         return (hit if hit else p + n * (THICK / 2)) + n * off
 
-    def face_rz(self, side=1):
+    def face_rz(self, side=1, x=0):
         return self.rz if side > 0 else self.rz + math.pi      # local -Y then points out of the wall
 
     def free(self, x, half, taken=()):
@@ -197,7 +199,7 @@ class Wall:
 
     def decal(self, x0, x1, z0, z1, mat, uv, side=1, off=0.012, cell=0.24):
         """A picture laid over the bumps of the wall. uv = (u0, v0, u1, v1)."""
-        nx, nz = max(1, round((x1 - x0) / cell)), max(1, round((z1 - z0) / cell)); bm = bmesh.new(); l = bm.loops.layers.uv.new("UVMap"); G = [[(bm.verts.new(self.on(x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz, side, off)), (uv[0] + (uv[2] - uv[0]) * i / nx, uv[1] + (uv[3] - uv[1]) * j / nz)) for i in range(nx + 1)] for j in range(nz + 1)]
+        nx, nz = max(1, round((x1 - x0) * self.metre / cell)), max(1, round((z1 - z0) / cell)); bm = bmesh.new(); l = bm.loops.layers.uv.new("UVMap"); G = [[(bm.verts.new(self.on(x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz, side, off)), (uv[0] + (uv[2] - uv[0]) * i / nx, uv[1] + (uv[3] - uv[1]) * j / nz)) for i in range(nx + 1)] for j in range(nz + 1)]
         for j in range(nz):
             for i in range(nx):
                 q = (G[j][i], G[j][i + 1], G[j + 1][i + 1], G[j + 1][i]); f = bm.faces.new([v for v, _ in (q if side > 0 else q[::-1])]); f.smooth = True
@@ -208,7 +210,7 @@ class Wall:
 
 def put(o, w, x, z, side=1, off=0.0):
     """Move a piece modelled at the origin (face towards -Y) on to the wall."""
-    p = w.on(x, z, side, off); o.data.transform(Matrix.Translation(p) @ Matrix.Rotation(w.face_rz(side), 4, "Z")); o.data.update(); return o
+    p = w.on(x, z, side, off); o.data.transform(Matrix.Translation(p) @ Matrix.Rotation(w.face_rz(side, x), 4, "Z")); o.data.update(); return o
 
 
 def vent(w, x, z, s=0.11, side=1):
@@ -298,6 +300,145 @@ def patches(w, n, taken):
                 w.decal(x - ww / 2, x + ww / 2, z, z + hh, SPALL(), (uv[2], uv[1], uv[0], uv[3]) if f else uv); taken.append((x, ww / 2 + 0.2)); break
 
 
+# ---------------------------------------------------------------- المرقب
+
+def turn(c, r, a, z=0.0):
+    return Vector((c[0] + r * math.cos(a), c[1] + r * math.sin(a), z))
+
+
+def arc(name, c, r0, r1, a, b, z0, z1, mat, amp=0.0, cell=0.35, bevel=0.0):
+    """A solid slice of a ring."""
+    n = max(1, round((b - a) * r1 / cell)); bm = bmesh.new(); G = [[bm.verts.new(turn(c, r, a + (b - a) * i / n, z)) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))] for i in range(n + 1)]
+    for p, q in zip(G, G[1:]):
+        for k in range(4):
+            bm.faces.new((p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k]))
+    bm.faces.new(G[0][::-1]); bm.faces.new(G[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bevel:
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_face_angle(0) > 0.9], offset=bevel, segments=1, affect="EDGES")
+    o = new(name, bm, mat); return whole(W.rough(o, amp, 1.4, 3, 0.3 * amp) if amp else o)
+
+
+class Shell(Wall):
+    """A round, leaning wall. "Along" is the angle in radians; holes = [(angle, width, z0, z1)] go right through."""
+
+    def __init__(self, c, h, out, thick, holes=(), rings=(), base=0.0, tex=None, start=0.0, step=0.13, name="Tower"):
+        self.c, self.h, self.base, self.out_, self.thick, self.trim, self.metre = c, h, base, out, thick, True, out(0); T2 = 2 * math.pi; tex = tex or (lambda z: z / SPAN)
+        holes = [((a - start) % T2, w / 2 / out(z0), z0, z1) for a, w, z0, z1 in holes]
+        def fill(marks, d):
+            v = [marks[0]]
+            for e in marks[1:]:
+                if e - v[-1] > 1e-3:
+                    n = max(1, round((e - v[-1]) / d)); v += [v[-1] + (e - v[-1]) * (i + 1) / n for i in range(n)]
+            return v
+        xs = fill(sorted({0.0, T2} | {a + s * w for a, w, _, _ in holes for s in (-1, 1)}), step); band = [(z - 0.05, z + 0.05) for z in rings]
+        zs = fill(sorted({0.0, h - 0.05, h} | ({-0.3, 0.12, 0.30} if not base else set()) | {z for q in holes for z in q[2:]} | {z + o for p, q in band for z, o in ((p, -0.012), (p, 0), (q, 0), (q, 0.012))}), 0.36); zs = [z for z in zs if z <= h]
+        N = len(xs) - 1; bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); V = {}; near = lambda a, b: abs(a - b) < 2e-3
+        def at(s, i, j):
+            i %= N
+            if (s, i, j) not in V:
+                a, z = xs[i] + start, zs[j]; q = turn(c, out(z), a, z + base); w = noise.noise(q * 0.8 + Vector((9 * s, 0, 0))) * 0.045 + noise.noise(q * 2.6) * 0.014; r = out(max(0, z)) + w if s > 0 else out(max(0, z)) - thick(max(0, z)) + w * 0.4
+                if s > 0 and not base and z < 0.31:
+                    r -= (0.31 - max(0, z)) * 0.16 * (1 + 1.6 * noise.noise(q * 1.6))
+                if s > 0 and any(p - 2e-3 < z < q_ + 2e-3 for p, q_ in band):
+                    r += 0.05
+                V[s, i, j] = bm.verts.new(turn(c, r, a, z + base))
+            return V[s, i, j]
+        cell = lambda i, j: 0 <= j < len(zs) - 1 and not any(a - w - 1e-4 < xs[i % N] and xs[i % N + 1] < a + w + 1e-4 and z0 - 1e-4 < zs[j] and zs[j + 1] < z1 + 1e-4 for a, w, z0, z1 in holes)
+        def face(k, m=0, sharp=False):
+            f = bm.faces.new([at(*p) for p in k]); f.smooth = not sharp; f.material_index = m
+            for l, (s, i, j) in zip(f.loops, k):     # wrapped round the tower; every storey starts its own stretch of the picture
+                l[uv].uv = (xs[i] / T2 * (8 if m == 1 else 4) + (0 if not sharp or s > 0 else 0.13), zs[j] / 2 if m == 1 else tex((zs[k[0][2]] + zs[k[2][2]]) / 2)[0] + zs[j] / SPAN)
+        for i in range(N):
+            for j in range(len(zs) - 1):
+                if not cell(i, j):
+                    continue
+                white = any(near(zs[j], p) and near(zs[j + 1], q) for p, q in band); face(((1, i, j), (1, i + 1, j), (1, i + 1, j + 1), (1, i, j + 1)), int(white)); face(((-1, i + 1, j), (-1, i, j), (-1, i, j + 1), (-1, i + 1, j + 1)), 2)
+                if not cell(i, j + 1):
+                    face(((1, i, j + 1), (1, i + 1, j + 1), (-1, i + 1, j + 1), (-1, i, j + 1)), 0, True)
+                if j and not cell(i, j - 1):
+                    face(((1, i + 1, j), (1, i, j), (-1, i, j), (-1, i + 1, j)), 0, True)
+                if not cell(i - 1, j):
+                    face(((-1, i, j), (1, i, j), (1, i, j + 1), (-1, i, j + 1)), 0, True)
+                if not cell(i + 1, j):
+                    face(((1, i + 1, j), (-1, i + 1, j), (-1, i + 1, j + 1), (1, i + 1, j + 1)), 0, True)
+        for e in bm.edges:
+            if len(e.link_faces) == 2 and e.link_faces[0].material_index != e.link_faces[1].material_index:
+                e.smooth = False
+        self.o = whole(new(name, bm, HMUD())); me = self.o.data; me.materials.append(JUSS()); me.materials.append(HMUD()); self.o["own_uv"] = 1; self.tree = BVHTree.FromPolygons([v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+
+    def on(self, x, z, side=1, off=0.0):
+        n = turn((0, 0), 1, x) * side; r = self.out_(max(0, z)) - (0 if side > 0 else self.thick(max(0, z))); p = turn(self.c, r, x, z + self.base); hit = self.tree.ray_cast(p + n * 0.3, -n, 0.6)[0]
+        return (hit if hit else p) + n * off
+
+    def face_rz(self, side=1, x=0):
+        return x + math.pi / 2 * side
+
+    def bend(self, o, x):
+        """Wraps a piece modelled flat (face towards -Y, foot at z = 0) round the tower, lean and all."""
+        for v in o.data.vertices:
+            z = v.co.z; v.co = turn(self.c, self.out_(max(0, z)) - v.co.y, x + v.co.x / self.out_(max(0, z)), z + self.base)
+        o.data.update(); return o
+
+
+def marqab(c, h=9.5, deck=2.7):
+    """The watchtower. The way up is inside: a low door the villagers walled shut, a stair in the dark with slits to
+    look out of, and a hatch in the deck beside Saad. The stair takes 1.45 turns and arrives at the angle a1."""
+    a0 = math.radians(200); a1 = a0 + 1.45 * 2 * math.pi; out = lambda z: 2.28 + 0.67 * (1 - min(1, z / h)) ** 1.25; thick = lambda z: 0.60 - 0.18 * z / h; n = 54; s0 = a0 + 0.27; top = h + 0.02
+    rise = lambda a: top * (a - s0) / (a1 - s0); slits = [(a0 + d, rise(a0 + d) + 1.0) for d in (1.15, 2.5, 3.9, 5.3, 6.9)]; rings = (2.95, 5.75, 8.12)
+    tex = lambda z: (0 if z < 2.95 else 0.27 - 2.95 / SPAN if z < 5.75 else 0.93 - h / SPAN,)
+    s = Shell(c, h - 0.24, out, thick, [(a0, 1.24, 0.0, 2.04)] + [(a, 0.17, z, z + 0.66) for a, z in slits], rings, 0.0, tex, a0 - math.pi)
+    # Round the door and the slits.
+    q = [box("Trim", (k * 0.76, -0.01, -0.1), (0.25, 0.09, 2.36), JUSS(), 0.4, 0.012, 0.012, smooth=False) for k in (-1, 1)] + [box("Trim", (0, -0.02, 2.24), (1.92, 0.11, 0.17), JUSS(), 0.2, 0.012, 0.014, smooth=False), box("Trim", (0, 0.16, 1.98), (1.55, 0.42, 0.13), WOOD(), 0.2, 0.006, 0.02)]
+    for o in q:
+        whole(s.bend(o, a0))
+    for a, z in slits:
+        for o in [box("Trim", (k * 0.135, 0, z - 0.08), (0.10, 0.08, 0.82), JUSS(), 0, 0.006, 0.015) for k in (-1, 1)] + [box("Trim", (0, -0.01, z + 0.68), (0.44, 0.10, 0.10), JUSS(), 0, 0.006, 0.015)]:
+            whole(s.bend(o, a))
+        vent(s, a, z + 0.92, 0.075)
+    for z, m, big in ((2.42, 0, 0.0), (3.20, 18, 0.11), (6.00, 16, 0.11), (7.72, 20, 0.085)):
+        for k in range(m):
+            a = a0 + 2 * math.pi * k / m
+            if all(abs((a - b + math.pi) % (2 * math.pi) - math.pi) > 0.24 or not z - 0.95 < y < z + 0.35 for b, y in slits):
+                vent(s, a, z, big)
+    for k in range(5):
+        vent(s, a0 + (k - 2) * 0.10, 2.50, 0.075)
+    s.decal(a0 - math.pi, a0 + math.pi, 8.26, 8.56, FRIEZE(), (0, 0, 12, 1), 1, 0.014, 0.3)
+    for d, z, k, w in ((0.95, 0.0, 1, 1.7), (-1.05, 3.65, 2, 1.7), (2.95, 0.0, 3, 1.9), (1.75, 4.05, 0, 1.5), (-0.35, 6.35, 2, 1.3), (4.1, 6.4, 0, 1.4)):
+        u, v = (k % 2) * 0.5, 0.5 - (k // 2) * 0.5; e = 0.004; s.decal(a0 + d - w / 2 / out(z), a0 + d + w / 2 / out(z), z, z + w * 0.72, SPALL(), (u + e, v + e, u + 0.5 - e, v + 0.5 - e))
+    # The stair: solid mud as far as a man can stoop, then slabs hung between the newel and the wall.
+    for i in range(n):
+        a, b = s0 + (a1 - s0) * i / n, s0 + (a1 - s0) * (i + 1) / n; z = top * (i + 1) / n; arc("Stair", c, 0.60, out(z) - thick(z) + 0.07, a, b + 0.015, -0.2 if z < 2.4 else z - 0.42, z, MUD(), 0.010, 0.30, 0.018)
+    whole(cyl("TowerNewel", (*c, -0.3), 0.70, h + 0.1, MUD(), 26, 0.67, 16, 0.03))
+    # The deck on its ring of logs, open over the last of the stair.
+    hatch = a1 - (a1 - s0) * 2.95 / top; T2 = 2 * math.pi; z = h - 0.22
+    arc("Deck", c, 0.02, 0.68, 0, T2, z, top, MUD(), 0, 0.2); arc("Deck", c, 0.67, 1.91, a1, hatch + T2, z, top, MUD(), 0); arc("Deck", c, 1.90, deck, 0, T2, z, top, MUD(), 0); new_ = arc("TrimCeiling", c, 0.6, 1.95, a1, hatch + T2, z - 0.02, z - 0.008, RIBS())
+    for k in range(18):
+        a = T2 * k / 18; solid = (a - a1) % T2 < hatch + T2 - a1 - 0.3; r = 0.3 if solid else 1.86; whole(cyl("Beam2", turn(c, r, a, h - 0.31), 0.075, deck + 0.24 - r, WOOD(), 9, 0.065, 5, 0.015, axis=(math.cos(a), math.sin(a), 0)))
+    arc("Parapet", c, 1.90, 2.05, hatch - 0.05, a1 - 0.06, h, h + 0.42, MUD(), 0.012, 0.3, 0.03); arc("Parapet", c, 0.65, 2.05, hatch - 0.07, hatch, h, h + 0.42, MUD(), 0.012, 0.3, 0.03)
+    par = Shell(c, 0.86, lambda z: deck - 0.02 - 0.05 * z, lambda z: 0.25, [(a0 + 0.42 + T2 * k / 9, 0.16, 0.34, 0.60) for k in range(9)], (0.74,), h, lambda z: (0.55,), a0 - math.pi, 0.125, "Parapet"); N = 26
+    for k in range(N):
+        if abs(((k + 0.5) / N * T2 - a0 + math.pi) % T2 - math.pi) > 0.20:
+            crown(turn(c, deck - 0.18, T2 * k / N)[:2], turn(c, deck - 0.18, T2 * (k + 1) / N)[:2], h + 0.84, True)
+    # طرمة: a box hung over the door, for stones and for looking straight down.
+    m, t = turn(c, deck + 0.20, a0), Vector((-math.sin(a0), math.cos(a0), 0)); w = Wall((m - t * 0.62)[:2], (m + t * 0.62)[:2], 1.55, (), 0.0, True, MUD(), h - 0.42, bands=False)
+    box("Trim", (m.x, m.y, h - 0.47), (0.66, 1.36, 0.07), WOOD(), 0, 0.004, 0.01, a0); crown((m - t * 0.62)[:2], (m + t * 0.62)[:2], h + 1.12, True); whole(put(box("Trim", (0, 0, 0), (1.32, 0.07, 0.10), JUSS(), 0.3, 0.008, 0.015), w, 0.62, 1.22))
+    [vent(w, 0.62 + (k - 1) * 0.34, 0.62, 0.10) for k in range(3)]; [vent(w, 0.62 + (k - 0.5) * 0.34, 0.95, 0.075) for k in range(2)]
+    for k in (-0.45, 0.45):
+        p, e = turn(c, 2.22, a0, h - 1.25) + t * k, turn(c, deck + 0.42, a0, h - 0.50) + t * k; whole(cyl("Beam2", p, 0.055, (e - p).length, WOOD(), 8, axis=tuple(e - p)))
+    # What the caller left behind: his mat, a jar, a lantern on the way up, and a stroke on the wall for every night.
+    whole(box("Rug", turn(c, 1.75, a1 + 0.85, top), (1.30, 0.80, 0.02), W._get("wool0", lambda: W._sadu((0.28, 0.025, 0.02), 0)), 0.3, 0.004, 0.008)); import places as P; P.jar(turn(c, 2.08, a1 + 2.3, top), 0.8)
+    a = a0 + 3.25; q = s.on(a, rise(a) + 1.35, -1); d = turn((0, 0), 1, a); whole(box("Trim", q - d * 0.10, (0.24, 0.30, 0.04), WOOD(), 0, 0.004, 0.008, a)); W.lantern(tuple(q - d * 0.12 + Vector((0, 0, 0.042))), 34)
+    for i in range(95):
+        g, k = divmod(i, 5); a = a0 + 0.75 + g * 0.40 + (k * 0.032 if k < 4 else 0.048); z = rise(a0 + 0.75 + g * 0.40) + 1.25 + R.uniform(-0.02, 0.02)
+        if all(abs((a - b + math.pi) % T2 - math.pi) > 0.12 or abs(z - y - 0.3) > 0.7 for b, y in slits):
+            o = box("Mark", (0, 0, 0 if k < 4 else 0.08), (0.013, 0.006, 0.19) if k < 4 else (0.17, 0.006, 0.013), P.coal(), 0, 0, 0); put(o, s, a, z, -1, 0.009)
+    arc("Mastaba", c, 2.80, 3.36, a0 + 0.42, a0 + 1.05, -0.1, 0.44, MUD(), 0.02, 0.3, 0.05); W.ground("TowerFloor", (3.6, 3.6), 0.6, lambda x, y: 0.12 if math.hypot(x - c[0], y - c[1]) < 2.5 else -0.4, MUD(), c)
+    # The mud that closes the door until he has no other names left to call.
+    q = [box("Seal", turn(c, 2.66 + 0.03 * math.sin(j * 5 + k), a0 + (k - 1 + (0.25 if j % 2 else -0.1)) * 0.155, j * 0.338), (0.44, 0.44, 0.345), MUD(), 0.15, 0.03, 0.05, a0) for j in range(6) for k in range(3)]; join(q, "Seal").name = "KEEP_OC_SEAL_tower"
+    M_ = W.marker; M_("DOOR_tower", turn(c, 3.6, a0, 0.05), a0 + math.pi / 2); M_("TOWER_top", turn(c, 1.0, a1, h + 0.05), a1 + math.pi * 1.5); M_("CREATURE_munadi", turn(c, 1.25, a1 + math.pi, h + 0.03), a1 + math.pi * 1.5); M_("TAPE_08", turn(c, 1.7, a1 + 1.7, h + 0.05))
+    W.bound(*[turn(c, deck + 0.02, b)[:2] for b in np.linspace(0, T2, 25)], h=h + 2.6, z0=h - 0.3); return s
+
+
 # ---------------------------------------------------------------- Whole houses
 
 def house(x0, y0, x1, y1, h, doors=(), trim=False, foot=0.10, front="", inside=False, upper=None, worn=1):
@@ -364,9 +505,15 @@ def street():
 
 if __name__ == "__main__":
     import human as H, scene as S
-    H.reset(); S.setup(860, 480, 12); street(); HMUD().node_tree.nodes["Low"].outputs[0].default_value = 0; sc = bpy.context.scene; cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); C.link(cam); cam.data.lens = 22; sc.camera = cam; sc.view_settings.exposure = 0.6
-    lamp = S.light("POINT", (0, 0, 2), (0, 0, 0), 420, (1.0, 0.80, 0.58), 0.1); lamp = lamp or [o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "POINT"][-1]
-    for i, (a, b) in enumerate((((0, -4, 1.65), (-2.5, 6, 2.0)), ((0.9, 17.5, 1.65), (-1.8, 11, 1.8)), ((-0.9, 9.5, 1.65), (1.6, 14.5, 2.2)), ((-3.5, 14, 1.65), (-8, 21, 1.9)))):
-        if len(sys.argv) > 2 and str(i) not in sys.argv[2]:
+    want = sys.argv[2] if len(sys.argv) > 2 else "0123"; H.reset(); S.setup(860, 480, 12)
+    if min(want) < "4":
+        street()
+    else:
+        W.ground("Sand", (30, 30), 0.6, lambda x, y: noise.noise(Vector((x * 0.8, y * 0.8, 2))) * 0.05, W.sand("SandHijra"), (0, 0)); marqab((0, 0)); W.night(0.06, 1.7, (-0.55, 0.5, -0.62)); bpy.data.objects.remove(bpy.data.objects["KEEP_OC_SEAL_tower"])
+    HMUD().node_tree.nodes["Low"].outputs[0].default_value = 0; sc = bpy.context.scene; cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); C.link(cam); cam.data.lens = 22; sc.camera = cam; sc.view_settings.exposure = 0.6
+    S.light("POINT", (0, 0, 2), (0, 0, 0), 420, (1.0, 0.80, 0.58), 0.1); lamp = [o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "POINT"][-1]
+    for i, (a, b) in enumerate((((0, -4, 1.65), (-2.5, 6, 2.0)), ((0.9, 17.5, 1.65), (-1.8, 11, 1.8)), ((-0.9, 9.5, 1.65), (1.6, 14.5, 2.2)), ((-3.5, 14, 1.65), (-8, 21, 1.9)),
+                                ((-10, -6, 1.65), (0, 0, 5.4)), ((-5.6, -1.2, 1.65), (0, 0, 2.6)), ((-1.75, -0.6, 1.7), (0.2, -2.6, 2.6)), ((1.9, 1.0, 11.2), (-1.2, -0.6, 9.6)), ((0.2, 1.5, 5.2), (-2.2, 0.6, 5.9)))):
+        if str(i) not in want:
             continue
-        cam.location = a; cam.rotation_euler = (Vector(b) - Vector(a)).to_track_quat("-Z", "Y").to_euler(); lamp.location = Vector(a) + Vector((0.3, 0, 0.4)); sc.render.filepath = f"{sys.argv[1]}{i}.png"; bpy.ops.render.render(write_still=True)
+        cam.location = a; cam.rotation_euler = (Vector(b) - Vector(a)).to_track_quat("-Z", "Y").to_euler(); lamp.location = Vector(a) + Vector((0.3, 0, 0.4)); lamp.data.energy = 420 if i < 4 else (900, 420, 60, 200, 60)[i - 4]; sc.render.filepath = f"{sys.argv[1]}{i}.png"; bpy.ops.render.render(write_still=True)
