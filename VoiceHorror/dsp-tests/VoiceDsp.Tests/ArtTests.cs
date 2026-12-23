@@ -128,19 +128,5 @@ namespace VoiceHorror.Dsp.Tests
             Assert.True((hand - head).Length < 0.32f, "the nahham's hand should be cupped near his head");
             Assert.True(hand.x > head.x, "right hand on the right side");
         }
-
-        [Fact]
-        public void FirstPersonHands_AreInsideTheView()
-        {
-            var pose = Blueprints.Create(Blueprints.ReemArms).RestPose();
-            foreach (var hand in new[] { "HandL", "HandR" })
-            {
-                V3 p = pose[hand].pos;
-                // 70° vertical FOV at 16:9: |y| < z·tan(35°) and |x| < z·tan(51°).
-                Assert.True(p.z > 0.15f, hand + " in front of the camera");
-                Assert.True(Math.Abs(p.y) < p.z * Math.Tan(35 * Math.PI / 180), $"{hand} vertically visible ({p})");
-                Assert.True(Math.Abs(p.x) < p.z * Math.Tan(51 * Math.PI / 180), $"{hand} horizontally visible ({p})");
-            }
-        }
     }
 }

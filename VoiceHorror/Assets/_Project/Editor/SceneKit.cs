@@ -247,7 +247,7 @@ namespace VoiceHorror.EditorTools
             camGo.AddComponent<CameraFx>();
             var rig = camGo.AddComponent<FirstPersonRig>();
             rig.palette = new CharacterPalette { skin = PlayerSkin, cloth = ThobeWhite, dark = CreatureDark, glow = LanternGlass, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
-            rig.flameMaterial = CharGlow;
+            rig.arms = ArtKit.Arms(camGo.transform, LanternGlass, CharGlow, out rig.lantern);
 
             var pc = go.AddComponent<PlayerController>();
             pc.cameraPivot = head;

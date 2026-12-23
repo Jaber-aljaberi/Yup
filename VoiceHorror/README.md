@@ -53,6 +53,7 @@
 | وضحى (السعلوّة) | `Siluwa` | نفس الحركات، والركض على أربع |
 | سعد المنادي | `Munadi` | نفس الحركات |
 | جار الله | `Jarallah` | سكون، هز راس، رفض، وكرتونة بيده |
+| يدين نايف وفانوسه | `NayefArms` و`NayefLantern` | مسكة لكل غرض (الفانوس، المشعاب، الطار، اليد الفاضية) ومسكة للغناء، والفانوس يتمرجح مع الحركة |
 | المحطة، الهجرة، النخل، المسارب، الدحل | `Station` و`Hijra` و`Nakhl` و`Masarib` و`Dahl` | مع نقاط اللعب والإضاءة جاهزة |
 
 الملفات في `Assets/_Project/Art`. **ما تحتاج تضبط شي بيدك:** `Editor/ArtImport.cs` يضبط الاستيراد، و`Editor/ArtKit.cs` يسوي الخامات (Built-in أو URP).
@@ -64,6 +65,8 @@
 ```bash
 bash tools/blender/fetch_assets.sh ~/voicehorror-art
 ```
+
+يدين نايف من `hands.py`: `python hands.py preview <مجلد>` يصوّرها من عين اللاعب، و`python hands.py export Assets/_Project/Art/Characters` يصدّرها.
 
 **المصادر:** شبكة الجسم الأساسية من MakeHuman (رخصة CC0)، وخط لوحة البقالة Lalezar وخط الكرتونة Aref Ruqaa (رخصة OFL). الباقي كله (الملابس، الوجوه، المباني، الخامات) مصنوع للمشروع.
 
@@ -158,7 +161,7 @@ cd VoiceHorror/dsp-tests && dotnet test
 VoiceHorror/
   Assets/
     VoiceDsp/                 # C# نقية بدون UnityEngine (asmdef: noEngineReferences)
-    VoiceArt/                 # يدين اللاعب والأدوات، وشخصيات بديلة لو نقصت الموديلات (C# نقية)
+    VoiceArt/                 # المشعاب والطار، وشخصيات بديلة لو نقصت الموديلات (C# نقية)
     _Project/
       Art/{Characters,Worlds}   # الموديلات والصور (FBX + JPG/PNG + JSON)
       Scripts/{Core,Audio,Art,Config,Persistence,UI,Gameplay/{Noise,Weapons,Creatures,Player,Puzzles,World}}

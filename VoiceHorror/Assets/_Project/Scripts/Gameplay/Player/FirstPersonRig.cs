@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using VoiceHorror.Art;
 using VoiceHorror.Audio;
@@ -12,25 +13,47 @@ namespace VoiceHorror.Gameplay.Player
 {
     /// <summary>
     /// Nayef's arms in first person: the lantern in the left hand, the selected relic in the right.
-    /// Everything moves with the player: walk bob, mouse sway, fearful trembling with threat,
-    /// the lantern breathing with the live voice level, and a gesture per weapon while singing
-    /// (shell to the lips, drum raised, open palm for the Breath).
+    /// The model (tools/blender/hands.py) has one still pose per grip; this blends between them per arm and adds
+    /// what moves with the player: walk bob, mouse sway, fearful trembling with threat, the lantern swinging and
+    /// breathing with the live voice level, and a gesture per weapon while singing (the stick raised, the drum
+    /// raised, a hand cupped to the mouth for the Word).
     /// </summary>
     [DefaultExecutionOrder(150)]
     public sealed class FirstPersonRig : MonoBehaviour
     {
         public CharacterPalette palette = new CharacterPalette();
+        [Tooltip("NayefArms model under the camera: origin at the eye, facing +Z.")]
+        public Transform arms;
+        [Tooltip("NayefLantern model: origin where the fingers hold the bail. Has a child named Flame.")]
+        public Transform lantern;
         public Light lanternLight;
-        [Tooltip("The burning wick inside the lantern's glass.")]
-        public Material flameMaterial;
         /// <summary>What the dark leaves of the lantern (1 = all of it; the passages set this).</summary>
         public static float LanternScale = 1f;
         public float lanternIntensity = 1.4f;
 
-        ProceduralCharacter _arms, _lantern, _stick, _drum;
-        Transform _armL, _armR, _flame;
-        Vector3 _restL, _restR;
-        Quaternion _restRotL, _restRotR;
+        /// <summary>One arm: its bones, the pose they are in and the socket of the bar the hand closes on.</summary>
+        sealed class Arm
+        {
+            public Transform[] bones;           // the forearm first, then wrist and fingers
+            public Vector3[] pos;
+            public Quaternion[] rot;
+            public Transform grip, up, fwd;
+        }
+
+        sealed class Pose
+        {
+            public Vector3[] pos;
+            public Quaternion[] rot;
+        }
+
+        readonly Dictionary<string, Pose> _poses = new Dictionary<string, Pose>();
+        Arm _left, _right;
+        Transform _propR, _flame;
+        Vector3 _flameScale;
+        ProceduralCharacter _stick, _drum;
+        string _held;
+        float _switch = 1f;
+        Vector2 _swing, _swingVel;
         Light _relicLight;
         WeaponController _weapons;
         PlayerController _player;
@@ -45,25 +68,25 @@ namespace VoiceHorror.Gameplay.Player
             _weapons = GetComponentInParent<WeaponController>();
             _health = GetComponentInParent<PlayerHealth>();
 
-            _arms = Spawn(transform, Blueprints.ReemArms, "Arms");
-            _armL = _arms.Role("armL");
-            _armR = _arms.Role("armR");
-            _restL = _armL.localPosition; _restR = _armR.localPosition;
-            _restRotL = _armL.localRotation; _restRotR = _armR.localRotation;
+            if (arms == null || lantern == null) { enabled = false; return; }
 
-            _lantern = Spawn(_arms.Role("propL"), Blueprints.PropLantern, "Lantern");
-            var flame = _lantern.Role("flame");
-            if (flame != null && flameMaterial != null)
+            _left = FindArm("L");
+            _right = FindArm("R");
+            var anim = arms.GetComponentInChildren<Animation>(true);
+            foreach (AnimationState s in anim)
             {
-                _flame = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform;
-                _flame.name = "Wick";
-                Destroy(_flame.GetComponent<Collider>());
-                var fr = _flame.GetComponent<MeshRenderer>();
-                fr.sharedMaterial = flameMaterial;
-                fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                _flame.gameObject.layer = gameObject.layer;
-                _flame.SetParent(flame, false);
+                s.clip.SampleAnimation(anim.gameObject, 0f);
+                var arm = s.name.StartsWith("L_") ? _left : _right;
+                var p = new Pose { pos = new Vector3[arm.bones.Length], rot = new Quaternion[arm.bones.Length] };
+                for (int i = 0; i < arm.bones.Length; i++) { p.pos[i] = arm.bones[i].localPosition; p.rot[i] = arm.bones[i].localRotation; }
+                _poses[s.name] = p;
             }
+            anim.enabled = false;
+            Blend(_left, "L_Lantern", 1f);
+            Blend(_right, "R_Open", 1f);
+
+            _flame = Find(lantern, "Flame");
+            _flameScale = _flame.localScale;
             if (lanternLight == null)
             {
                 var lg = new GameObject("Lantern Light");
@@ -73,24 +96,63 @@ namespace VoiceHorror.Gameplay.Player
                 lanternLight.color = new Color(1f, 0.72f, 0.42f);
                 lanternLight.shadows = LightShadows.None;
             }
-            lanternLight.transform.SetParent(flame != null ? flame : _lantern.transform, false);
-            lanternLight.transform.localPosition = Vector3.zero;
+            lanternLight.transform.SetParent(lantern, false);
+            lanternLight.transform.position = _flame.GetComponent<Renderer>().bounds.center;
 
-            var propR = _arms.Role("propR");
-            _stick = Spawn(propR, Blueprints.PropStick, "Camel stick");
-            _stick.transform.localRotation = Quaternion.Euler(20f, 0f, -12f);
-            _drum = Spawn(propR, Blueprints.PropDrum, "Drum");
-            // Held low and small enough that the crosshair and the way ahead stay in sight.
-            _drum.transform.localRotation = Quaternion.Euler(70f, 0f, -10f);
-            _drum.transform.localPosition = new Vector3(0.07f, -0.03f, 0.06f);
+            // The right hand's socket: +Y along the held bar (thumb side), +Z along the hand, -X out of the palm.
+            _propR = new GameObject("Held").transform;
+            _propR.SetParent(transform, false);
+            _stick = Spawn(_propR, Blueprints.PropStick, "Camel stick");
+            _drum = Spawn(_propR, Blueprints.PropDrum, "Drum");
+            // The rim sits in the hand; small enough that the crosshair and the way ahead stay in sight.
+            _drum.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            _drum.transform.localPosition = new Vector3(-0.112f, 0f, -0.022f);
             _drum.transform.localScale = Vector3.one * 0.55f;
             var rl = new GameObject("Relic Light");
-            rl.transform.SetParent(propR, false);
+            rl.transform.SetParent(_propR, false);
             _relicLight = rl.AddComponent<Light>();
             _relicLight.type = LightType.Point;
             _relicLight.range = 3f;
             _relicLight.intensity = 0f;
             _relicLight.shadows = LightShadows.None;
+        }
+
+        Arm FindArm(string side)
+        {
+            var root = Find(arms, "lowerarm01." + side);
+            var list = new List<Transform>();
+            foreach (var b in root.GetComponentsInChildren<Transform>(true)) if (!b.name.StartsWith("grip")) list.Add(b);
+            return new Arm
+            {
+                bones = list.ToArray(), pos = new Vector3[list.Count], rot = new Quaternion[list.Count],
+                grip = Find(root, "grip." + side), up = Find(root, "grip_up." + side), fwd = Find(root, "grip_fwd." + side)
+            };
+        }
+
+        static Transform Find(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            throw new System.InvalidOperationException($"'{name}' is missing from {root.name}. Re-export it with tools/blender/hands.py.");
+        }
+
+        /// <summary>Moves an arm's pose part of the way (k) to a named one.</summary>
+        void Blend(Arm a, string name, float k)
+        {
+            var p = _poses[name];
+            for (int i = 0; i < a.bones.Length; i++)
+            {
+                a.pos[i] = k >= 1f ? p.pos[i] : Vector3.Lerp(a.pos[i], p.pos[i], k);
+                a.rot[i] = k >= 1f ? p.rot[i] : Quaternion.Slerp(a.rot[i], p.rot[i], k);
+            }
+        }
+
+        /// <summary>Writes the pose to the bones, then shifts and turns the whole arm in view space about its elbow.</summary>
+        void Apply(Arm a, Vector3 offset, Quaternion turn)
+        {
+            for (int i = 0; i < a.bones.Length; i++) { a.bones[i].localPosition = a.pos[i]; a.bones[i].localRotation = a.rot[i]; }
+            var root = a.bones[0];
+            root.position += transform.TransformVector(offset);
+            root.rotation = transform.rotation * turn * Quaternion.Inverse(transform.rotation) * root.rotation;
         }
 
         ProceduralCharacter Spawn(Transform parent, string id, string name)
@@ -110,7 +172,7 @@ namespace VoiceHorror.Gameplay.Player
 
         void LateUpdate()
         {
-            if (_armL == null) return;
+            if (_left == null) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             float t = Time.time;
@@ -120,8 +182,13 @@ namespace VoiceHorror.Gameplay.Player
 
             // --- Which relic is in the right hand.
             string relic = _weapons != null && _weapons.Selected != null && _weapons.Selected.unlocked ? _weapons.Selected.def.id : "";
-            _stick.gameObject.SetActive(relic == "w_sadafa");
-            _drum.gameObject.SetActive(relic == "w_tar");
+            // Changing it takes the hand down out of sight and brings it back holding the other one.
+            if (_held == null) _held = relic;
+            _switch = Mathf.MoveTowards(_switch, relic == _held ? 1f : 0f, dt * 5f);
+            bool swapped = _switch <= 0f && relic != _held;
+            if (swapped) _held = relic;
+            _stick.gameObject.SetActive(_held == "w_sadafa");
+            _drum.gameObject.SetActive(_held == "w_tar");
             Color relicColor = _weapons?.Selected?.def != null ? _weapons.Selected.def.color : Color.white;
 
             // --- Targets.
@@ -158,27 +225,38 @@ namespace VoiceHorror.Gameplay.Player
                            + Vector3.down * (_hidden * 0.3f + _dead * 0.5f + hurt * 0.04f);
 
             // --- Left hand: lantern held steady-ish, lifted slightly while singing to light the face.
-            _armL.localPosition = _restL + common * 0.8f + new Vector3(0f, 0.03f * _perform, 0f);
-            _armL.localRotation = _restRotL * Quaternion.Euler(-6f * _perform + _sway.y * 200f, _sway.x * 150f, 0f);
+            float ease = 1f - Mathf.Exp(-dt * 9f);
+            Blend(_left, _perform > 0.5f ? "L_Raise" : "L_Lantern", ease);
+            Apply(_left, common * 0.8f, Quaternion.Euler(_sway.y * 200f, _sway.x * 150f, 0f));
 
-            // --- Right hand: the gesture for the selected relic.
-            Vector3 gesturePos;
-            Vector3 gestureRot;
-            if (relic == "w_sadafa") { gesturePos = new Vector3(-0.14f, 0.2f, -0.04f); gestureRot = new Vector3(-28f, 22f, 0f); }     // the stick raised, singing over it
-            else if (relic == "w_tar") { gesturePos = new Vector3(-0.16f, 0.14f, 0.06f); gestureRot = new Vector3(-20f, 30f, -25f); } // drum raised before the face
-            else { gesturePos = new Vector3(-0.12f, 0.19f, 0.02f); gestureRot = new Vector3(-35f, 15f, 0f); }                          // open palm before the mouth
-            float drumBeat = relic == "w_tar" ? Mathf.Abs(Mathf.Sin(t * 7f)) * 0.012f * _perform * (0.3f + voice) : 0f;
+            // --- Right hand: the grip of what it holds, raised while singing.
+            bool up = _perform > 0.5f;
+            string pose = _held == "w_sadafa" ? (up ? "R_StickSing" : "R_Stick")
+                        : _held == "w_tar" ? (up ? "R_DrumSing" : "R_Drum")
+                        : up ? "R_Call" : "R_Open"; // a hand cupped to the mouth carries the Word
+            Blend(_right, pose, swapped ? 1f : ease);
+            float beat = _held == "w_tar" ? Mathf.Abs(Mathf.Sin(t * 7f)) * _perform * (0.3f + voice) : 0f;
             float strike = _punch * (_lastWasSuccess ? 1f : -0.6f);
-            _armR.localPosition = _restR + common + gesturePos * _perform
-                                + new Vector3(0f, -0.06f * _lower + drumBeat, 0.09f * Mathf.Max(0f, strike) - 0.03f * Mathf.Max(0f, -strike));
-            _armR.localRotation = _restRotR * Quaternion.Euler(gestureRot * _perform + new Vector3(-12f * strike + 10f * _lower + _sway.y * 220f, _sway.x * 160f, 0f));
+            Apply(_right, common + new Vector3(0f, -0.06f * _lower - 0.35f * (1f - _switch) + 0.012f * beat, 0.09f * Mathf.Max(0f, strike) - 0.03f * Mathf.Max(0f, -strike)),
+                  Quaternion.Euler(-12f * strike + 10f * _lower - 5f * beat + _sway.y * 220f, _sway.x * 160f, 0f));
+
+            Vector3 along = _right.up.position - _right.grip.position, ahead = _right.fwd.position - _right.grip.position;
+            _propR.SetPositionAndRotation(_right.grip.position, Quaternion.LookRotation(ahead, along));
+
+            // --- The lantern hangs from the fingers and swings behind every movement.
+            Vector2 pull = new Vector2(_sway.x * 700f + bob.x * 260f, _sway.y * 500f + (speed > 0.1f ? 3f : 0f));
+            _swingVel += ((pull - _swing) * 60f - _swingVel * 5f) * Mathf.Min(dt, 0.033f);
+            _swing = Vector2.ClampMagnitude(_swing + _swingVel * Mathf.Min(dt, 0.033f), 28f);
+            Vector3 bail = transform.InverseTransformDirection(_left.up.position - _left.grip.position);
+            float yaw = Mathf.Atan2(-bail.z, bail.x) * Mathf.Rad2Deg;
+            lantern.SetPositionAndRotation(_left.grip.position, transform.rotation * Quaternion.Euler(_swing.y, 0f, _swing.x) * Quaternion.Euler(0f, yaw, 0f));
 
             // --- Lights: the lantern breathes with your voice; the relic glows as you sing.
             if (lanternLight != null)
             {
                 float flicker = 0.9f + 0.1f * Mathf.PerlinNoise(t * 6f, 0.3f);
                 lanternLight.intensity = LanternScale * lanternIntensity * flicker * (1f + voice * 0.6f) * (1f - _hidden * 0.7f) * (1f - _dead);
-                if (_flame != null) _flame.localScale = new Vector3(0.02f, 0.052f * flicker * (1f + voice * 0.5f), 0.02f) * (1f - _dead);
+                _flame.localScale = _flameScale * (flicker * (1f + voice * 0.25f) * (1f - _dead));
             }
             if (_relicLight != null)
             {

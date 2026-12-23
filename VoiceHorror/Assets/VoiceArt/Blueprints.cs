@@ -15,13 +15,11 @@ namespace VoiceHorror.Art
         public const string Summah = "summah";
         public const string Nahham = "nahham";
         public const string Mubarak = "mubarak";
-        public const string ReemArms = "reem_arms";
-        public const string PropLantern = "prop_lantern";
         public const string PropShell = "prop_shell";
         public const string PropStick = "prop_stick";
         public const string PropDrum = "prop_drum";
 
-        public static readonly string[] All = { Maskut, Siluwa, BuDaryah, Summah, Nahham, Mubarak, ReemArms, PropLantern, PropShell, PropStick, PropDrum };
+        public static readonly string[] All = { Maskut, Siluwa, BuDaryah, Summah, Nahham, Mubarak, PropShell, PropStick, PropDrum };
 
         public static Blueprint Create(string id, int seed = 1)
         {
@@ -33,8 +31,6 @@ namespace VoiceHorror.Art
                 case Summah: return BuildSummah(seed);
                 case Nahham: return BuildNahham(seed);
                 case Mubarak: return BuildMubarak(seed);
-                case ReemArms: return BuildReemArms(seed);
-                case PropLantern: return BuildLantern();
                 case PropShell: return BuildShell(seed);
                 case PropStick: return BuildStick(seed);
                 case PropDrum: return BuildDrum();
@@ -558,51 +554,9 @@ namespace VoiceHorror.Art
         // ريم — the player's own arms (first person). ViewRoot = camera.
         // =====================================================================================
 
-        static Blueprint BuildReemArms(int seed)
-        {
-            var bp = new Blueprint { Id = ReemArms, Height = 0.6f };
-            bp.AddBone("ViewRoot", null, V3.Zero);
-            // Forearms reach forward from below the view: local -Y mapped to +Z by -90° pitch.
-            bp.AddBone("ArmL", "ViewRoot", new V3(-0.19f, -0.13f, -0.08f), new V3(-88, 14, -6), 0.34f);
-            bp.AddBone("HandL", "ArmL", new V3(0, -0.34f, 0), new V3(-10, 0, 0));
-            bp.AddBone("ArmR", "ViewRoot", new V3(0.2f, -0.14f, -0.09f), new V3(-87, -16, 6), 0.34f);
-            bp.AddBone("HandR", "ArmR", new V3(0, -0.34f, 0), new V3(-12, 0, 0));
-            bp.AddBone("PropL", "HandL", new V3(0, -0.1f, 0.03f), new V3(85, 0, 0));
-            bp.AddBone("PropR", "HandR", new V3(0, -0.1f, 0.035f), new V3(80, 0, 0));
-            bp.Roles["armL"] = "ArmL"; bp.Roles["armR"] = "ArmR"; bp.Roles["handL"] = "HandL"; bp.Roles["handR"] = "HandR";
-            bp.Roles["propL"] = "PropL"; bp.Roles["propR"] = "PropR";
-            foreach (var s in new[] { "L", "R" })
-            {
-                // Black abaya sleeve over the forearm, then the wrist and hand.
-                bp.Add("Arm" + s, Slot.Cloth, Shapes.Limb(new V3(0, 0.05f, 0), new V3(0, -0.29f, 0), 0.06f, 0.05f, 0.04f, 0.4f, 0.15f, 6, 12, 0.06f, seed));
-                bp.Add("Arm" + s, Slot.Skin, Shapes.Limb(new V3(0, -0.26f, 0), new V3(0, -0.345f, 0), 0.03f, 0.028f, 0f, 0.5f, 0.2f, 4, 10));
-                Hand(bp, "Hand" + s, 0.95f, 0.75f, false, Slot.Skin, 4, s == "R");
-            }
-            return bp;
-        }
-
         // =====================================================================================
         // Props
         // =====================================================================================
-
-        static Blueprint BuildLantern()
-        {
-            var bp = new Blueprint { Id = PropLantern, Height = 0.3f };
-            bp.AddBone("Root", null, V3.Zero);
-            bp.AddBone("Flame", "Root", new V3(0, -0.13f, 0));
-            bp.Roles["flame"] = "Flame";
-            bp.Add("Root", Slot.Metal, Shapes.Tube(new List<V3> { new V3(0, 0.0f, 0), new V3(0, 0.02f, 0) }, new List<float> { 0.012f, 0.012f }, new List<float> { 0.06f, 0.06f }, 8)); // handle
-            bp.Add("Root", Slot.Metal, Shapes.Limb(new V3(0, -0.02f, 0), new V3(0, -0.05f, 0), 0.03f, 0.055f, 0f, 0.5f, 0f, 4, 10));
-            bp.Add("Root", Slot.Glow, Shapes.Limb(new V3(0, -0.05f, 0), new V3(0, -0.2f, 0), 0.05f, 0.05f, 0.25f, 0.5f, 0f, 6, 12));
-            for (int i = 0; i < 4; i++)
-            {
-                float a = i * 1.5708f + 0.785f;
-                var x = new V3((float)Math.Cos(a) * 0.055f, 0, (float)Math.Sin(a) * 0.055f);
-                bp.Add("Root", Slot.Metal, Shapes.Limb(x + new V3(0, -0.05f, 0), x + new V3(0, -0.2f, 0), 0.005f, 0.005f, 0f, 0.5f, 0f, 3, 4));
-            }
-            bp.Add("Root", Slot.Metal, Shapes.Limb(new V3(0, -0.2f, 0), new V3(0, -0.23f, 0), 0.06f, 0.05f, 0f, 0.5f, 0.3f, 3, 10));
-            return bp;
-        }
 
         static Blueprint BuildShell(int seed)
         {

@@ -37,39 +37,6 @@ foreach (var id in Blueprints.All)
     Console.WriteLine($"{id,-14} bones {bp.Bones.Count,3}  verts {verts,6}  tris {tris,6}  strands {bp.Strands.Count,2}  size {max - min}");
 }
 
-// First-person composite: arms + lantern (left) + shell (right), as the player sees them.
-{
-    var arms = Blueprints.Create(Blueprints.ReemArms);
-    var pose = arms.RestPose();
-    var parts = arms.BakeRestPose();
-    void Attach(string bone, string propId, V3 offset, Quat extra)
-    {
-        var (p, r) = pose[bone];
-        foreach (var kv in Blueprints.Create(propId).BakeRestPose())
-        {
-            if (!parts.TryGetValue(kv.Key, out var m)) parts[kv.Key] = m = new MeshData();
-            m.Append(kv.Value, p + r * offset, r * extra, V3.One);
-        }
-    }
-    Attach("PropL", Blueprints.PropLantern, V3.Zero, Quat.Identity);
-    Attach("PropR", Blueprints.PropShell, V3.Zero, Quat.Identity);
-    var sb2 = new StringBuilder();
-    int off2 = 1;
-    foreach (var kv in parts)
-    {
-        sb2.AppendLine("o " + kv.Key); sb2.AppendLine("usemtl " + kv.Key);
-        foreach (var v in kv.Value.Vertices) sb2.AppendLine(string.Format(inv, "v {0} {1} {2}", v.x, v.y, -v.z));
-        foreach (var n in kv.Value.Normals) sb2.AppendLine(string.Format(inv, "vn {0} {1} {2}", n.x, n.y, -n.z));
-        for (int i = 0; i < kv.Value.Triangles.Count; i += 3)
-        {
-            int a = kv.Value.Triangles[i] + off2, b = kv.Value.Triangles[i + 1] + off2, c = kv.Value.Triangles[i + 2] + off2;
-            sb2.AppendLine($"f {a}//{a} {c}//{c} {b}//{b}");
-        }
-        off2 += kv.Value.VertexCount;
-    }
-    File.WriteAllText(Path.Combine(outDir, "fp_view.obj"), sb2.ToString());
-}
-
 static (V3, V3) Bounds(Blueprint bp)
 {
     var all = new MeshData();

@@ -52,6 +52,23 @@ namespace VoiceHorror.EditorTools
             return go.transform;
         }
 
+        /// <summary>The player's arms and the lantern they carry, under the camera. Neither casts shadows.</summary>
+        public static Transform Arms(Transform camera, Material glass, Material flame, out Transform lantern)
+        {
+            var arms = Character("NayefArms", camera);
+            lantern = Character("NayefLantern", camera);
+            if (arms == null || lantern == null) throw new InvalidOperationException($"NayefArms.fbx or NayefLantern.fbx is missing from {CharDir}.");
+            foreach (var root in new[] { arms, lantern })
+                foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                    if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = true; // always in view; its bounds follow the pose
+                    if (r.name == "Glass") r.sharedMaterial = glass;
+                    if (r.name == "Flame") r.sharedMaterial = flame;
+                }
+            return arms;
+        }
+
         /// <summary>Hooks a model into the creature: the brain talks to ModelBody through ICreatureVisual.</summary>
         public static ModelBody Body(GameObject creature, string model, string kneel, bool mobile, float walk, float run)
         {
