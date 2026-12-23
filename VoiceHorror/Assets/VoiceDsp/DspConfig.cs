@@ -54,9 +54,16 @@ namespace VoiceHorror.Dsp
 
         // --- Reference validation (spec §2.6) ---
         public float MinTakeSimilarity = 60f;
+        /// <summary>The closest two of three takes, and of four or more, may differ this much more (points).
+        /// Two tries at one tune by a weak singer sit around 40; two different tunes around 28.</summary>
+        public float ThirdTakeEase = 10f, FourthTakeEase = 18f;
+        /// <summary>A melody whose pitch moves less than this (semitones, 10th to 90th percentile) is one held note.</summary>
+        public float MinPitchRange = 1.5f;
         public float ClipSampleThreshold = 0.99f;
         public float MaxClippedFraction = 0.002f;
         public float MinActiveRmsDb = -50f;
+        /// <summary>With a known room noise: how far above it a take has to be, and the least level at all.</summary>
+        public float MinAboveNoiseDb = 8f, MinActiveRmsDbCalibrated = -60f;
 
         public int AnalysisFrameSize => System.Math.Max(64, (int)System.Math.Round(FrameSizeAt48k * (AnalysisSampleRate / 48000.0)));
         public int AnalysisHop => System.Math.Max(16, (int)System.Math.Round(HopAt48k * (AnalysisSampleRate / 48000.0)));

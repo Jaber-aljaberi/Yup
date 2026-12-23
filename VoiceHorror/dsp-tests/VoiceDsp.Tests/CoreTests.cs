@@ -141,6 +141,48 @@ namespace VoiceHorror.Dsp.Tests
         }
 
         [Fact]
+        public void OneHeldNoteIsRefused_ANarrowTuneIsNot()
+        {
+            var v = new ReferenceValidator(new DspConfig());
+            TakeProblem Check(params float[] notes) => v.CheckTake(Synth.Melody(Synth.Notes(notes), seed: 4), Synth.SR, ReferenceType.Melody, 1f, 6f).Problem;
+            Assert.Equal(TakeProblem.TooFlat, Check(0, 2.5f));
+            Assert.Equal(TakeProblem.TooFlat, Check(0, 0.4f, 0, 0.6f, 0, 0.3f, 0, 0.7f));
+            Assert.Equal(TakeProblem.None, Check(0, 0.5f, 2, 0.5f, 0, 0.5f, 2, 0.5f));
+        }
+
+        [Fact]
+        public void QuietVoiceInAQuietRoomIsAccepted()
+        {
+            var v = new ReferenceValidator(new DspConfig());
+            var soft = Synth.Scale(Synth.Melody(Synth.MelodyA, seed: 1), -34f);
+            var known = v.CheckTake(soft, Synth.SR, ReferenceType.Melody, 1.5f, 6f, -68f);
+            Assert.InRange(known.ActiveRmsDb, -60f, -50f);
+            Assert.Equal(TakeProblem.None, known.Problem);
+            Assert.Equal(TakeProblem.TooQuiet, v.CheckTake(soft, Synth.SR, ReferenceType.Melody, 1.5f, 6f, -58f).Problem);
+        }
+
+        [Fact]
+        public void ABadTakeDoesNotSpoilTheGoodOnes()
+        {
+            var v = new ReferenceValidator(new DspConfig());
+            TakeFeatures T(Synth.Note[] m, int seed) => v.CheckTake(Synth.Melody(m, seed: seed), Synth.SR, ReferenceType.Melody, 1f, 6f).Features;
+            var takes = new[] { T(Synth.MelodyA, 1), T(Synth.MelodyB, 2), T(Synth.MelodyA, 3) };
+            float s = v.ClosestPair(takes, ReferenceType.Melody, out int a, out int b);
+            Assert.Equal((0, 2), (a, b));
+            Assert.True(s >= v.RequiredSimilarity(3, ReferenceType.Melody), "sim " + s);
+        }
+
+        [Fact]
+        public void EveryExtraTryIsEasier_ForTunesOnly_AndNeverAnyTune()
+        {
+            var v = new ReferenceValidator(new DspConfig());
+            float R(int n) => v.RequiredSimilarity(n, ReferenceType.Melody);
+            Assert.True(R(2) > R(3) && R(3) > R(4) && R(4) == R(9));
+            Assert.True(R(9) >= 40f);
+            Assert.Equal(v.RequiredSimilarity(2, ReferenceType.Phrase), v.RequiredSimilarity(9, ReferenceType.Phrase));
+        }
+
+        [Fact]
         public void TwoTakesOfSameMelodyAgree_DifferentDoNot()
         {
             var cfg = new DspConfig();

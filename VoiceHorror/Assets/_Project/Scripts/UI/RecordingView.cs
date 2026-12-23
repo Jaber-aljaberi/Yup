@@ -12,25 +12,29 @@ namespace VoiceHorror.UI
 {
     /// <summary>
     /// Spec §2.6 "التسجيل": for each weapon the player chooses melody or phrase, records it twice,
-    /// each take is validated (length, loudness, clipping, voicing) and the two must agree (≥60).
+    /// each take is validated (length, loudness, clipping, voicing, a tune that moves) and the two must agree.
+    /// If they do not, the player sings again and the closest two of all the takes are used.
     /// Only extracted features are saved unless "Keep my recordings" is on.
     /// </summary>
     [RequireComponent(typeof(VoiceRecorder))]
     public sealed class RecordingView : MonoBehaviour
     {
-        enum Step { ChooseType, Ready, Recording, Analyzing, TakeResult, Saved }
+        enum Step { ChooseType, Ready, Recording, Analyzing, Comparing, Saved }
+        const int MaxTakes = 6;
 
         VoiceRecorder _recorder;
         readonly List<WeaponDefinition> _weapons = new List<WeaponDefinition>();
         int _index;
         Step _step;
         ReferenceType _type;
-        int _take;
-        readonly TakeFeatures[] _takes = new TakeFeatures[2];
-        readonly float[][] _rawTakes = new float[2][];
+        readonly List<TakeFeatures> _takes = new List<TakeFeatures>();
+        readonly List<float[]> _rawTakes = new List<float[]>();
+        float[] _raw;
+        int _tries;
         string _message;
         Color _messageColor;
         ScoringService.Job<TakeCheck> _job;
+        ScoringService.Job<(int a, int b, float similarity, bool enough)> _pairJob;
         readonly EndOfPerformanceDetector _detector = new EndOfPerformanceDetector();
         Action _onDone;
         bool _allowSkip;
@@ -81,11 +85,17 @@ namespace VoiceHorror.UI
         void StartWeapon()
         {
             _type = Current.referenceType;
-            _take = 0;
-            _takes[0] = _takes[1] = null;
-            _rawTakes[0] = _rawTakes[1] = null;
+            ClearTakes();
             _message = null;
             _step = Step.ChooseType;
+        }
+
+        void ClearTakes()
+        {
+            _takes.Clear();
+            _rawTakes.Clear();
+            _raw = null;
+            _tries = 0;
         }
 
         void NextWeapon()
@@ -121,7 +131,7 @@ namespace VoiceHorror.UI
         {
             if (_step != Step.Recording) return;
             var audio = _recorder.End();
-            _rawTakes[_take] = audio;
+            _raw = audio;
             float floor = VoiceLevelMeter.Instance != null ? VoiceLevelMeter.Instance.Model.Calibration.NoiseFloorDb : float.NaN;
             _job = ScoringService.CheckTakeAsync(audio, _recorder.SampleRate, _type, Current.minDurationSec, Current.maxDurationSec, floor);
             _step = Step.Analyzing;
@@ -145,48 +155,70 @@ namespace VoiceHorror.UI
 
         void Update()
         {
-            if (!_open || _step != Step.Analyzing || _job == null || !_job.IsDone) return;
+            if (!_open) return;
+            if (_step == Step.Analyzing && _job != null && _job.IsDone) TakeChecked();
+            else if (_step == Step.Comparing && _pairJob != null && _pairJob.IsDone) TakesCompared();
+        }
+
+        void Ready(string message, Color color)
+        {
+            _message = message;
+            _messageColor = color;
+            _step = Step.Ready;
+        }
+
+        void TakeChecked()
+        {
             ScoringService.LogIfFailed(_job, "take check");
             var check = _job.Failed ? new TakeCheck { Problem = TakeProblem.TooQuiet } : _job.Result;
             _job = null;
             if (!check.Ok)
             {
-                _message = ProblemText(check.Problem);
-                _messageColor = Ui.Bad;
-                _step = Step.Ready;
+                Ready(ProblemText(check.Problem), Ui.Bad);
                 return;
             }
-            _takes[_take] = check.Features;
-            if (_take == 0)
+            _takes.Add(check.Features);
+            _rawTakes.Add(_raw);
+            _raw = null;
+            _tries++;
+            if (_takes.Count < 2)
             {
-                _take = 1;
-                _message = Loc.T("rec.ok");
-                _messageColor = Ui.Good;
-                _step = Step.Ready;
+                Ready(Loc.T("rec.ok"), Ui.Good);
+                return;
+            }
+            _pairJob = ScoringService.ClosestPairAsync(_takes.ToArray(), _type);
+            _step = Step.Comparing;
+        }
+
+        void TakesCompared()
+        {
+            ScoringService.LogIfFailed(_pairJob, "take comparison");
+            var pair = _pairJob.Result;
+            bool failed = _pairJob.Failed;
+            _pairJob = null;
+            if (failed || !pair.enough)
+            {
+                // Keep them all: the next take may match any of these. Only the oldest that matches nothing is dropped.
+                if (_takes.Count >= MaxTakes)
+                {
+                    int drop = 0;
+                    while (drop == pair.a || drop == pair.b) drop++;
+                    _takes.RemoveAt(drop);
+                    _rawTakes.RemoveAt(drop);
+                }
+                Ready(Loc.F(_tries >= 4 ? "rec.differ_simpler" : "rec.differ", pair.similarity), Ui.Bad);
                 return;
             }
 
-            float sim = ScoringService.TakeSimilarity(_takes[0], _takes[1], _type);
-            if (sim < GameConfig.Tuning.minTakeSimilarity)
-            {
-                _message = Loc.F("rec.differ", sim);
-                _messageColor = Ui.Bad;
-                _take = 0;
-                _takes[0] = _takes[1] = null;
-                _step = Step.Ready;
-                return;
-            }
-
-            var reference = ScoringService.BuildReference(Current.id, _type, _takes[0], _takes[1]);
+            var reference = ScoringService.BuildReference(Current.id, _type, _takes[pair.a], _takes[pair.b]);
             ReferenceStore.Save(reference);
             if (PlayerSettingsData.Current.keepRawRecordings)
             {
-                for (int i = 0; i < 2; i++)
-                    if (_rawTakes[i] != null)
-                        WavWriter.Write(Path.Combine(Storage.RecordingsDir, $"{Current.id}_take{i + 1}.wav"), _rawTakes[i], _recorder.SampleRate);
+                WavWriter.Write(Path.Combine(Storage.RecordingsDir, $"{Current.id}_take1.wav"), _rawTakes[pair.a], _recorder.SampleRate);
+                WavWriter.Write(Path.Combine(Storage.RecordingsDir, $"{Current.id}_take2.wav"), _rawTakes[pair.b], _recorder.SampleRate);
             }
-            _rawTakes[0] = _rawTakes[1] = null;
-            _message = Loc.F("rec.saved", sim);
+            ClearTakes();
+            _message = Loc.F("rec.saved", pair.similarity);
             _messageColor = Ui.Good;
             _step = Step.Saved;
         }
@@ -199,6 +231,7 @@ namespace VoiceHorror.UI
                 case TakeProblem.TooLong: return Loc.T("rec.too_long");
                 case TakeProblem.Clipped: return Loc.T("rec.clipped");
                 case TakeProblem.NotEnoughVoice: return Loc.T("rec.not_voiced");
+                case TakeProblem.TooFlat: return Loc.T("rec.too_flat");
                 default: return Loc.T("rec.too_quiet");
             }
         }
@@ -217,7 +250,7 @@ namespace VoiceHorror.UI
             Ui.Text(new Rect(x, y, w, 46), Loc.T("rec.title"), 36, TextAnchor.UpperLeft, Ui.Gold, true, false);
             Ui.Text(new Rect(x, y + 6, w, 30), Loc.F("rec.weapon_n", _index + 1, _weapons.Count), 20, TextAnchor.UpperRight, Ui.InkDim, false, false);
             y += 60;
-            if (_index == 0 && _step == Step.ChooseType && _take == 0)
+            if (_index == 0 && _step == Step.ChooseType)
             {
                 y += Ui.Text(new Rect(x, y, w, 100), Loc.T("rec.intro"), 22, TextAnchor.UpperLeft, Ui.InkDim) + 12;
             }
@@ -256,11 +289,12 @@ namespace VoiceHorror.UI
                 case Step.Ready:
                 case Step.Recording:
                 case Step.Analyzing:
-                case Step.TakeResult:
+                case Step.Comparing:
                 {
-                    Ui.Text(new Rect(x, y, w, 36), Loc.F("rec.take", _take + 1) + " · " + (_type == ReferenceType.Melody ? Loc.T("btn.melody") : Loc.T("btn.phrase")), 26, TextAnchor.UpperLeft, Ui.Ink, true);
+                    int take = _step == Step.Comparing ? _tries : _tries + 1;
+                    Ui.Text(new Rect(x, y, w, 36), Loc.F(take <= 2 ? "rec.take" : "rec.take_more", take) + " · " + (_type == ReferenceType.Melody ? Loc.T("btn.melody") : Loc.T("btn.phrase")), 26, TextAnchor.UpperLeft, Ui.Ink, true);
                     y += 46;
-                    string status = _step == Step.Recording ? Loc.T("rec.recording") : _step == Step.Analyzing ? Loc.T("rec.analyzing") : Loc.T("rec.press_record");
+                    string status = _step == Step.Recording ? Loc.T("rec.recording") : _step == Step.Analyzing || _step == Step.Comparing ? Loc.T("rec.analyzing") : Loc.T("rec.press_record");
                     Ui.Text(new Rect(x, y, w, 34), status, 24, TextAnchor.UpperLeft, _step == Step.Recording ? Ui.Threat : Ui.InkDim);
                     y += 44;
                     DrawLevel(new Rect(x, y, w, 22));
@@ -283,7 +317,7 @@ namespace VoiceHorror.UI
                 }
             }
 
-            if (_allowSkip && _step != Step.Recording && _step != Step.Analyzing)
+            if (_allowSkip && _step != Step.Recording && _step != Step.Analyzing && _step != Step.Comparing)
                 if (Ui.Button(new Rect(r.center.x - 90, by + 8, 180, 48), Loc.T("btn.skip"), 20)) NextWeapon();
         }
 

@@ -50,8 +50,20 @@ namespace VoiceHorror.Audio
             };
         }
 
-        public static float TakeSimilarity(TakeFeatures a, TakeFeatures b, ReferenceType type)
-            => new ReferenceValidator(CurrentConfig()).TakeSimilarity(a, b, type);
+        /// <summary>The two takes that agree best, and whether that is enough after this many tries.</summary>
+        public static Job<(int a, int b, float similarity, bool enough)> ClosestPairAsync(TakeFeatures[] takes, ReferenceType type)
+        {
+            var cfg = CurrentConfig();
+            return new Job<(int, int, float, bool)>
+            {
+                Task = Task.Run(() =>
+                {
+                    var v = new ReferenceValidator(cfg);
+                    float s = v.ClosestPair(takes, type, out int a, out int b);
+                    return (a, b, s, s >= v.RequiredSimilarity(takes.Length, type));
+                })
+            };
+        }
 
         public static VoiceReference BuildReference(string weaponId, ReferenceType type, params TakeFeatures[] takes)
             => new ReferenceValidator(CurrentConfig()).BuildReference(weaponId, type, takes);

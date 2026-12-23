@@ -11,6 +11,7 @@ namespace VoiceHorror.Dsp
         TooQuiet,
         Clipped,
         NotEnoughVoice,
+        TooFlat,
         TakesDiffer,
     }
 
@@ -21,6 +22,8 @@ namespace VoiceHorror.Dsp
         public float ActiveRmsDb;
         public float ClippedFraction;
         public float VoicedFraction;
+        /// <summary>Semitones between the 10th and 90th percentile of the pitch (melodies).</summary>
+        public float PitchRange;
         public TakeFeatures Features;
         public bool Ok => Problem == TakeProblem.None;
     }
@@ -68,13 +71,15 @@ namespace VoiceHorror.Dsp
             check.VoicedFraction = first >= 0 ? voiced / (float)(last - first + 1) : 0f;
 
             float minLoud = _cfg.MinActiveRmsDb;
-            if (!float.IsNaN(noiseFloorDb)) minLoud = Math.Max(minLoud, noiseFloorDb + 10f);
+            if (!float.IsNaN(noiseFloorDb)) minLoud = Math.Max(_cfg.MinActiveRmsDbCalibrated, noiseFloorDb + _cfg.MinAboveNoiseDb);
+            if (type == ReferenceType.Melody) check.PitchRange = PitchRange(check.Features);
 
             if (check.Features.IsEmpty || check.ActiveRmsDb < minLoud) check.Problem = TakeProblem.TooQuiet;
             else if (check.ClippedFraction > _cfg.MaxClippedFraction) check.Problem = TakeProblem.Clipped;
             else if (check.DurationSec < minDurationSec) check.Problem = TakeProblem.TooShort;
             else if (check.DurationSec > maxDurationSec) check.Problem = TakeProblem.TooLong;
             else if (type == ReferenceType.Melody && check.VoicedFraction < Math.Max(_cfg.MinVoicedFraction, 0.4f)) check.Problem = TakeProblem.NotEnoughVoice;
+            else if (type == ReferenceType.Melody && check.PitchRange < _cfg.MinPitchRange) check.Problem = TakeProblem.TooFlat;
             return check;
         }
 
@@ -90,6 +95,34 @@ namespace VoiceHorror.Dsp
         {
             similarity = TakeSimilarity(a, b, type);
             return similarity >= _cfg.MinTakeSimilarity;
+        }
+
+        static float PitchRange(TakeFeatures take)
+        {
+            var v = new List<float>();
+            if (take.PitchSemitones != null) foreach (var p in take.PitchSemitones) if (!float.IsNaN(p)) v.Add(p);
+            return v.Count < 5 ? 0f : DspMath.Percentile(v, 90f) - DspMath.Percentile(v, 10f);
+        }
+
+        /// <summary>
+        /// How alike the closest two takes have to be. For a melody it eases with every extra try, down to a floor.
+        /// Not for phrases: anyone can say a word twice, and two different words are already around 40.
+        /// </summary>
+        public float RequiredSimilarity(int takes, ReferenceType type)
+            => type == ReferenceType.Phrase ? _cfg.MinTakeSimilarity : _cfg.MinTakeSimilarity - (takes >= 4 ? _cfg.FourthTakeEase : takes == 3 ? _cfg.ThirdTakeEase : 0f);
+
+        /// <summary>The two takes that agree best: one bad try never spoils the good ones.</summary>
+        public float ClosestPair(IReadOnlyList<TakeFeatures> takes, ReferenceType type, out int a, out int b)
+        {
+            a = 0; b = Math.Min(1, takes.Count - 1);
+            float best = -1f;
+            for (int i = 0; i < takes.Count; i++)
+                for (int j = i + 1; j < takes.Count; j++)
+                {
+                    float s = TakeSimilarity(takes[i], takes[j], type);
+                    if (s > best) { best = s; a = i; b = j; }
+                }
+            return Math.Max(0f, best);
         }
 
         public VoiceReference BuildReference(string weaponId, ReferenceType type, IEnumerable<TakeFeatures> takes)
