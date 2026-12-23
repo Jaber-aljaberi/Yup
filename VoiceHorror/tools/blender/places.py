@@ -254,10 +254,10 @@ def nakhl():
     # Outer walls, and three cross walls that turn the run into a zigzag.
     E = 25.0; garden_wall((-E, -7), (-E, 95)); garden_wall((E, 95), (E, -7)); garden_wall((-E, -7), (E, -7)); garden_wall((-E, 50), (E, 50), [(E + 18, 2.4)]); garden_wall((-E, 64), (E, 64), [(E - 17, 2.4)]); garden_wall((-E, 78), (E, 78), [(E + 10, 2.4)], 3.0)
     garden_wall((2, 78), (2, 93), (), 3.0); garden_wall((18, 78), (18, 93), (), 3.0); garden_wall((2, 93), (18, 93), [(8, 2.0)], 3.0)
-    W.well((0, 34, 0.02))
+    W.well((0, 34, 0.02), True)
     # المنحاة: the sloping walk of the draught camels, a trench running away from the well.
     m = [box("Mastaba", (s * 1.7, 27.0, 0), (0.45, 9.0, 0.75), MUD(), 0.35, 0.03, 0.06) for s in (-1, 1)] + [box("Mastaba", (0, 23.0 + i * 1.6, 0), (3.0, 1.7, 0.05 + 0.10 * i), MUD(), 0.35, 0.02, 0.04) for i in range(5)]; join(m, "Mastaba")
-    trough = [box("Trough", (2.35, 34, 0), (0.95, 2.6, 0.42), MUD(), 0.25, 0.02, 0.04), box("Trough", (2.35, 34, 0.425), (0.62, 2.2, 0.012), _get("blackwater", _water), 0, 0, 0)]; join(trough, "Trough")
+    import well as Q; W.R.integers(1000); Q.move(Q.trough(), (2.35, 34, 0))
     # عشّة: the watchman's hut of palm ribs.
     hx, hy = -15.0, 22.0; hut = []
     for i in range(40):

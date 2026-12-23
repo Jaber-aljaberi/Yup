@@ -448,14 +448,27 @@ namespace VoiceHorror.EditorTools
             well.leaveDistance = 4f;
             well.throwPoints = new[] { nakhl["THROW_0"], nakhl["THROW_1"], nakhl["THROW_2"] };
             well.drum = k.Relic("w_tar", nakhl.Pos("RELIC_tar"), "NayefDrum", new Vector3(70f, 0f, 0f)).gameObject;
-            var wellMid = nakhl.Pos("PUZ_well") + (nakhl.Pos("PUZ_well") - nakhl.Pos("TRIG_well")).normalized * 1.25f;
-            var rope = k.Cylinder("Rope and bucket", Vector3.zero, 0.16f, 0.3f, k.Wood);
-            Object.DestroyImmediate(rope.GetComponent<Collider>());
-            rope.isStatic = false;
-            well.load = rope.transform;
-            well.loadBottom = wellMid + Vector3.down * 2.5f;
-            well.loadTop = wellMid + Vector3.up * 0.9f;
-            rope.transform.position = well.loadBottom;
+            // The rope runs down the near side of the pulley (HUB and GROOVE in tools/blender/well.py).
+            var wheel = nakhl["NC_WHEEL"];
+            var toMe = (nakhl.Pos("TRIG_well") - nakhl.Pos("PUZ_well")).normalized;
+            toMe.y = 0f;
+            var hang = wheel.GetComponent<Renderer>().bounds.center + toMe.normalized * well.wheelRadius;
+            well.wheel = wheel;
+            well.rope = new GameObject("Well rope").transform;
+            well.rope.SetParent(k.Geometry, false);
+            well.rope.position = hang;
+            var strand = k.Cylinder("Strand", Vector3.zero, 0.0155f, 1f, ArtKit.WorldMaterial("Nakhl_WellRope"), well.rope);
+            Object.DestroyImmediate(strand.GetComponent<Collider>());
+            strand.isStatic = false;
+            strand.transform.localPosition = Vector3.down * 0.5f;
+            well.load = ArtKit.Prop("NayefBucket", k.Geometry);
+            well.loadTop = hang + Vector3.down * 0.55f;
+            well.loadBottom = hang + Vector3.down * 7.6f; // floating on the water
+            well.load.position = well.loadBottom;
+            var cargo = ArtKit.Prop("NayefDrum", well.load);
+            cargo.localPosition = new Vector3(0f, -0.33f, 0f);
+            cargo.localRotation = Quaternion.Euler(0f, 25f, 66f);
+            well.cargo = cargo.gameObject;
 
             var hunter = k.Creature(k.Config.siluwa, nakhl.Pos("CREATURE_wadha"), nakhl.Yaw("CREATURE_wadha"), null, true, "Wadha (palms)");
             Sound(hunter.gameObject, WorldSound.Kind.Hum, 0.3f, 1.5f, 24f);

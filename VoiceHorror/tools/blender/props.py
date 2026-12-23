@@ -1,7 +1,7 @@
-"""What Nayef carries: his lantern, his father's camel stick (المشعاب) and the samri drum (الطار).
+"""What Nayef carries, and the bucket he sings up from the well: his lantern, his father's camel stick (المشعاب) and the samri drum (الطار).
 Lengths are life size; +Z here is +Y in Unity and -Y here is +Z there.
    python props.py preview <outdir>
-   python props.py export <Assets/_Project/Art/Characters> [Lantern] [Stick] [Drum]"""
+   python props.py export <Assets/_Project/Art/Characters> [Lantern] [Stick] [Drum] [Bucket]"""
 import bpy, bmesh, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -265,14 +265,20 @@ def bake(objs, out, sizes, smart=()):
             raise RuntimeError("blank bake: " + o.name)
 
 
+def dalu():
+    """The well's bucket (well.py). The origin is the knot the rope is tied to."""
+    import well as Q
+    o = join("Bucket", Q.bucket(True, 1)); o.data.transform(Matrix.Translation((0, 0, -0.36))); return o
+
+
 def export(out, which):
-    for name in which or ("Lantern", "Stick", "Drum"):
+    for name in which or ("Lantern", "Stick", "Drum", "Bucket"):
         H.reset(); S.setup(800, 450, 16)
         if name == "Lantern":
             objs = lantern(); flame = objs[2]; wick = Vector((0, 0, min(v.co.z for v in flame.data.vertices))); flame.data.transform(Matrix.Translation(-wick)); flame.location = wick     # it grows from the wick
             bake(objs[:1], out, {"Tin": 0.25}, ("Tin",))
         else:
-            objs = [mishaab() if name == "Stick" else tar()]; bake(objs, out, {name: 1.0 if name == "Drum" else 0.5}, ("Drum",))
+            objs = [{"Stick": mishaab, "Drum": tar, "Bucket": dalu}[name]()]; bake(objs, out, {name: 1.0 if name == "Drum" else 0.5}, ("Drum", "Bucket"))
         print(name, [len(o.data.polygons) for o in objs]); fbx(os.path.join(out, f"Nayef{name}.fbx"), objs, False)
 
 

@@ -565,23 +565,14 @@ def samri_rows():
     return P
 
 
-def well(c):
-    """القليب: stone ring, crossed trunks and the wooden pulley (المحّالة)."""
-    st = _get("stone", lambda: limestone("DryStone", 0.0, (0.22, 0.17, 0.12), (0.42, 0.34, 0.25))); x, y, z = c; o = []
-    for lay in range(4):
-        for i in range(16):
-            a = 2 * math.pi * (i + 0.5 * (lay % 2)) / 16; o.append(box("St", (x + 1.15 * math.cos(a), y + 1.15 * math.sin(a), z + lay * 0.22 - 0.05), (0.38 * R.uniform(0.85, 1.1), 0.46, 0.23), st, 0.14, 0.035, 0.05, a + math.pi / 2))
-    join(o, "WellRing"); cyl("WellVoid", (x, y, z + 0.02), 0.98, 0.02, DARK(), 32)
-    for s in (-1, 1):
-        cyl("Trunk", (x + s * 1.45, y, z), 0.13, 2.9, WOOD(), 12, 0.09, 10, 0.03, axis=(-s * 0.16, 0, 1))
-    cyl("Bar", (x - 1.35, y, z + 2.55), 0.075, 2.7, WOOD(), 12, None, 6, 0.015, axis=(1, 0, 0))
-    w = [cyl("Hub", (x - 0.09, y, z + 2.25), 0.07, 0.18, WOOD(), 16, axis=(1, 0, 0))]
-    for i in range(10):
-        a = 2 * math.pi * i / 10; w.append(cyl("Spoke", (x, y, z + 2.25), 0.018, 0.27, WOOD(), 6, axis=(0, math.cos(a), math.sin(a))))
-        for s in (-0.045, 0.045):
-            b = a + math.pi / 10; w.append(box("Rimp", (x + s, y + 0.265 * math.cos(b), z + 2.25 + 0.265 * math.sin(b) - 0.02), (0.03, 0.15, 0.045), WOOD(), 0, 0, 0.006))
-    join(w, "Mahhala"); cyl("Rope", (x, y - 0.27, z - 1), 0.014, 3.25, M.flat("Rope", (0.16, 0.11, 0.06), 0.95), 8)
-    cyl("Bucket", (x + 0.75, y - 1.75, z), 0.17, 0.30, M.flat("Leather", (0.055, 0.030, 0.018), 0.7), 18, 0.21, 3, 0.01)
+def well(c, works=False):
+    """القليب (well.py). It used to be built here out of R's numbers; they are still drawn, so everything placed after it stays where it was."""
+    import well as Q
+    for _ in range(64):
+        R.uniform(0.85, 1.1); R.integers(1000)
+    for _ in range(4):
+        R.integers(1000)
+    Q.build(c, bpy.data.objects["Sand"], works)
 
 
 def drum_tar(loc, rx=0.0, rz=0.0):

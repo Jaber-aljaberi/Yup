@@ -1,6 +1,27 @@
 {
  "materials": [
   {
+   "name": "Nakhl_WellHide",
+   "source": "WellHide",
+   "albedo": "Nakhl_WellHide_A.jpg",
+   "normal": "Nakhl_WellHide_N.jpg",
+   "smooth": "Nakhl_WellHide_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Nakhl_Wood",
    "source": "Wood",
    "albedo": "Nakhl_Wood_A.jpg",
@@ -22,11 +43,11 @@
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_DryStone",
-   "source": "DryStone",
-   "albedo": "Nakhl_DryStone_A.jpg",
-   "normal": "Nakhl_DryStone_N.jpg",
-   "smooth": "Nakhl_DryStone_S.png",
+   "name": "Nakhl_WellRope",
+   "source": "WellRope",
+   "albedo": "Nakhl_WellRope_A.jpg",
+   "normal": "Nakhl_WellRope_N.jpg",
+   "smooth": "Nakhl_WellRope_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -43,11 +64,11 @@
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_PalmBark",
-   "source": "PalmBark",
-   "albedo": "Nakhl_PalmBark_A.jpg",
-   "normal": "Nakhl_PalmBark_N.jpg",
-   "smooth": "Nakhl_PalmBark_S.png",
+   "name": "Nakhl_WellStoneA",
+   "source": "WellStoneA",
+   "albedo": "Nakhl_WellStoneA_A.jpg",
+   "normal": "Nakhl_WellStoneA_N.jpg",
+   "smooth": "Nakhl_WellStoneA_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -64,16 +85,16 @@
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_Leather",
-   "source": "Leather",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Nakhl_WellStoneB",
+   "source": "WellStoneB",
+   "albedo": "Nakhl_WellStoneB_A.jpg",
+   "normal": "Nakhl_WellStoneB_N.jpg",
+   "smooth": "Nakhl_WellStoneB_S.png",
    "alpha": false,
    "color": [
-    0.054999999701976776,
-    0.029999999329447746,
-    0.017999999225139618
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -81,20 +102,20 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.30000001192092896,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_DarkHole",
-   "source": "DarkHole",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Nakhl_WellStoneWet",
+   "source": "WellStoneWet",
+   "albedo": "Nakhl_WellStoneWet_A.jpg",
+   "normal": "Nakhl_WellStoneWet_N.jpg",
+   "smooth": "Nakhl_WellStoneWet_S.png",
    "alpha": false,
    "color": [
-    0.004000000189989805,
-    0.003000000026077032,
-    0.0020000000949949026
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -102,20 +123,20 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
-   "name": "Nakhl_Rope",
-   "source": "Rope",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Nakhl_Mud",
+   "source": "Mud",
+   "albedo": "Nakhl_Mud_A.jpg",
+   "normal": "Nakhl_Mud_N.jpg",
+   "smooth": "Nakhl_Mud_S.png",
    "alpha": false,
    "color": [
-    0.1599999964237213,
-    0.10999999940395355,
-    0.05999999865889549
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -123,7 +144,28 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.050000011920928955,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_WellWater",
+   "source": "WellWater",
+   "albedo": "Nakhl_WellWater_A.jpg",
+   "normal": "Nakhl_WellWater_N.jpg",
+   "smooth": "Nakhl_WellWater_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -253,6 +295,48 @@
    "opacity": 1.0
   },
   {
+   "name": "Nakhl_PalmBark",
+   "source": "PalmBark",
+   "albedo": "Nakhl_PalmBark_A.jpg",
+   "normal": "Nakhl_PalmBark_N.jpg",
+   "smooth": "Nakhl_PalmBark_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Nakhl_Iron",
+   "source": "Iron",
+   "albedo": "Nakhl_Iron_A.jpg",
+   "normal": "Nakhl_Iron_N.jpg",
+   "smooth": "Nakhl_Iron_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Nakhl_Glass",
    "source": "Glass",
    "albedo": "",
@@ -274,27 +358,6 @@
    "opacity": 0.18
   },
   {
-   "name": "Nakhl_Mud",
-   "source": "Mud",
-   "albedo": "Nakhl_Mud_A.jpg",
-   "normal": "Nakhl_Mud_N.jpg",
-   "smooth": "Nakhl_Mud_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
    "name": "Nakhl_Sadu1",
    "source": "Sadu1",
    "albedo": "Nakhl_Sadu1_A.jpg",
@@ -313,27 +376,6 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Nakhl_BlackWater",
-   "source": "BlackWater",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
-   "alpha": false,
-   "color": [
-    0.004000000189989805,
-    0.004999999888241291,
-    0.006000000052154064
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.9700000006705523,
    "opacity": 1.0
   },
   {

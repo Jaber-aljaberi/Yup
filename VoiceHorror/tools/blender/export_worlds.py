@@ -1,5 +1,6 @@
 """Turn a world from worlds.py into game assets: decimated + merged geometry, tileable baked textures,
-marker/light empties and a JSON side-car.  python export_worlds.py <station|hijra|dahl|nakhl|masarib> <Name> <outdir>
+marker/light empties and a JSON side-car.  python export_worlds.py <station|hijra|dahl|nakhl|masarib> <Name> <outdir> [keep]
+keep: bake only the textures that are not in <outdir> yet.
 
 Object name prefixes read by the Unity scene builder:
   BD_ invisible blocker · OC_ solid and muffles sound (walls) · CO_ solid · NC_ visual only
@@ -12,11 +13,11 @@ import garments as C, human as H, scene as S, worlds as W, places
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
-NOCOL = ("PalmLeaf", "PalmDry", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "WellVoid", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin")
-RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "WellRing": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "PalmTrunk": 0.7, "PalmLeaf": 1.0, "PalmDry": 1.0, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
+NOCOL = ("PalmLeaf", "PalmDry", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
+RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.45, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "PalmTrunk": 0.7, "PalmLeaf": 1.0, "PalmDry": 1.0, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FAM_TRIS = 150000
 FLOORLIKE = ("Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
-TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "MouthRock": 3.0, "PitRock": 5.0, "DryStone": 2.0, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+TILE = {"Mud": 4.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "MouthRock": 3.0, "PitRock": 5.0, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
 BIG = ("TunnelRock", "Soil", "Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
 CELL = 16.0
 
@@ -35,7 +36,7 @@ def decimate(o):
         r = min(1, FAM_TRIS / (2 * n))
     else:
         r = RATIO.get("KEEP_OC_TUNNEL_" if b.startswith("KEEP_OC_TUNNEL") else b, 0.6)
-    if n < 160 or r >= 1:
+    if n < 160 or r >= 1 or o.get("own_uv"):
         return
     m = o.modifiers.new("D", "DECIMATE"); m.ratio = r
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()), preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get()); o.modifiers.clear(); o.data = me
@@ -88,7 +89,7 @@ def bake_tile(m, out, tag):
     g = np.zeros((n // 2, n // 2, 4), np.float32); g[..., 3] = 1 - r["R"][::2, ::2, 0]; g[..., 0] = keep; write(g, os.path.join(out, tag + "_S.png"), False)
 
 
-def materials(used, name, out):
+def materials(used, name, out, keep):
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.render.bake.margin = 2; rep = []
     for m in used:
         p = m.node_tree.nodes["Principled BSDF"]; tag = f"{name}_{m.name}"; d = dict(name=tag, source=m.name, albedo="", normal="", smooth="", alpha=False, color=[1, 1, 1], emission=[0, 0, 0], metallic=p.inputs["Metallic"].default_value, smoothness=0.1)
@@ -98,7 +99,9 @@ def materials(used, name, out):
         elif p.inputs["Alpha"].is_linked and ims:
             im = ims[0]; a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); write(a.reshape(im.size[1], im.size[0], 4), os.path.join(out, tag + "_A.png"), True); d.update(albedo=tag + "_A.png", alpha=True, opacity=1.0)
         elif lk:
-            bake_tile(m, out, tag); d.update(albedo=tag + "_A.jpg", normal=tag + "_N.jpg", smooth=tag + "_S.png")
+            if not (keep and all(os.path.exists(os.path.join(out, tag + e)) for e in ("_A.jpg", "_N.jpg", "_S.png"))):
+                bake_tile(m, out, tag)
+            d.update(albedo=tag + "_A.jpg", normal=tag + "_N.jpg", smooth=tag + "_S.png")
         else:
             d["color"] = list(p.inputs["Base Color"].default_value)[:3]; d["smoothness"] = 1 - p.inputs["Roughness"].default_value; e = p.inputs["Emission Strength"].default_value
             if e > 0:
@@ -108,13 +111,13 @@ def materials(used, name, out):
 
 
 def pivot(o):
-    """Things that move turn about their hinge, hang from their top, or stand on their base."""
+    """Things that move turn about their hinge or their hub, hang from their top, or stand on their base."""
     who = o.name.split("_")[-1]; h = bpy.data.objects.get("HINGE_" + who) if "LEAF" in o.name else None; b = np.array([v[:] for v in o.bound_box])
-    c = h.location.copy() if h else Vector((*((b.min(0) + b.max(0)) / 2)[:2], b[:, 2].max() if "THREAD" in o.name or "CRADLE" in o.name else b[:, 2].min()))
+    c = h.location.copy() if h else Vector((b.min(0) + b.max(0)) / 2) if "WHEEL" in o.name else Vector((*((b.min(0) + b.max(0)) / 2)[:2], b[:, 2].max() if "THREAD" in o.name or "CRADLE" in o.name else b[:, 2].min()))
     o.data.transform(Matrix.Translation(-c)); o.location = c
 
 
-def main(world, name, outdir):
+def main(world, name, outdir, keep=""):
     H.reset(); S.setup(64, 64, 1); W.BUILD[world](); tex = os.path.join(outdir, "Textures"); os.makedirs(tex, exist_ok=True); bpy.context.view_layer.update()
     lights = []
     for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
@@ -131,7 +134,9 @@ def main(world, name, outdir):
             bpy.data.objects.remove(o); continue
         o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); decimate(o)
         decal = any(m and m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].is_linked for m in o.data.materials)
-        if not decal:
+        if o.get("own_uv"):
+            pass                             # laid out where it was modelled
+        elif not decal:
             box_uv(o)
         elif o.data.uv_layers:
             o.data.uv_layers[0].name = "UVMap"
@@ -151,7 +156,7 @@ def main(world, name, outdir):
     ms = [o for o in bpy.data.objects if o.type == "MESH"]; tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ms}; print("tris", sum(tris.values()), "objects", len(ms), sorted(tris.items(), key=lambda x: -x[1])[:6], flush=True)
     for o in ms:
         o.hide_render = True                 # every bake would otherwise reload the whole world for one quad
-    rep = materials(used, name, tex)
+    rep = materials(used, name, tex, keep)
     for o in ms:
         o.hide_render = False
     json.dump(dict(materials=rep, lights=lights), open(os.path.join(outdir, name + ".json"), "w"), indent=1)
@@ -161,4 +166,4 @@ def main(world, name, outdir):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

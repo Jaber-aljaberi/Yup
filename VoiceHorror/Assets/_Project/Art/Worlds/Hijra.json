@@ -379,16 +379,16 @@
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Rope",
-   "source": "Rope",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Hijra_WellStoneA",
+   "source": "WellStoneA",
+   "albedo": "Hijra_WellStoneA_A.jpg",
+   "normal": "Hijra_WellStoneA_N.jpg",
+   "smooth": "Hijra_WellStoneA_S.png",
    "alpha": false,
    "color": [
-    0.1599999964237213,
-    0.10999999940395355,
-    0.05999999865889549
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -396,20 +396,20 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.050000011920928955,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
-   "name": "Hijra_Leather",
-   "source": "Leather",
-   "albedo": "",
-   "normal": "",
-   "smooth": "",
+   "name": "Hijra_WellStoneB",
+   "source": "WellStoneB",
+   "albedo": "Hijra_WellStoneB_A.jpg",
+   "normal": "Hijra_WellStoneB_N.jpg",
+   "smooth": "Hijra_WellStoneB_S.png",
    "alpha": false,
    "color": [
-    0.054999999701976776,
-    0.029999999329447746,
-    0.017999999225139618
+    1.0,
+    1.0,
+    1.0
    ],
    "emission": [
     0,
@@ -417,7 +417,91 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.30000001192092896,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_WellStoneWet",
+   "source": "WellStoneWet",
+   "albedo": "Hijra_WellStoneWet_A.jpg",
+   "normal": "Hijra_WellStoneWet_N.jpg",
+   "smooth": "Hijra_WellStoneWet_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_WellWater",
+   "source": "WellWater",
+   "albedo": "Hijra_WellWater_A.jpg",
+   "normal": "Hijra_WellWater_N.jpg",
+   "smooth": "Hijra_WellWater_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_WellRope",
+   "source": "WellRope",
+   "albedo": "Hijra_WellRope_A.jpg",
+   "normal": "Hijra_WellRope_N.jpg",
+   "smooth": "Hijra_WellRope_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_WellHide",
+   "source": "WellHide",
+   "albedo": "Hijra_WellHide_A.jpg",
+   "normal": "Hijra_WellHide_N.jpg",
+   "smooth": "Hijra_WellHide_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -439,48 +523,6 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_Blanket",
-   "source": "Blanket",
-   "albedo": "Hijra_Blanket_A.jpg",
-   "normal": "Hijra_Blanket_N.jpg",
-   "smooth": "Hijra_Blanket_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_DryStone",
-   "source": "DryStone",
-   "albedo": "Hijra_DryStone_A.jpg",
-   "normal": "Hijra_DryStone_N.jpg",
-   "smooth": "Hijra_DryStone_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
@@ -565,6 +607,27 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Blanket",
+   "source": "Blanket",
+   "albedo": "Hijra_Blanket_A.jpg",
+   "normal": "Hijra_Blanket_N.jpg",
+   "smooth": "Hijra_Blanket_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {

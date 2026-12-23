@@ -18,15 +18,26 @@ namespace VoiceHorror.Gameplay.Puzzles
         public Transform[] throwPoints;
         public float throwRadius = 3.2f;
         public GameObject drum;
-        [Tooltip("The bucket that rises with the song.")]
+        [Tooltip("The bucket that rises with the song: its origin is where the rope is tied.")]
         public Transform load;
         public Vector3 loadBottom, loadTop;
+        [Tooltip("The drum lying in the bucket on its way up.")]
+        public GameObject cargo;
+        [Tooltip("One metre of rope hanging down from its origin on the pulley.")]
+        public Transform rope;
+        [Tooltip("The pulley. It turns about the world X axis.")]
+        public Transform wheel;
+        public float wheelRadius = 0.3f;
+        [Tooltip("Metres of rope in one repeat of its texture.")]
+        public float ropeTile = 0.12f;
 
         readonly SteadyHold _hold = new SteadyHold { SlipPerSec = 0.05f, GraceSec = 0.9f };
         AudioSource _creak;
         int _point;
         float _lastEcho;
         bool _throwing;
+        Renderer _ropeSkin;
+        MaterialPropertyBlock _ropeTiling;
 
         public override float Progress01 => _hold.Progress01;
 
@@ -40,7 +51,7 @@ namespace VoiceHorror.Gameplay.Puzzles
         {
             if (drum != null) drum.SetActive(false);
             base.Start();
-            if (load != null) load.position = Solved ? loadTop : loadBottom;
+            if (load != null) Haul(Solved ? 1f : 0f);
             _creak.Play();
             _lastEcho = VoiceEcho.LastUtteranceTime;
         }
@@ -67,8 +78,24 @@ namespace VoiceHorror.Gameplay.Puzzles
 
         protected override void OnTick(float dt)
         {
-            if (load != null) load.position = Vector3.Lerp(loadBottom, loadTop, _hold.Progress01);
+            if (load != null) Haul(_hold.Progress01);
             if (_hold.Done) Solve();
+        }
+
+        /// <summary>Puts the bucket part of the way up, with as much rope above it as is still out, and the pulley turned to match.</summary>
+        void Haul(float k)
+        {
+            float was = load.position.y;
+            load.position = Vector3.Lerp(loadBottom, loadTop, k);
+            if (wheel != null) wheel.Rotate(Vector3.right, (load.position.y - was) / wheelRadius * Mathf.Rad2Deg, Space.World);
+            if (rope == null) return;
+            float length = Mathf.Max(0.01f, rope.position.y - load.position.y);
+            rope.localScale = new Vector3(1f, length, 1f);
+            if (_ropeSkin == null) { _ropeSkin = rope.GetComponentInChildren<Renderer>(); _ropeTiling = new MaterialPropertyBlock(); }
+            var tiling = new Vector4(1f, length / ropeTile, 0f, 0f);
+            _ropeTiling.SetVector("_MainTex_ST", tiling);
+            _ropeTiling.SetVector("_BaseMap_ST", tiling); // the same thing under URP
+            _ropeSkin.SetPropertyBlock(_ropeTiling);
         }
 
         protected override void Update()
@@ -97,7 +124,8 @@ namespace VoiceHorror.Gameplay.Puzzles
 
         void Raised()
         {
-            if (load != null) load.position = loadTop;
+            if (load != null) Haul(1f);
+            if (cargo != null) cargo.SetActive(false);
             var w = FindFirstObjectByType<Weapons.WeaponController>();
             bool taken = w != null && w.Slots.Exists(s => s.unlocked && s.def.id == "w_tar");
             if (drum != null) drum.SetActive(!taken); // GameFlow hides it too when it restores a checkpoint after this

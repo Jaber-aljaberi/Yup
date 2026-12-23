@@ -53,6 +53,9 @@ namespace VoiceHorror.EditorTools
             return go.transform;
         }
 
+        /// <summary>A material that Place() made for a world, to use on something the script moves.</summary>
+        public static Material WorldMaterial(string name) => AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/{name}.mat");
+
         static Exception Missing(string name) => new InvalidOperationException($"{name}.fbx is missing from {CharDir}.");
 
         /// <summary>A model that is one mesh. Such an FBX keeps its axis conversion on its own root, so it goes under a pivot that is free to turn.</summary>
@@ -155,7 +158,7 @@ namespace VoiceHorror.EditorTools
         }
 
         /// <summary>Doors, seals and house things that story scripts move (exported on their own, see KEEP_ in export_worlds.py).</summary>
-        static readonly string[] Moving = { "LEAF", "SEAL", "THREAD", "CRADLE", "BLANKET", "PESTLE", "FALLEN" };
+        static readonly string[] Moving = { "LEAF", "SEAL", "THREAD", "CRADLE", "BLANKET", "PESTLE", "FALLEN", "WHEEL" };
 
         public static bool HasWorld(string name) => File.Exists($"{WorldDir}/{name}.fbx") && File.Exists($"{WorldDir}/{name}.json");
 

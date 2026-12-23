@@ -55,6 +55,7 @@
 | جار الله | `Jarallah` | سكون، هز راس، رفض، وكرتونة بيده |
 | المشعاب والطار | `NayefStick` و`NayefDrum` | نفس الموديل في اليد وفي مكان التقاطه. المشعاب بعقفة وقبضة جلد وحزوز، والطار جلد مشدود بمسامير ونقش حنّا وطوق ملوّن |
 | يدين نايف وفانوسه | `NayefArms` و`NayefLantern` | مسكة لكل غرض (الفانوس، المشعاب، الطار، اليد الفاضية) ومسكة للغناء، والفانوس يتمرجح مع الحركة |
+| القليب ودلوه | داخل `Nakhl` و`Hijra`، والدلو `NayefBucket` | طيّ حجر وعمق حقيقي، وخشبتين وبكرة ورشا وحوض. في النخل الدلو والرشا والبكرة يتحركون مع غناك |
 | المحطة، الهجرة، النخل، المسارب، الدحل | `Station` و`Hijra` و`Nakhl` و`Masarib` و`Dahl` | مع نقاط اللعب والإضاءة جاهزة |
 
 الملفات في `Assets/_Project/Art`. **ما تحتاج تضبط شي بيدك:** `Editor/ArtImport.cs` يضبط الاستيراد، و`Editor/ArtKit.cs` يسوي الخامات (Built-in أو URP).
@@ -67,7 +68,7 @@
 bash tools/blender/fetch_assets.sh ~/voicehorror-art
 ```
 
-يدين نايف من `hands.py`: `python hands.py preview <مجلد>` يصوّرها من عين اللاعب، و`python hands.py export Assets/_Project/Art/Characters` يصدّرها. الفانوس والمشعاب والطار من `props.py` بنفس الطريقة (`export <المجلد> Stick` يصدّر واحد بس).
+يدين نايف من `hands.py`: `python hands.py preview <مجلد>` يصوّرها من عين اللاعب، و`python hands.py export Assets/_Project/Art/Characters` يصدّرها. الفانوس والمشعاب والطار من `props.py` بنفس الطريقة (`export <المجلد> Stick` يصدّر واحد بس). القليب من `well.py` (`python well.py preview <مجلد>` يصوّره)، ويدخل مع تصدير النخل والهجرة، ودلوه `Bucket` من `props.py`.
 
 **المصادر:** شبكة الجسم الأساسية من MakeHuman (رخصة CC0)، وخط لوحة البقالة Lalezar وخط الكرتونة Aref Ruqaa (رخصة OFL). الباقي كله (الملابس، الوجوه، المباني، الخامات) مصنوع للمشروع.
 
