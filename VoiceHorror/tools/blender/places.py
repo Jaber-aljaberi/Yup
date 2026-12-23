@@ -1,5 +1,4 @@
-"""The longer night: what is behind the sealed doors, the palm gardens and
-the three-storey passages under the sinkhole. Registers its worlds in worlds.BUILD."""
+"""The longer night: what is behind the sealed doors, and the palm gardens. Registers its worlds in worlds.BUILD."""
 import bpy, bmesh, math, os
 import numpy as np
 import garments as C, mats as M, scene as S, worlds as W
@@ -240,88 +239,4 @@ def nakhl():
     paper("EV_5", (hx + 0.25, hy + 1.05, 0.40), 0.4); W.night(0.05, 1.3, (0.5, 0.45, -0.62))
 
 
-def _water():
-    g = M.G("BlackWater"); v = g.coord(); return g.out(Base_Color=(0.004, 0.005, 0.006), Roughness=0.03, Normal=g.bump(g.noise(v, 3.5, 3), 0.05, 0.01))
-
-
-# ================================================================ 5. المسارب
-
-L1, L2, L3 = 0.0, -7.0, -14.0
-NODES = {"S": (0, 0, L1), "A": (0, 11, L1), "B": (-13, 13, L1), "C": (11, 15, L1), "D": (-3, 23, L1), "E": (15, 27, L1), "F": (24, 11, L1), "G": (6, 35, L1), "H": (27, 33, L1),
-         "P": (-15, 37, L2), "Q": (-16, 23, L2), "R": (-30, 21, L2), "T": (-4, 16, L2), "U": (-19, 8, L2), "V": (-6, 1, L2), "Wt": (10, 20, L2), "X": (-19, -7, L2), "Y": (7, -9, L2),
-         "Z": (26, -12, L3), "a": (28, 4, L3), "b": (16, 11, L3), "c": (18, 25, L3), "d": (4, 28, L3), "e": (-7, 19, L3), "f": (-11, 5, L3)}
-EDGES = ["SA", "AB", "AC", "AD", "CE", "CF", "EG", "EH", "GP", "PQ", "QR", "QT", "QU", "TV", ("T", "Wt"), "VX", "VY", "YZ", "Za", "ab", "bc", "cd", "de", "ef"]
-
-
-def curve(a, b, seed):
-    """A tunnel never runs straight: a few control points pushed sideways."""
-    a, b = Vector(a), Vector(b); L = (b - a).length; n = max(4, int(L / 1.1)); s = (b - a).to_2d().normalized(); s = Vector((-s.y, s.x, 0)); P = []
-    for i in range(n + 1):
-        t = i / n; w = math.sin(math.pi * t); P.append(a.lerp(b, t) + s * w * (1.5 * noise.noise(Vector((seed * 3.7, t * 2.2, 1))) + 0.6 * noise.noise(Vector((seed * 1.3, t * 6, 4)))))
-    return P
-
-
-def masarib():
-    rock = _get("tunnel", lambda: W.limestone("TunnelRock", 0.5, (0.115, 0.095, 0.075), (0.30, 0.262, 0.212))); path = []; r = np.random.default_rng(8)
-    for i, e in enumerate(EDGES):
-        P = curve(NODES[e[0]], NODES[e[1]], i + 1); path += [(p, 1.55 + 0.45 * noise.noise(Vector((i, k * 0.33, 9))) + 0.2) for k, p in enumerate(P)]
-    for k, p in NODES.items():
-        path.append((Vector(p), 2.5 if k not in "S" else 3.0))
-    pts = np.array([p[:] for p, _ in path]); bm = bmesh.new()
-    for p, rad in path:         # the air: overlapping lumpy balls, fused, then turned inside out
-        m = Matrix.Translation(p + Vector((0, 0, rad * 0.72))) @ Matrix.Diagonal((1, 1, 1.02, 1)); g = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rad, matrix=m)
-        for v in g["verts"]:
-            c = p + Vector((0, 0, rad * 0.72)); v.co = c + (v.co - c) * (1 + 0.22 * noise.noise(v.co * 0.55))
-    # The hole you came down through.
-    g = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=1.3, radius2=1.1, depth=12, matrix=Matrix.Translation((0, -0.6, 8)))
-    cave = new("Cave", bm, rock); C.voxel(cave, 0.24); me = cave.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
-    fl = np.empty(len(co))
-    for i in range(0, len(co), 4000):
-        q = co[i:i + 4000]; d = ((q[:, None, :2] - pts[None, :, :2]) ** 2).sum(2) + ((q[:, None, 2] - pts[None, :, 2] - 1.2) ** 2) * 1.6; w = np.exp(-d / 1.1); s = w.sum(1); near = pts[d.argmin(1), 2]; fl[i:i + 4000] = np.where(s > 1e-9, (w * pts[None, :, 2]).sum(1) / np.maximum(s, 1e-12), near)
-    for i, v in enumerate(co):
-        p = Vector(v); z = fl[i] + 0.09 * noise.noise(Vector((p.x * 0.7, p.y * 0.7, 1))); lum = 0.30 * noise.fractal(p * 0.75, 0.9, 2, 4) + 0.16 * abs(noise.noise(p * 2.1))
-        if v[2] < z + 0.12:
-            v[2] = z
-        else:
-            v[0] += lum * 0.8; v[1] += lum * 0.8; v[2] += lum * 0.5
-    me.vertices.foreach_set("co", co.ravel()); me.flip_normals(); me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.update()
-    print("cave faces", len(me.polygons), flush=True)
-    # Pieces of about 14 m, so that sound has several walls to cross instead of one.
-    cen = np.empty(len(me.polygons) * 3); me.polygons.foreach_get("center", cen); cen = cen.reshape(-1, 3); lvl = np.clip(np.round(-(cen[:, 2] - 1.4) / 7), 0, 2); key = (np.floor((cen[:, 0] + 40) / 14) + 10 * np.floor((cen[:, 1] + 20) / 14) + 100 * lvl).astype(int)
-    for k in np.unique(key):
-        b2 = bmesh.new(); b2.from_mesh(me); b2.faces.ensure_lookup_table(); bmesh.ops.delete(b2, geom=[b2.faces[i] for i in np.nonzero(key != k)[0]], context="FACES"); q = new("T", b2, rock, True); q.name = f"KEEP_OC_TUNNEL_{k}"
-    bpy.data.objects.remove(cave)
-    # Teeth: grouped, wet, and growing out of the rock itself (each one starts where a ray upwards meets the roof).
-    from mathutils.bvhtree import BVHTree
-    dg = bpy.context.evaluated_depsgraph_get(); b3 = bmesh.new()
-    for q in [o for o in bpy.data.objects if o.name.startswith("KEEP_OC_TUNNEL_")]:
-        b3.from_mesh(q.data)
-    tree = BVHTree.FromBMesh(b3); st, boulders = [], []
-    for i in range(95):
-        p, rad = path[int(r.integers(len(path)))]; a = r.uniform(0, 6.28); c = p + Vector((math.cos(a), math.sin(a), 0)) * rad * r.uniform(0.1, 0.6)
-        for j in range(int(r.integers(2, 7))):
-            q = c + Vector((r.normal(0, 0.28), r.normal(0, 0.28), 1.0)); hit = tree.ray_cast(q, Vector((0, 0, 1)), 5)[0]
-            if hit is None or hit.z - p.z < 1.9:
-                continue
-            L = min(r.uniform(0.15, 1.0) * (1.3 if j == 0 else 0.7), hit.z - p.z - 1.75)
-            st.append(cyl("Stal", hit + Vector((0, 0, 0.12)), r.uniform(0.05, 0.15), max(0.15, L) + 0.12, rock, 9, 0.006, 6, 0.035, axis=(r.uniform(-0.07, 0.07), r.uniform(-0.07, 0.07), -1)))
-        if r.random() < 0.8:        # fallen blocks along the walls, never in the way
-            a = r.uniform(0, 6.28); hit = tree.ray_cast(p + Vector((0, 0, 0.35)), Vector((math.cos(a), math.sin(a), 0)), 6)[0]
-            if hit is not None and (hit - p).length > 1.5:
-                s_ = r.uniform(0.25, 0.55); boulders.append(box("Boulder", hit - Vector((math.cos(a), math.sin(a), 0)) * 0.08 + Vector((0, 0, -0.45)), (s_ * 1.3, s_, s_ * 0.9), rock, 0.12, 0.10, 0.12, r.uniform(0, 3)))
-    b3.free(); join(boulders, "Boulders")
-    join(st, "Stalactites")
-    # The middle storey is flooded to the ankle.
-    ground("Water", (46, 52), 2.0, lambda x, y: L2 + 0.17, _water(), (-9, 14))
-    W.lantern((0.9, 1.4, 0.06), 60); S.light("SPOT", (0, -0.6, 11), (0, -0.6, 0), 700, (0.50, 0.64, 1.0), 0.6, 26, name="Shaft"); cyl("Rope", (0.0, -0.6, 0.1), 0.02, 12, _get("rope3", lambda: M.flat("Rope3", (0.16, 0.11, 0.06), 0.95)), 8)
-    N = lambda k: NODES[k]; mk = lambda n, k, rz=0.0, dx=0, dy=0: marker(n, (N(k)[0] + dx, N(k)[1] + dy, N(k)[2] + 0.08), rz)
-    mk("SPAWN_player", "S", math.pi, 0, 0.6); mk("EXIT_dahl", "f"); mk("LEVEL_2", "P"); mk("LEVEL_3", "Z")
-    for f, k, ends in (("FORK_0", "A", "BD"), ("FORK_1", "C", "F"), ("FORK_2", "E", "H"), ("FORK_3", "Q", "RU"), ("FORK_4", "T", ("Wt",)), ("FORK_5", "V", "X")):
-        mk(f, k)
-        for i, e in enumerate(ends):
-            mk(f"{f}_END_{i}", e)
-    mk("TAPE_10", "Wt", 0, 0.8, 0.5); mk("PATROL_10", "D"); mk("PATROL_11", "C"); mk("PATROL_12", "E"); mk("PATROL_20", "Q"); mk("PATROL_21", "T"); mk("PATROL_22", "V"); mk("PATROL_30", "a"); mk("PATROL_31", "c"); mk("PATROL_32", "e"); mk("DIRECTOR_0", "B"); mk("DIRECTOR_1", "H"); mk("DIRECTOR_2", "R"); mk("DIRECTOR_3", "X"); mk("DIRECTOR_4", "d")
-    x = N("H"); paper("EV_6", (x[0] + 0.6, x[1] + 0.4, x[2] + 0.10), 0.7); S.world((0.003, 0.004, 0.006), 1)
-
-
-W.BUILD.update(nakhl=nakhl, masarib=masarib)
+W.BUILD.update(nakhl=nakhl)

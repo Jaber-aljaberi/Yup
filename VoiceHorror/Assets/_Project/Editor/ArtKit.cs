@@ -254,6 +254,30 @@ namespace VoiceHorror.EditorTools
             return m;
         }
 
+        /// <summary>Under the ground, wet rock and water must not mirror the night sky.</summary>
+        public static void DarkReflections(World w, Transform parent)
+        {
+            Directory.CreateDirectory(MatDir);
+            string path = MatDir + "/CaveDark.cubemap";
+            var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(path);
+            if (cube == null)
+            {
+                cube = new Cubemap(16, TextureFormat.RGBA32, false);
+                var px = new Color[16 * 16];
+                for (int i = 0; i < px.Length; i++) px[i] = new Color(0.022f, 0.022f, 0.026f);
+                for (int f = 0; f < 6; f++) cube.SetPixels(px, (CubemapFace)f);
+                cube.Apply();
+                AssetDatabase.CreateAsset(cube, path);
+            }
+            var p = new GameObject("Dark reflections").AddComponent<ReflectionProbe>();
+            p.transform.SetParent(parent, false);
+            p.transform.position = w.bounds.center;
+            p.mode = ReflectionProbeMode.Custom;
+            p.customBakedTexture = cube;
+            p.size = w.bounds.size + Vector3.one * 4f;
+            p.importance = 10;
+        }
+
         // ------------------------------------------------------------ Materials (built-in and URP)
 
         enum Blend { Opaque, Cutout, Fade }

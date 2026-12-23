@@ -631,6 +631,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_PitRock",
+   "source": "PitRock",
+   "albedo": "Hijra_PitRock_A.jpg",
+   "normal": "Hijra_PitRock_N.jpg",
+   "smooth": "Hijra_PitRock_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_Orny",
    "source": "Orny",
    "albedo": "Hijra_Orny_A.jpg",
@@ -754,27 +775,6 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
-   "opacity": 1.0
-  },
-  {
-   "name": "Hijra_PitRock",
-   "source": "PitRock",
-   "albedo": "Hijra_PitRock_A.jpg",
-   "normal": "Hijra_PitRock_N.jpg",
-   "smooth": "Hijra_PitRock_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
    "opacity": 1.0
   },
   {

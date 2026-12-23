@@ -9,16 +9,15 @@ Object name prefixes read by the Unity scene builder:
 import bpy, bmesh, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import garments as C, human as H, scene as S, worlds as W, places
+import garments as C, human as H, scene as S, worlds as W, places, cave
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
 NOCOL = ("Trim", "PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
-RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "PitMouth": 0.10, "Tower": 0.5, "Athel": 0.34, "Roof": 0.3, "FamAlDahl": 0.0, "Cave": 0.5, "KEEP_OC_TUNNEL_": 0.4, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
-FAM_TRIS = 150000
+RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "Tower": 0.5, "Athel": 0.34, "Roof": 0.3, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FLOORLIKE = ("Jareed", "Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
-TILE = {"Mud": 4.0, "HouseMud": 4.5, "Juss": 2.0, "Jareed": 1.0, "Sand": 5.0, "SandHijra": 5.0, "Limestone": 5.0, "TunnelRock": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "MouthRock": 3.0, "PitRock": 5.0, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
-BIG = ("HouseMud", "TunnelRock", "Soil", "Mud", "Sand", "SandHijra", "Limestone", "MouthRock", "StationWall", "Concrete", "Asphalt")
+TILE = {"Mud": 4.0, "HouseMud": 4.5, "Juss": 2.0, "Jareed": 1.0, "Sand": 5.0, "SandHijra": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+BIG = ("HouseMud", "Soil", "Mud", "Sand", "SandHijra", "StationWall", "Concrete", "Asphalt")
 CELL = 16.0
 
 
@@ -32,10 +31,7 @@ def starts(n, keys):
 
 def decimate(o):
     n = len(o.data.polygons); b = base(o)
-    if b == "FamAlDahl":
-        r = min(1, FAM_TRIS / (2 * n))
-    else:
-        r = RATIO.get("KEEP_OC_TUNNEL_" if b.startswith("KEEP_OC_TUNNEL") else b, 0.6)
+    r = RATIO.get(b, 0.6)
     if n < 160 or r >= 1 or o.get("own_uv") or o.get("whole"):
         return
     m = o.modifiers.new("D", "DECIMATE"); m.ratio = r
@@ -94,7 +90,12 @@ def materials(used, name, out, keep):
     for m in used:
         p = m.node_tree.nodes["Principled BSDF"]; tag = f"{name}_{m.name}"; d = dict(name=tag, source=m.name, albedo="", normal="", smooth="", alpha=False, color=[1, 1, 1], emission=[0, 0, 0], metallic=p.inputs["Metallic"].default_value, smoothness=0.1)
         lk = p.inputs["Base Color"].is_linked; ims = [n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE"]
-        if p.inputs["Transmission Weight"].default_value > 0.5:
+        if m.name in cave.MAPS:              # painted or baked where it was made
+            if cave.MAPS[m.name]:
+                a, nr, gl = (q[::-1].astype(np.float32) for q in cave.MAPS[m.name]); h, w = gl.shape; one = np.ones((h, w, 1), np.float32); write(np.dstack([a, one]), os.path.join(out, tag + "_A.jpg"), True); write(np.dstack([nr, one]), os.path.join(out, tag + "_N.jpg"), False)
+                g = np.zeros((h // 2, w // 2, 4), np.float32); g[..., 3] = gl[::2, ::2]; write(g, os.path.join(out, tag + "_S.png"), False)
+            d.update(albedo=tag + "_A.jpg", normal=tag + "_N.jpg", smooth=tag + "_S.png")
+        elif p.inputs["Transmission Weight"].default_value > 0.5:
             d.update(alpha=True, color=[0.9, 0.8, 0.6], smoothness=0.9, metallic=0.0, opacity=0.18)
         elif p.inputs["Alpha"].is_linked and ims:
             px = lambda im: (a := np.empty(im.size[0] * im.size[1] * 4, np.float32), im.pixels.foreach_get(a), a.reshape(im.size[1], im.size[0], 4))[2]
@@ -121,7 +122,9 @@ def pivot(o):
 
 
 def main(world, name, outdir, keep=""):
-    H.reset(); S.setup(64, 64, 1); W.BUILD[world](); tex = os.path.join(outdir, "Textures"); os.makedirs(tex, exist_ok=True); bpy.context.view_layer.update()
+    if keep:
+        cave.KEEP += [m for m in ("MouthWall", "MouthHeads", "BuriedSkin") if os.path.exists(os.path.join(outdir, "Textures", f"{name}_{m}_S.png"))]
+    H.reset(); S.setup(64, 64, 1); W.BUILD[world](); TILE.update(cave.SIZE); tex = os.path.join(outdir, "Textures"); os.makedirs(tex, exist_ok=True); bpy.context.view_layer.update()
     lights = []
     for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
         if o.data.type != "SUN":

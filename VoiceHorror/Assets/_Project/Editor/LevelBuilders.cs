@@ -319,6 +319,8 @@ namespace VoiceHorror.EditorTools
             var dahl = ArtKit.Place("Dahl", DahlAt, k.Geometry);
             var nakhl = ArtKit.Place("Nakhl", NakhlAt, k.Geometry);
             var masarib = ArtKit.Place("Masarib", MasaribAt, k.Geometry);
+            ArtKit.DarkReflections(dahl, k.Geometry);
+            ArtKit.DarkReflections(masarib, k.Geometry);
             Mood(StationAt, NightFog, 0.012f, NightAmbient, 0.32f);
             Mood(HijraAt, NightFog, 0.017f, NightAmbient, 0.34f);
             Mood(DahlAt, new Color(0.012f, 0.010f, 0.012f), 0.030f, new Color(0.030f, 0.028f, 0.034f), 0f);

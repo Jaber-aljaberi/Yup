@@ -72,6 +72,7 @@ namespace VoiceHorror.EditorTools
             if (file.EndsWith("_N")) ti.textureType = TextureImporterType.NormalMap;
             else if (file.EndsWith("_S")) { ti.sRGBTexture = false; ti.alphaIsTransparency = false; }
             else if (assetPath.EndsWith(".png")) { ti.alphaIsTransparency = true; ti.mipMapsPreserveCoverage = true; ti.alphaTestReferenceValue = 0.4f; }
+            if (file.StartsWith("Dahl_MouthWall")) ti.maxTextureSize = 4096; // one picture for the whole wall
             if (file.StartsWith("Sky_")) { ti.mipmapEnabled = false; ti.maxTextureSize = 4096; ti.wrapModeV = TextureWrapMode.Clamp; }
         }
 

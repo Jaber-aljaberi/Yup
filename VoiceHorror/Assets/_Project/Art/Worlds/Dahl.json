@@ -22,11 +22,95 @@
    "opacity": 1.0
   },
   {
-   "name": "Dahl_MouthRock",
-   "source": "MouthRock",
-   "albedo": "Dahl_MouthRock_A.jpg",
-   "normal": "Dahl_MouthRock_N.jpg",
-   "smooth": "Dahl_MouthRock_S.png",
+   "name": "Dahl_CaveFloor",
+   "source": "CaveFloor",
+   "albedo": "Dahl_CaveFloor_A.jpg",
+   "normal": "Dahl_CaveFloor_N.jpg",
+   "smooth": "Dahl_CaveFloor_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Flowstone",
+   "source": "Flowstone",
+   "albedo": "Dahl_Flowstone_A.jpg",
+   "normal": "Dahl_Flowstone_N.jpg",
+   "smooth": "Dahl_Flowstone_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_MouthWall",
+   "source": "MouthWall",
+   "albedo": "Dahl_MouthWall_A.jpg",
+   "normal": "Dahl_MouthWall_N.jpg",
+   "smooth": "Dahl_MouthWall_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_MouthHeads",
+   "source": "MouthHeads",
+   "albedo": "Dahl_MouthHeads_A.jpg",
+   "normal": "Dahl_MouthHeads_N.jpg",
+   "smooth": "Dahl_MouthHeads_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Gullet",
+   "source": "Gullet",
+   "albedo": "Dahl_Gullet_A.jpg",
+   "normal": "Dahl_Gullet_N.jpg",
+   "smooth": "Dahl_Gullet_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -69,6 +153,69 @@
    "albedo": "Dahl_Tin_A.jpg",
    "normal": "Dahl_Tin_N.jpg",
    "smooth": "Dahl_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Wood",
+   "source": "Wood",
+   "albedo": "Dahl_Wood_A.jpg",
+   "normal": "Dahl_Wood_N.jpg",
+   "smooth": "Dahl_Wood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Hide",
+   "source": "Hide",
+   "albedo": "Dahl_Hide_A.jpg",
+   "normal": "Dahl_Hide_N.jpg",
+   "smooth": "Dahl_Hide_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Dahl_Iron",
+   "source": "Iron",
+   "albedo": "Dahl_Iron_A.jpg",
+   "normal": "Dahl_Iron_N.jpg",
+   "smooth": "Dahl_Iron_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -158,7 +305,7 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 230.0,
+   "energy": 62.0,
    "angle": 0.0
   },
   {
@@ -170,7 +317,7 @@
     0.5,
     0.18000000715255737
    ],
-   "energy": 190.0,
+   "energy": 40.0,
    "angle": 0.0
   },
   {

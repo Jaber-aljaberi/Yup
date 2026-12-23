@@ -22,6 +22,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Masarib_Gullet",
+   "source": "Gullet",
+   "albedo": "Masarib_Gullet_A.jpg",
+   "normal": "Masarib_Gullet_N.jpg",
+   "smooth": "Masarib_Gullet_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Masarib_Cardboard",
    "source": "Cardboard",
    "albedo": "Masarib_Cardboard_A.jpg",
@@ -64,6 +85,48 @@
    "opacity": 1.0
   },
   {
+   "name": "Masarib_Flowstone",
+   "source": "Flowstone",
+   "albedo": "Masarib_Flowstone_A.jpg",
+   "normal": "Masarib_Flowstone_N.jpg",
+   "smooth": "Masarib_Flowstone_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Masarib_Clay",
+   "source": "Clay",
+   "albedo": "Masarib_Clay_A.jpg",
+   "normal": "Masarib_Clay_N.jpg",
+   "smooth": "Masarib_Clay_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Masarib_Flame",
    "source": "Flame",
    "albedo": "",
@@ -85,11 +148,74 @@
    "opacity": 1.0
   },
   {
+   "name": "Masarib_DripRock",
+   "source": "DripRock",
+   "albedo": "Masarib_DripRock_A.jpg",
+   "normal": "Masarib_DripRock_N.jpg",
+   "smooth": "Masarib_DripRock_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Masarib_CaveFloor",
+   "source": "CaveFloor",
+   "albedo": "Masarib_CaveFloor_A.jpg",
+   "normal": "Masarib_CaveFloor_N.jpg",
+   "smooth": "Masarib_CaveFloor_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Masarib_Tin",
    "source": "Tin",
    "albedo": "Masarib_Tin_A.jpg",
    "normal": "Masarib_Tin_N.jpg",
    "smooth": "Masarib_Tin_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Masarib_BuriedSkin",
+   "source": "BuriedSkin",
+   "albedo": "Masarib_BuriedSkin_A.jpg",
+   "normal": "Masarib_BuriedSkin_N.jpg",
+   "smooth": "Masarib_BuriedSkin_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -145,6 +271,69 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Masarib_Wood",
+   "source": "Wood",
+   "albedo": "Masarib_Wood_A.jpg",
+   "normal": "Masarib_Wood_N.jpg",
+   "smooth": "Masarib_Wood_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Masarib_Hide",
+   "source": "Hide",
+   "albedo": "Masarib_Hide_A.jpg",
+   "normal": "Masarib_Hide_N.jpg",
+   "smooth": "Masarib_Hide_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Masarib_Iron",
+   "source": "Iron",
+   "albedo": "Masarib_Iron_A.jpg",
+   "normal": "Masarib_Iron_N.jpg",
+   "smooth": "Masarib_Iron_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {
