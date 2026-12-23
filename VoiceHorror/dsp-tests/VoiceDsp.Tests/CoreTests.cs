@@ -317,6 +317,9 @@ namespace VoiceHorror.Dsp.Tests
     public class ArabicShaperTests
     {
         [Fact]
+        public void SignStaysBeforeItsNumber() => Assert.StartsWith("-65 dB", ArabicShaper.ToVisual("الهدوء -65 dB"));
+
+        [Fact]
         public void LatinUnchanged() => Assert.Equal("Hello 123", ArabicShaper.ToVisual("Hello 123"));
 
         [Fact]

@@ -70,7 +70,7 @@ namespace VoiceHorror.UI
                 {
                     var v = _runner.Result;
                     Ui.Text(new Rect(x, y, w, 50), Loc.T("cal.done"), 32, TextAnchor.UpperLeft, Ui.Good, true);
-                    Ui.Text(new Rect(x, y + 60, w, 40), Loc.F("cal.result", v.NoiseFloorDb, v.TalkDb, v.LoudDb), 24, TextAnchor.UpperLeft, Ui.Ink, false, false, false);
+                    Ui.Text(new Rect(x, y + 60, w, 40), Loc.F("cal.result", v.NoiseFloorDb, v.TalkDb, v.LoudDb), 24, TextAnchor.UpperLeft, Ui.Ink, false, false);
                     if (v.Issue == CalibrationIssue.LoudNotLouder) Ui.Text(new Rect(x, y + 110, w, 80), Loc.T("cal.loud_warn"), 22, TextAnchor.UpperLeft, Ui.Gold);
                     DrawLiveMeter(new Rect(x, y + 210, w, 30));
                     if (Ui.Button(new Rect(Ui.StartX(r, 260, 50), r.yMax - 100, 260, 60), Loc.T("btn.continue"), 28)) Close();
@@ -84,7 +84,7 @@ namespace VoiceHorror.UI
                     string msg = v.Issue == CalibrationIssue.NoData ? Loc.T("cal.nodata") : Loc.T("cal.noisy");
                     Ui.Text(new Rect(x, y, w, 120), msg, 28, TextAnchor.UpperLeft, Ui.Bad);
                     if (v.Issue != CalibrationIssue.NoData)
-                        Ui.Text(new Rect(x, y + 130, w, 40), Loc.F("cal.result", v.NoiseFloorDb, v.TalkDb, v.LoudDb), 22, TextAnchor.UpperLeft, Ui.InkDim, false, false, false);
+                        Ui.Text(new Rect(x, y + 130, w, 40), Loc.F("cal.result", v.NoiseFloorDb, v.TalkDb, v.LoudDb), 22, TextAnchor.UpperLeft, Ui.InkDim, false, false);
                     if (Ui.Button(new Rect(r.center.x - 150, r.yMax - 100, 300, 60), Loc.T("btn.retry"), 28)) _runner.Begin();
                     break;
                 }

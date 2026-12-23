@@ -29,21 +29,24 @@ namespace VoiceHorror.UI
         public static float H { get; private set; } = 1080f;
         public static bool Rtl => Loc.IsArabic;
 
-        static Font _font;
+        static Font _font, _boldFont;
         static readonly Dictionary<int, GUIStyle> Styles = new Dictionary<int, GUIStyle>();
         static readonly Dictionary<string, List<string>> WrapCache = new Dictionary<string, List<string>>();
 
         /// <summary>Call at the start of every OnGUI.</summary>
         public static void Begin()
         {
-            Scale = Mathf.Max(0.5f, Screen.height / VirtualHeight);
+            Scale = Mathf.Max(0.3f, Screen.height / VirtualHeight); // low floor: a docked Game view must still fit every button
             W = Screen.width / Scale;
             H = Screen.height / Scale;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Scale, Scale, 1f));
             if (_font == null)
             {
-                // OS fonts that contain Arabic presentation forms (Windows / macOS), Latin fallback last.
-                _font = Font.CreateDynamicFontFromOSFont(new[] { "Tahoma", "Segoe UI", "Geeza Pro", "Arial Unicode MS", "Noto Sans Arabic", "Arial" }, 32);
+                // Bundled font (Resources/Fonts, OFL) with every Arabic presentation form ArabicShaper writes, so text
+                // never depends on what the computer has installed. OS fonts are only the fallback.
+                _font = Resources.Load<Font>("Fonts/Vazirmatn-Regular");
+                _boldFont = Resources.Load<Font>("Fonts/Vazirmatn-Bold");
+                if (_font == null) _font = Font.CreateDynamicFontFromOSFont(new[] { "Tahoma", "Segoe UI", "Geeza Pro", "Arial Unicode MS", "Noto Sans Arabic", "Arial" }, 32);
                 Styles.Clear();
             }
         }
@@ -54,10 +57,10 @@ namespace VoiceHorror.UI
             if (Styles.TryGetValue(key, out var s)) return s;
             s = new GUIStyle(GUI.skin.label)
             {
-                font = _font,
+                font = bold && _boldFont != null ? _boldFont : _font,
                 fontSize = size,
                 alignment = anchor,
-                fontStyle = bold ? FontStyle.Bold : FontStyle.Normal,
+                fontStyle = bold && _boldFont == null ? FontStyle.Bold : FontStyle.Normal,
                 wordWrap = false,
                 richText = false,
                 clipping = TextClipping.Overflow,

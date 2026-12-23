@@ -203,6 +203,10 @@ namespace VoiceHorror.UI.Text
                 for (int k = i; k < j; k++) dirs[k] = resolved;
                 i = j - 1;
             }
+            // A sign belongs to its number: "-65" must not become "65-".
+            for (int i = 0; i + 1 < shaped.Length; i++)
+                if ((shaped[i] == '-' || shaped[i] == '+' || shaped[i] == '\u2212') && char.IsDigit(shaped[i + 1]) && (i == 0 || shaped[i - 1] == ' '))
+                    dirs[i] = Dir.Ltr;
 
             var sb = new StringBuilder(shaped.Length);
             int end = shaped.Length;

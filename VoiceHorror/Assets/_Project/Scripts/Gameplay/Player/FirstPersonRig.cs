@@ -21,12 +21,14 @@ namespace VoiceHorror.Gameplay.Player
     {
         public CharacterPalette palette = new CharacterPalette();
         public Light lanternLight;
+        [Tooltip("The burning wick inside the lantern's glass.")]
+        public Material flameMaterial;
         /// <summary>What the dark leaves of the lantern (1 = all of it; the passages set this).</summary>
         public static float LanternScale = 1f;
         public float lanternIntensity = 1.4f;
 
         ProceduralCharacter _arms, _lantern, _stick, _drum;
-        Transform _armL, _armR;
+        Transform _armL, _armR, _flame;
         Vector3 _restL, _restR;
         Quaternion _restRotL, _restRotR;
         Light _relicLight;
@@ -51,6 +53,17 @@ namespace VoiceHorror.Gameplay.Player
 
             _lantern = Spawn(_arms.Role("propL"), Blueprints.PropLantern, "Lantern");
             var flame = _lantern.Role("flame");
+            if (flame != null && flameMaterial != null)
+            {
+                _flame = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform;
+                _flame.name = "Wick";
+                Destroy(_flame.GetComponent<Collider>());
+                var fr = _flame.GetComponent<MeshRenderer>();
+                fr.sharedMaterial = flameMaterial;
+                fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _flame.gameObject.layer = gameObject.layer;
+                _flame.SetParent(flame, false);
+            }
             if (lanternLight == null)
             {
                 var lg = new GameObject("Lantern Light");
@@ -67,8 +80,10 @@ namespace VoiceHorror.Gameplay.Player
             _stick = Spawn(propR, Blueprints.PropStick, "Camel stick");
             _stick.transform.localRotation = Quaternion.Euler(20f, 0f, -12f);
             _drum = Spawn(propR, Blueprints.PropDrum, "Drum");
-            _drum.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            _drum.transform.localPosition = new Vector3(0f, 0.02f, 0.12f);
+            // Held low and small enough that the crosshair and the way ahead stay in sight.
+            _drum.transform.localRotation = Quaternion.Euler(70f, 0f, -10f);
+            _drum.transform.localPosition = new Vector3(0.07f, -0.03f, 0.06f);
+            _drum.transform.localScale = Vector3.one * 0.55f;
             var rl = new GameObject("Relic Light");
             rl.transform.SetParent(propR, false);
             _relicLight = rl.AddComponent<Light>();
@@ -163,6 +178,7 @@ namespace VoiceHorror.Gameplay.Player
             {
                 float flicker = 0.9f + 0.1f * Mathf.PerlinNoise(t * 6f, 0.3f);
                 lanternLight.intensity = LanternScale * lanternIntensity * flicker * (1f + voice * 0.6f) * (1f - _hidden * 0.7f) * (1f - _dead);
+                if (_flame != null) _flame.localScale = new Vector3(0.02f, 0.052f * flicker * (1f + voice * 0.5f), 0.02f) * (1f - _dead);
             }
             if (_relicLight != null)
             {

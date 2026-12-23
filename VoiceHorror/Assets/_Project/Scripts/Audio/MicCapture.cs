@@ -129,6 +129,9 @@ namespace VoiceHorror.Audio
             return 32;
         }
 
+        /// <summary>Capped, so one long loading frame does not count as a silent microphone.</summary>
+        static float FrameTime => Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+
         void Update()
         {
             if (_clip == null) return;
@@ -147,7 +150,7 @@ namespace VoiceHorror.Audio
             int micPos = Microphone.GetPosition(DeviceName);
             if (State == Status.Starting)
             {
-                _startTimer += Time.unscaledDeltaTime;
+                _startTimer += FrameTime;
                 if (micPos <= 0)
                 {
                     if (_startTimer > StartTimeoutSec) LoseDevice("Microphone produced no audio (check OS permission)");
@@ -159,7 +162,7 @@ namespace VoiceHorror.Audio
 
             if (micPos == _lastMicPos)
             {
-                _stuckTimer += Time.unscaledDeltaTime;
+                _stuckTimer += FrameTime;
                 if (_stuckTimer > StuckTimeoutSec) { LoseDevice("Microphone stopped delivering audio"); return; }
             }
             else

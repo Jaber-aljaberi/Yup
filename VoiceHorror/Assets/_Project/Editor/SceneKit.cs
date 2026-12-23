@@ -28,7 +28,7 @@ namespace VoiceHorror.EditorTools
 
         public readonly ConfigAssets.Bundle Config;
         public readonly Material Stone, Coral, Wood, DarkWood, Sand, Sea, Cloth, Metal, Lamp, CreatureDark, TapeMat, RelicMat, Fx;
-        public readonly Material Hair, Bone, Ghost, PlayerSkin, Abaya, ThobeWhite, CharGlow;
+        public readonly Material Hair, Bone, Ghost, PlayerSkin, Abaya, ThobeWhite, CharGlow, LanternGlass;
         readonly Dictionary<string, Material> _skins = new Dictionary<string, Material>();
         Transform _geometry;
 
@@ -54,6 +54,7 @@ namespace VoiceHorror.EditorTools
             PlayerSkin = ConfigAssets.Lit("PlayerSkin", new Color(0.72f, 0.55f, 0.42f), 0.3f);
             Abaya = ConfigAssets.Lit("Abaya", new Color(0.05f, 0.045f, 0.05f), 0.25f);
             ThobeWhite = ConfigAssets.Lit("Thobe", new Color(0.7f, 0.68f, 0.62f), 0.15f);
+            LanternGlass = ConfigAssets.Transparent("LanternGlass", new Color(1f, 0.6f, 0.24f, 0.28f));
             CharGlow = ConfigAssets.Lit("CharGlow", new Color(1f, 0.85f, 0.55f), 0.4f, new Color(1.6f, 1.2f, 0.7f));
         }
 
@@ -71,6 +72,7 @@ namespace VoiceHorror.EditorTools
             Directory.CreateDirectory(SceneDir);
             string path = $"{SceneDir}/{name}.unity";
             var scene = SceneManager.GetActiveScene();
+            CheckScripts(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, path);
             var list = EditorBuildSettings.scenes.ToList();
@@ -79,6 +81,19 @@ namespace VoiceHorror.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"[VoiceHorror] Built scene {path}");
             return path;
+        }
+
+        /// <summary>
+        /// Unity saves a component by its script file, and finds the file only when it is named after the class.
+        /// A component whose class shares a file with others works until the scene is reloaded, then is lost.
+        /// </summary>
+        static void CheckScripts(Scene scene)
+        {
+            var bad = new HashSet<string>();
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (mb != null && !AssetDatabase.Contains(MonoScript.FromMonoBehaviour(mb))) bad.Add(mb.GetType().Name);
+            if (bad.Count > 0) Debug.LogError("[VoiceHorror] These components will be lost when the scene is saved. Move each class to a file with its own name: " + string.Join(", ", bad));
         }
 
         /// <summary>Puts the named scenes first in Build Settings, in this order (others keep their order after).</summary>
@@ -231,7 +246,8 @@ namespace VoiceHorror.EditorTools
 
             camGo.AddComponent<CameraFx>();
             var rig = camGo.AddComponent<FirstPersonRig>();
-            rig.palette = new CharacterPalette { skin = PlayerSkin, cloth = ThobeWhite, dark = CreatureDark, glow = CharGlow, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
+            rig.palette = new CharacterPalette { skin = PlayerSkin, cloth = ThobeWhite, dark = CreatureDark, glow = LanternGlass, metal = Metal, wood = Wood, shell = Bone, hair = Hair, ghost = Ghost };
+            rig.flameMaterial = CharGlow;
 
             var pc = go.AddComponent<PlayerController>();
             pc.cameraPivot = head;
@@ -590,7 +606,9 @@ namespace VoiceHorror.EditorTools
         {
             var spot = Closet(pos, yaw);
             spot.name = "Wool screen (hiding spot)";
-            foreach (var r in spot.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Cloth;
+            var sadu = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Generated/ArtMaterials/Hijra_Sadu1.mat");
+            var wool = sadu != null ? sadu : Cloth;
+            foreach (var r in spot.GetComponentsInChildren<Renderer>()) r.sharedMaterial = wool;
             return spot;
         }
 

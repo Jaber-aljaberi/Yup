@@ -95,7 +95,7 @@ namespace VoiceHorror.UI
 
             string label = meter.Muted ? Loc.T("hud.muted") : Ui.LevelName(meter.Level);
             Color lc = meter.Muted ? Ui.InkDim : Ui.LevelColor(meter.Level);
-            Ui.Text(new Rect(r.x + 20, r.y + 10, 200, 36), label, 28, TextAnchor.UpperLeft, lc, true, false);
+            Ui.Text(new Rect(r.x + 20, r.y + 6, r.width - 40, 36), label, 28, TextAnchor.UpperLeft, lc, true, false);
             float radius = _emitter != null ? _emitter.CurrentRadius : meter.Radius;
             string heard = radius >= GameConfig.Tuning.screamRadius * 0.9f ? Loc.T("hud.level.Scream") + "!" : Loc.F("hud.heard", radius);
             Ui.Text(new Rect(r.x + 20, r.y + 14, r.width - 40, 30), heard, 20, TextAnchor.UpperRight, Ui.InkDim, false, false);

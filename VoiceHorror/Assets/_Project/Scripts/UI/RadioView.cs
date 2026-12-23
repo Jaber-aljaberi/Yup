@@ -71,7 +71,7 @@ namespace VoiceHorror.UI
             float w = Mathf.Min(1200f, Ui.W - 100f);
             string text = Loc.T(_current);
             float h = Ui.TextHeight(text, w - 60f, 26) + 70f;
-            var r = new Rect((Ui.W - w) / 2f, Ui.H - h - 150f, w, h);
+            var r = new Rect((Ui.W - w) / 2f, Ui.H - h - 195f, w, h);
             Ui.Panel(r, new Color(0.02f, 0.03f, 0.04f, 0.78f), false);
             Ui.Fill(Ui.Rtl ? new Rect(r.xMax - 4, r.y, 4, r.height) : new Rect(r.x, r.y, 4, r.height), Ui.Voice);
             Ui.Text(new Rect(r.x + 30, r.y + 12, r.width - 60, 30), Speaker(_current), 20, TextAnchor.UpperLeft, Ui.Voice, true, false);
