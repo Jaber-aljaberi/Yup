@@ -33,9 +33,28 @@ namespace VoiceHorror.Gameplay.World
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(1.2f, 1.8f, 0.6f);
             var r = go.GetComponent<ParticleSystemRenderer>();
-            if (GameConfig.Instance.effectMaterial != null) r.sharedMaterial = GameConfig.Instance.effectMaterial;
+            if (GameConfig.Instance.effectMaterial != null) r.sharedMaterial = Soft(GameConfig.Instance.effectMaterial);
             ps.Play();
             UnityEngine.Object.Destroy(go, 4f);
+        }
+
+        static Material _soft;
+
+        /// <summary>The effect material with a round, fading dot on it: without one every grain is a square up close.</summary>
+        static Material Soft(Material source)
+        {
+            if (_soft != null) return _soft;
+            const int n = 32;
+            var dot = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2(x - (n - 1) * 0.5f, y - (n - 1) * 0.5f).magnitude / (n * 0.5f);
+                    dot.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(1f, 0f, d)));
+                }
+            dot.Apply();
+            _soft = new Material(source) { mainTexture = dot, hideFlags = HideFlags.DontSave };
+            return _soft;
         }
     }
 }

@@ -123,6 +123,8 @@ namespace VoiceHorror.UI
             { "radio.pit", new[] { "الدحل ما له صدى. الشيبان كانوا يقولون: ما هو أصم. هو يسمع ويسكت.", "The sinkhole has no echo. The old men used to say: it is not deaf. It listens, and keeps quiet." } },
             { "radio.threat", new[] { "أحد سمعك. اسكت.", "Something heard you. Be quiet." } },
             { "radio.win", new[] { "سكتوا كلهم.", "They have all gone silent." } },
+            { "self.wall", new[] { "إذا سكتّ يقرّب. أغني وما أوقف: الطار، وإذا برد المشعاب.", "It comes when I go quiet. I sing and I do not stop: the drum, and while it rests, the stick." } },
+            { "self.wall_half", new[] { "نصهم سكت. كمّل، كمّل.", "Half of them are quiet. Go on. Go on." } },
             { "self.no_drum", new[] { "أثر الطار رايح للنخل، من الجدار المكسور. ما أنزل من غيره.", "The marks of the drum go to the palms, through the broken wall. I am not going down without it." } },
             { "sign.1", new[] { "«ارجع.»", "\"Go back.\"" } },
             { "sign.2", new[] { "«إن كنت بتنزل: لا تقول اسمك. ولا ترد عليه.»", "\"If you go down: do not say your name. And do not answer him.\"" } },

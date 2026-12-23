@@ -550,6 +550,12 @@ namespace VoiceHorror.EditorTools
             throat.range = 9f;
             mouth.GetComponent<WallBreath>().throat = throat;
             Sound(mouth.gameObject, WorldSound.Kind.Hum, 0.22f, 0.5f, 26f);
+            // Silence brings it closer; a song holds it (STORY.md, scene 10).
+            var samri = new GameObject("The last samri").AddComponent<WallSong>();
+            samri.transform.SetParent(k.Geometry, false);
+            samri.mouth = mouth;
+            samri.visual = mouth.GetComponent<WallBreath>();
+            samri.solid = still.transform;
             // Everything you have said tonight, back from the dark.
             Echo(k, dahl.Pos("TRIG_wall"), new Vector3(12f, 4f, 2f), mouth.transform, 6, 1.5f, true);
 

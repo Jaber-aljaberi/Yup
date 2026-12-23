@@ -9,6 +9,10 @@ namespace VoiceHorror.Gameplay.World
         public Transform wall;
         public Light throat;
         public float amount = 0.012f;
+        /// <summary>How far the wall has come out of its place (WallSong).</summary>
+        public Vector3 Shift { get; set; }
+        /// <summary>0..1: the faces are lit by a song.</summary>
+        public float Song { get; set; }
         Vector3 _pos, _scale;
         float _flinch, _strike, _dead = -1f, _base;
         CreatureBrain _brain;
@@ -43,10 +47,10 @@ namespace VoiceHorror.Gameplay.World
                 // Scale about the mouth, not about the model's origin.
                 Vector3 pivot = transform.position + Vector3.up * 2.4f;
                 wall.localScale = _scale * k;
-                wall.position = pivot + (_pos - pivot) * k;
+                wall.position = pivot + (_pos + Shift - pivot) * k;
             }
             if (throat != null)
-                throat.intensity = _dead >= 0f ? _base * Mathf.Clamp01(1f - _dead) : _base * (0.75f + 0.35f * breath + _flinch * 1.5f + (awake ? 0.6f : 0f));
+                throat.intensity = _dead >= 0f ? _base * Mathf.Clamp01(1f - _dead) : _base * (0.75f + 0.35f * breath + _flinch * 1.5f + (awake ? 0.6f : 0f) + Song * 1.2f);
         }
     }
 }

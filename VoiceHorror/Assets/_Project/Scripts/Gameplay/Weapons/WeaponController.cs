@@ -117,8 +117,8 @@ namespace VoiceHorror.Gameplay.Weapons
             foreach (var s in Slots) s.cooldownLeft = Mathf.Max(0f, s.cooldownLeft - dt);
 
             if (Current == Phase.Scoring && _job != null && _job.IsDone) ResolveScore();
-            if (Current == Phase.Cooldown && (_performingSlot == null || _performingSlot.cooldownLeft <= 0f)) Current = Phase.Ready;
 
+            Rest();
             if (GameState.Paused || GameState.InputBlocked) return;
 
             if (Current == Phase.Ready || Current == Phase.Cooldown)
@@ -126,10 +126,18 @@ namespace VoiceHorror.Gameplay.Weapons
                 if (InputReader.WasPressed(InputReader.Action.Weapon1)) Select(0);
                 if (InputReader.WasPressed(InputReader.Action.Weapon2)) Select(1);
                 if (InputReader.WasPressed(InputReader.Action.Weapon3)) Select(2);
+                Rest();
             }
 
             if (Current == Phase.Ready && InputReader.WasPressed(InputReader.Action.Fire)) TryBeginPerformance();
             else if (Current == Phase.Performing && InputReader.WasPressed(InputReader.Action.Cancel)) CancelPerformance();
+        }
+
+        /// <summary>Only the relic that was just used has to rest; the others can be sung with at once.</summary>
+        void Rest()
+        {
+            if (Current != Phase.Ready && Current != Phase.Cooldown) return;
+            Current = Selected != null && Selected.cooldownLeft > 0f ? Phase.Cooldown : Phase.Ready;
         }
 
         void Select(int index)

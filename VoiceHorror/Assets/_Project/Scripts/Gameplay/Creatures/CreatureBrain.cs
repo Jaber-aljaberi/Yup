@@ -34,11 +34,26 @@ namespace VoiceHorror.Gameplay.Creatures
         public bool deaf;
         public bool lungeAllowed = true;
         public float speedScale = 1f;
+        [Tooltip("A Heart calls others by itself. Off when an encounter decides who comes.")]
+        public bool summons = true;
 
         public State Current { get; private set; } = State.Idle;
         public float Health { get; private set; }
         public float Health01 => definition != null && definition.maxHealth > 0 ? Health / definition.maxHealth : 0f;
         public bool IsAlive => Current != State.Dead;
+
+        /// <summary>A song has hold of it: it stands and listens, and does nothing else until the song ends.</summary>
+        public bool Held
+        {
+            get => _held;
+            set
+            {
+                if (_held == value) return;
+                _held = value;
+                if (AgentReady) _agent.isStopped = value || StandsStill(Current);
+            }
+        }
+        bool _held;
         public Vector3 LastHeardPosition { get; private set; }
         public float HearingAccum { get; private set; }
         public float TimeSinceHeard => Time.time - _lastHeardTime;
@@ -120,10 +135,18 @@ namespace VoiceHorror.Gameplay.Creatures
             _wanderTimer = 0f;
             if (AgentReady)
             {
-                _agent.isStopped = s == State.Stagger || s == State.Wail || s == State.Dormant || s == State.Waking;
+                _agent.isStopped = _held || StandsStill(s);
                 _agent.speed = SpeedFor(s);
             }
             StateChanged?.Invoke(s);
+        }
+
+        static bool StandsStill(State s) => s == State.Stagger || s == State.Wail || s == State.Dormant || s == State.Waking;
+
+        /// <summary>For an encounter that goes on from where it was left.</summary>
+        public void SetHealth01(float k)
+        {
+            if (IsAlive) Health = definition.maxHealth * Mathf.Clamp(k, 0.01f, 1f);
         }
 
         float SpeedFor(State s) => BaseSpeed(s) * speedScale;
@@ -251,7 +274,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void Update()
         {
-            if (Current == State.Dead || _calm || GameState.Paused) return;
+            if (Current == State.Dead || _calm || _held || GameState.Paused) return;
             float dt = Time.deltaTime;
             _stateTimer += dt;
             _attackTimer -= dt;
@@ -268,7 +291,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
             CloseSense();
             TryAttack();
-            if (definition.archetype == CreatureArchetype.Heart) UpdateSummons(dt);
+            if (definition.archetype == CreatureArchetype.Heart && summons) UpdateSummons(dt);
 
             switch (Current)
             {

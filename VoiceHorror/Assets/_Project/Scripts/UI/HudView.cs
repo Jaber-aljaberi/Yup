@@ -194,16 +194,25 @@ namespace VoiceHorror.UI
             Ui.Text(new Rect(r.x, r.y + 26, r.width, 54), Loc.T(Objectives.CurrentKey), 24, TextAnchor.UpperLeft, Ui.Ink);
         }
 
-        // ------------------------------------------------------------ Voice puzzle / the cave's breath (top centre, under the threat bar)
+        // ------------------------------------------------------------ Voice puzzle / the cave's breath / the last samri (top centre, under the threat bar)
 
         void DrawPuzzle()
         {
             var p = VoicePuzzle.Active;
             var cave = CaveBreath.Here;
-            if (p == null && cave == null) return;
+            var wall = WallSong.Here;
+            if (p == null && cave == null && wall == null) return;
             var r = new Rect((Ui.W - 640f) / 2f, 84f, 640f, 112f);
             Ui.Panel(r, new Color(0.03f, 0.03f, 0.04f, 0.7f), false);
             var bar = new Rect(r.x + 20, r.yMax - 22, r.width - 40, 8);
+            if (p == null && wall != null)
+            {
+                Color c = wall.Listening ? Ui.Voice : Ui.Threat;
+                Ui.Text(new Rect(r.x + 20, r.y + 10, r.width - 40, 34), Loc.T(wall.Listening ? "wall.listen" : "wall.near"), 28, TextAnchor.UpperCenter, c, true);
+                Ui.Text(new Rect(r.x + 20, r.y + 48, r.width - 40, 30), Loc.T(wall.Listening ? "wall.listen_hint" : "wall.near_hint"), 20, TextAnchor.UpperCenter, Ui.InkDim);
+                Ui.Bar(bar, wall.Done01, Ui.Voice, null, false);
+                return;
+            }
             if (p == null)
             {
                 bool draws = cave.Now != CaveBreath.Phase.Out;

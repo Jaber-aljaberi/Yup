@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using VoiceHorror.Gameplay.Noise;
+using VoiceHorror.Gameplay.World;
 
 namespace VoiceHorror.UI
 {
@@ -55,7 +56,8 @@ namespace VoiceHorror.UI
                 _timer = Mathf.Clamp(Loc.T(_current).Length * 0.07f, 4f, 10f);
             }
             var th = ThreatMeter.Instance;
-            if (th != null && !_threatLineSaid && th.threat > 70f)
+            // Not while the last samri is on: there, silence is what kills.
+            if (th != null && !_threatLineSaid && th.threat > 70f && WallSong.Here == null)
             {
                 _threatLineSaid = true;
                 Say("radio.threat");
