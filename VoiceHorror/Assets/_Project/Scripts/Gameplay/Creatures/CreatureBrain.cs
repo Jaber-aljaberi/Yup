@@ -71,6 +71,7 @@ namespace VoiceHorror.Gameplay.Creatures
         float _stateTimer;
         float _lastHeardTime = -100f;
         float _attackTimer;
+        float _shutOut, _boredUntil;
         float _lungeTimer, _lungeCooldown;
         float _alertCooldown;
         float _wanderTimer;
@@ -167,7 +168,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
         public void OnNoise(in NoiseEvent e, float effectiveRadius)
         {
-            if (Current == State.Dead || _calm || deaf) return;
+            if (Current == State.Dead || _calm || deaf || Time.time < _boredUntil) return;
 
             if (Current == State.Waking) return;
             if (Current == State.Dormant)
@@ -291,6 +292,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
             CloseSense();
             TryAttack();
+            StandOutside(dt);
             if (definition.archetype == CreatureArchetype.Heart && summons) UpdateSummons(dt);
 
             switch (Current)
@@ -304,6 +306,25 @@ namespace VoiceHorror.Gameplay.Creatures
                 case State.Wail: UpdateWail(); break;
                 case State.Waking: if (_stateTimer >= wakeDuration) SetState(State.Investigate); break;
             }
+        }
+
+        /// <summary>
+        /// You are somewhere it cannot walk to (inside a house). It waits at the door for a while, then loses interest
+        /// and goes home; without this it would stand there for as long as you made a sound.
+        /// </summary>
+        void StandOutside(float dt)
+        {
+            if (!AgentReady || (Current != State.Hunt && Current != State.Investigate && Current != State.Search)) { _shutOut = 0f; return; }
+            if (_agent.pathPending) return;
+            if (_agent.pathStatus == NavMeshPathStatus.PathComplete) { _shutOut = Mathf.Max(0f, _shutOut - dt); return; }
+            if (_agent.remainingDistance > 1.5f) return;
+            _shutOut += dt;
+            if (_shutOut < 9f) return;
+            _shutOut = 0f;
+            _boredUntil = Time.time + 15f;
+            SetState(State.Idle);
+            _wanderTimer = 6f;
+            MoveTo(_home);
         }
 
         void CloseSense()

@@ -563,6 +563,7 @@ namespace VoiceHorror.EditorTools
             var sys = k.Systems(SceneMode.VerticalSlice, true, true, true);
             sys.AddComponent<Audio.VoiceEcho>();
             sys.AddComponent<FinalCall>();
+            sys.AddComponent<FollowSteps>().quietPlace = station["SPAWN_player"];
             sys.GetComponent<RuntimeNavMeshBaker>().zones = new[] { NavBounds(hijra, 3.5f), NavBounds(nakhl, 3.5f), Storey(-17f, 3f), NavBounds(dahl, 3.5f) };
             var guide = sys.AddComponent<StoryGuide>();
             guide.village = hijra.root;

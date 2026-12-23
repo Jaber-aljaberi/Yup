@@ -22,8 +22,10 @@ namespace VoiceHorror.Gameplay.Creatures
         public Transform well, pen;
         public float penRadius = 7.5f;
         [Tooltip("Faster when far behind, slower when close: she is always just behind you.")]
-        public float farSpeed = 1.12f, nearSpeed = 0.74f;
-        public float farDistance = 15f, nearDistance = 6f;
+        public float farSpeed = 1.25f, nearSpeed = 0.78f;
+        public float farDistance = 9f, nearDistance = 3.5f;
+        [Tooltip("Seconds between her cries while she is behind you.")]
+        public Vector2 cries = new Vector2(7f, 12f);
         [Tooltip("Speed once you are in the pen and have stopped running.")]
         public float corneredSpeed = 0.2f;
         public float neededScore = 55f, mercy = 7f, lowestScore = 30f;
@@ -34,6 +36,7 @@ namespace VoiceHorror.Gameplay.Creatures
         WeaponController _weapons;
         AudioSource _heart;
         bool _running, _cornered, _calm;
+        float _cry = 9f;
 
         void Start()
         {
@@ -119,6 +122,7 @@ namespace VoiceHorror.Gameplay.Creatures
             if (!inPen && _cornered && Vector3.Distance(p, pen.position) > penRadius + 4f) _cornered = false;
             // While you sing she slows almost to a stop: she is trying to remember it.
             bool singing = _weapons != null && _weapons.Current == WeaponController.Phase.Performing && _weapons.VoiceStarted;
+            if (!_cornered && (_cry -= Time.deltaTime) <= 0f) { _cry = Random.Range(cries.x, cries.y); wadha.Cry(); }
             wadha.lungeAllowed = !_cornered;
             wadha.speedScale = _cornered ? (singing ? 0.04f : corneredSpeed) : Mathf.Lerp(nearSpeed, farSpeed, Mathf.InverseLerp(nearDistance, farDistance, d));
             if (wadha.Current != CreatureBrain.State.Stagger && wadha.Current != CreatureBrain.State.Flee && wadha.Current != CreatureBrain.State.Wail) wadha.Track(p);

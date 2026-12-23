@@ -13,7 +13,8 @@ namespace VoiceHorror.Gameplay.Creatures
 {
     /// <summary>
     /// On top of the watchtower. Saad has one name left and says it a little further each time: "Na…", "Nay…".
-    /// Sing across him and he loses his place. When he has lost it twice, nobody has called HIM for twenty years:
+    /// Sing across him and he loses his place: one step back. He comes back to it faster every time, and a song that
+    /// misses lets him go straight on. When he has lost it three times, nobody has called HIM for twenty years:
     /// call him, anything, in your ordinary voice, and he answers.
     /// If he finishes the name, everything below looks up.
     /// </summary>
@@ -22,12 +23,16 @@ namespace VoiceHorror.Gameplay.Creatures
     {
         public Transform platform;
         public float platformRadius = 3.4f;
-        public float secondsPerSyllable = 13f;
+        public float secondsPerSyllable = 6.5f;
+        [Tooltip("He hurries: the time is multiplied by this after every song that reaches him.")]
+        public float hurry = 0.85f;
+        [Tooltip("How fast he goes on while you are singing (0 = he waits for you).")]
+        public float whileSinging = 0.45f;
         public float neededScore = 55f;
         [Tooltip("Lowered by this after each attempt that falls short, down to lowestScore.")]
         public float mercy = 6f;
         public float lowestScore = 30f;
-        public int songsNeeded = 2;
+        public int songsNeeded = 3;
         public SamriChorus chorus;
         public GameObject key;
 
@@ -37,6 +42,7 @@ namespace VoiceHorror.Gameplay.Creatures
         WeaponController _weapons;
         int _songs, _syllable;
         float _timer, _spoken;
+        float Pace => secondsPerSyllable * Mathf.Pow(hurry, _songs);
         bool _up, _waitingForCall, _done;
 
         void Start()
@@ -84,17 +90,17 @@ namespace VoiceHorror.Gameplay.Creatures
                 if (_spoken > 0.45f) StartCoroutine(Answered());
                 return;
             }
-            // Singing holds him where he is; silence lets him go on.
-            if (_weapons != null && _weapons.Current != WeaponController.Phase.Ready && _weapons.Current != WeaponController.Phase.Cooldown) return;
-            _timer -= Time.deltaTime;
+            // Your voice slows him down but does not stop him; only a song that lands takes a piece of the name back.
+            bool singing = _weapons != null && _weapons.Current != WeaponController.Phase.Ready && _weapons.Current != WeaponController.Phase.Cooldown;
+            _timer -= Time.deltaTime * (singing ? whileSinging : 1f);
             if (_timer > 0f) return;
             RadioView.Say(Syllables[_syllable]);
             _brain.Cry();
             _syllable++;
-            _timer = secondsPerSyllable;
+            _timer = Pace;
             if (_syllable < Syllables.Length) return;
             _syllable = 0;
-            _timer = secondsPerSyllable + 6f;
+            _timer = Pace + 6f;
             FullName(pc);
         }
 
@@ -113,11 +119,12 @@ namespace VoiceHorror.Gameplay.Creatures
             if (score.Final < neededScore)
             {
                 neededScore = Mathf.Max(lowestScore, neededScore - mercy);
+                _timer = Mathf.Min(_timer, 1.5f);
                 return;
             }
             _songs++;
-            _syllable = 0;
-            _timer = secondsPerSyllable;
+            _syllable = Mathf.Max(0, _syllable - 1);
+            _timer = Pace;
             if (_songs < songsNeeded) { RadioView.Say("caller.lost"); return; }
             _waitingForCall = true;
             _spoken = 0f;

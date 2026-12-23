@@ -102,6 +102,11 @@ namespace VoiceHorror.Gameplay.Player
                    || _cc.height >= standHeight - 0.01f;
         }
 
+        /// <summary>One footstep was just taken.</summary>
+        public event System.Action Stepped;
+        /// <summary>Rock underfoot (no moon reaches here); everywhere else is sand.</summary>
+        public bool OnStone { get { var z = World.ZoneMood.At(transform.position); return z != null && z.moon <= 0.01f; } }
+
         void UpdateFootsteps(float speed)
         {
             if (speed < 0.2f || !_cc.isGrounded) { _stepTimer = 0f; return; }
@@ -109,9 +114,11 @@ namespace VoiceHorror.Gameplay.Player
             _stepTimer += Time.deltaTime;
             if (_stepTimer < interval) return;
             _stepTimer = 0f;
+            _stepSource.clip = ProceduralAudio.StepOn(OnStone);
             _stepSource.pitch = Random.Range(0.85f, 1.1f);
             _stepSource.volume = IsSprinting ? 0.5f : IsCrouching ? 0.08f : 0.2f;
             _stepSource.Play();
+            Stepped?.Invoke();
             float heard = IsSprinting ? Mathf.Max(GameConfig.Balance.sprintFootstepRadius, WadeSprintRadius) : IsCrouching ? 0f : WadeWalkRadius;
             if (heard > 0f)
             {

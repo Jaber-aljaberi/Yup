@@ -192,6 +192,92 @@ namespace VoiceHorror.Audio
             }
         }
 
+        static AudioClip _sand, _stone, _name;
+
+        /// <summary>A footstep in sand or on rock.</summary>
+        public static AudioClip StepOn(bool stone) => stone ? StoneStep : SandStep;
+
+        /// <summary>Heel sinks, then the toe pushes off: two soft bursts of grains.</summary>
+        static AudioClip SandStep
+        {
+            get
+            {
+                if (_sand) return _sand;
+                uint s = 0x5A4Du; float low = 0f, mid = 0f, grain = 0f;
+                _sand = Make("sand_step", 0.34f, (i, t) =>
+                {
+                    float n = Noise(ref s);
+                    low += (n - low) * 0.035f;
+                    mid += (n - mid) * 0.45f;
+                    if (i % 90 == 0) grain = 0.35f + 0.65f * Mathf.Abs(Noise(ref s));
+                    float heel = Mathf.Clamp01(t / 0.008f) * Mathf.Exp(-t * 26f);
+                    float u = t - 0.12f;
+                    float toe = u < 0f ? 0f : Mathf.Clamp01(u / 0.03f) * Mathf.Exp(-u * 20f);
+                    return low * heel * 2.6f + (mid - low) * grain * (heel * 0.5f + toe * 0.6f);
+                });
+                return _sand;
+            }
+        }
+
+        static AudioClip StoneStep
+        {
+            get
+            {
+                if (_stone) return _stone;
+                uint s = 0x7101u; float lp = 0f;
+                _stone = Make("stone_step", 0.4f, (i, t) =>
+                {
+                    lp += (Noise(ref s) - lp) * 0.3f;
+                    float body = Mathf.Sin(2f * Mathf.PI * 118f * t) * Mathf.Exp(-t * 34f) * 0.6f;
+                    float scrape = lp * (Mathf.Exp(-t * 55f) + 0.12f * Mathf.Exp(-t * 9f)); // the rock keeps a little of it
+                    return (body + scrape) * Mathf.Clamp01(t / 0.002f);
+                });
+                return _stone;
+            }
+        }
+
+        /// <summary>
+        /// "Naa-yef", whispered: breath noise through three moving resonances (n, aa, y, i), then the f at the lips.
+        /// </summary>
+        public static AudioClip WhisperedName
+        {
+            get
+            {
+                if (_name) return _name;
+                const int rate = 22050;
+                // time, F1, F2, F3, loudness of the throat, loudness of the f
+                float[,] k =
+                {
+                    { 0.00f, 260f, 1050f, 2300f, 0.00f, 0.00f }, { 0.05f, 260f, 1050f, 2300f, 0.35f, 0.00f }, { 0.13f, 300f, 1200f, 2400f, 0.35f, 0.00f },
+                    { 0.20f, 740f, 1280f, 2500f, 1.00f, 0.00f }, { 0.52f, 720f, 1300f, 2500f, 0.90f, 0.00f }, { 0.66f, 310f, 2200f, 2950f, 0.75f, 0.00f },
+                    { 0.84f, 400f, 1950f, 2700f, 0.60f, 0.00f }, { 0.92f, 400f, 1700f, 2600f, 0.10f, 0.45f }, { 1.12f, 400f, 1700f, 2600f, 0.00f, 0.40f },
+                    { 1.30f, 400f, 1700f, 2600f, 0.00f, 0.00f },
+                };
+                uint s = 0x2F6Bu; float last = 0f;
+                var y1 = new float[3]; var y2 = new float[3]; var f = new float[6];
+                float[] width = { 110f, 140f, 200f }, gain = { 1f, 1.9f, 1.3f };
+                _name = Make("name", 1.3f, (i, t) =>
+                {
+                    int a = 0;
+                    while (a < k.GetLength(0) - 2 && t > k[a + 1, 0]) a++;
+                    float u = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k[a, 0], k[a + 1, 0], t));
+                    for (int c = 1; c < 6; c++) f[c] = Mathf.Lerp(k[a, c], k[a + 1, c], u);
+                    float n = Noise(ref s), sum = 0f;
+                    for (int r = 0; r < 3; r++)
+                    {
+                        float q = Mathf.Exp(-Mathf.PI * width[r] / rate);
+                        float y = n * (1f - q) + 2f * q * Mathf.Cos(2f * Mathf.PI * f[r + 1] / rate) * y1[r] - q * q * y2[r];
+                        y2[r] = y1[r]; y1[r] = y;
+                        sum += y * gain[r];
+                    }
+                    float hiss = n - last; // f is all lips: the high end of the noise
+                    last = n;
+                    return Mathf.Clamp(sum * f[4] * 1.1f + hiss * f[5] * 0.3f, -0.95f, 0.95f);
+                }, rate);
+                return _name;
+            }
+        }
+
         static AudioClip _clap, _knock;
 
         /// <summary>One slow handclap per 0.8 s beat (samri).</summary>

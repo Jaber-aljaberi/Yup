@@ -154,6 +154,8 @@ namespace VoiceHorror.UI
             { "self.got_emir_key", new[] { "مفتاح خشب ثقيل، محفور عليه وسم الأمير.", "A heavy wooden key, carved with the emir's mark." } },
             { "self.got_alley_key", new[] { "مفتاح الزقاق. كان عند الأمير طول الوقت.", "The key to the alley. The emir had it all along." } },
             { "self.call_him", new[] { "عشرين سنة وهو ينادي، وما أحد ناداه. ناده أنت، بصوتك العادي.", "Twenty years of calling, and nobody has called him. Call him, in your ordinary voice." } },
+            { "self.called", new[] { "أحد ناداني. من وراي، قريب. …ما أرد.", "Someone called me. From behind, close. …I do not answer." } },
+            { "self.answered", new[] { "رديت. وش سوّيت.", "I answered. What have I done." } },
             { "self.run", new[] { "…اركض.", "…Run." } },
             { "self.sing_to_her", new[] { "ما فيه باب. لف عليها، وغنّ لها.", "There is no way out. Turn round. Sing to her." } },
             { "self.understood", new[] { "نفس الخط. الكراتين، والدفتر، والأمر… كلها نفس اليد. الشايب اللي في المحطة.", "The same handwriting. The cardboards, the register, the order: one hand. The old man at the station." } },

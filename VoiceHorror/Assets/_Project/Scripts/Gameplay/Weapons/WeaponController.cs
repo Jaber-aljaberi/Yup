@@ -51,8 +51,9 @@ namespace VoiceHorror.Gameplay.Weapons
         VoiceRecorder _recorder;
         ScoringService.Job<(ScoreResult score, TakeFeatures perf)> _job;
         WeaponSlot _performingSlot;
-        readonly Collider[] _overlap = new Collider[32];
+        readonly Collider[] _overlap = new Collider[64];
         readonly RaycastHit[] _rayHits = new RaycastHit[16];
+        readonly RaycastHit[] _beamHits = new RaycastHit[64];
 
         void Awake()
         {
@@ -226,19 +227,20 @@ namespace VoiceHorror.Gameplay.Weapons
             {
                 case WeaponDelivery.Beam:
                 {
-                    int n = Physics.SphereCastNonAlloc(origin, Mathf.Max(0.1f, def.spread), dir, _rayHits, def.range, ~0, QueryTriggerInteraction.Ignore);
-                    Array.Sort(_rayHits, 0, n, HitDistanceComparer.Instance);
+                    // The nearest thing in the beam that you can see. Walls count along your line of sight only: the beam
+                    // is wide, and close to a door it always touches the house around it.
+                    int n = Physics.SphereCastNonAlloc(origin, Mathf.Max(0.1f, def.spread), dir, _beamHits, def.range, ~0, QueryTriggerInteraction.Ignore);
+                    Array.Sort(_beamHits, 0, n, HitDistanceComparer.Instance);
                     for (int i = 0; i < n; i++)
                     {
-                        var h = _rayHits[i];
-                        if (h.collider.transform.IsChildOf(transform)) continue;
-                        var dmg = h.collider.GetComponentInParent<IDamageable>();
-                        if (dmg != null && dmg.IsAlive)
-                        {
-                            dmg.TakeDamage(damage, origin, def.tier, stagger);
-                            break;
-                        }
-                        if (h.collider.GetComponentInParent<Noise.Occluder>() != null) break; // walls stop the beam
+                        var c = _beamHits[i].collider;
+                        if (c.transform.IsChildOf(transform)) continue;
+                        var dmg = c.GetComponentInParent<IDamageable>();
+                        if (dmg == null || !dmg.IsAlive) continue;
+                        Vector3 to = c.bounds.center - origin;
+                        if (Vector3.Dot(dir, to) <= 0f || NoiseBlocked(origin, c.bounds.center, dmg is World.SealedDoor ? 0.6f : 0f)) continue;
+                        dmg.TakeDamage(damage, origin, def.tier, stagger);
+                        break;
                     }
                     break;
                 }
