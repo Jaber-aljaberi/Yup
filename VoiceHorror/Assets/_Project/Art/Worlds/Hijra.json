@@ -526,6 +526,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_EnamelBlue",
+   "source": "EnamelBlue",
+   "albedo": "Hijra_EnamelBlue_A.jpg",
+   "normal": "Hijra_EnamelBlue_N.jpg",
+   "smooth": "Hijra_EnamelBlue_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_Cardboard",
    "source": "Cardboard",
    "albedo": "Hijra_Cardboard_A.jpg",
@@ -594,6 +615,195 @@
    "albedo": "Hijra_Jareed_A.jpg",
    "normal": "Hijra_Jareed_N.jpg",
    "smooth": "Hijra_Jareed_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_RadioHide",
+   "source": "RadioHide",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.08500000089406967,
+    0.035999998450279236,
+    0.01600000075995922
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.44999998807907104,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_RadioDial",
+   "source": "RadioDial",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.41999998688697815,
+    0.36000001430511475,
+    0.2199999988079071
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6500000059604645,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_DryCell",
+   "source": "DryCell",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.23000000417232513,
+    0.03500000014901161,
+    0.02199999988079071
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_RadioBlack",
+   "source": "RadioBlack",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.014000000432133675,
+    0.014000000432133675,
+    0.014999999664723873
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5800000131130219,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_CassetteWindow",
+   "source": "CassetteWindow",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.029999999329447746,
+    0.03200000151991844,
+    0.03500000014901161
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.880000002682209,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Day6969",
+   "source": "Day6969",
+   "albedo": "Hijra_Day6969_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Newsprint",
+   "source": "Newsprint",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.3400000035762787,
+    0.27000001072883606,
+    0.1599999964237213
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_CalendarBack",
+   "source": "CalendarBack",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.054999999701976776,
+    0.10499999672174454,
+    0.07500000298023224
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_ThermosPaint",
+   "source": "ThermosPaint",
+   "albedo": "Hijra_ThermosPaint_A.jpg",
+   "normal": "Hijra_ThermosPaint_N.jpg",
+   "smooth": "Hijra_ThermosPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -736,11 +946,95 @@
    "opacity": 1.0
   },
   {
+   "name": "Hijra_TrunkPaint",
+   "source": "TrunkPaint",
+   "albedo": "Hijra_TrunkPaint_A.jpg",
+   "normal": "Hijra_TrunkPaint_N.jpg",
+   "smooth": "Hijra_TrunkPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_TrunkBand",
+   "source": "TrunkBand",
+   "albedo": "Hijra_TrunkBand_A.jpg",
+   "normal": "Hijra_TrunkBand_N.jpg",
+   "smooth": "Hijra_TrunkBand_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Hijra_BishtWool",
    "source": "BishtWool",
    "albedo": "Hijra_BishtWool_A.jpg",
    "normal": "Hijra_BishtWool_N.jpg",
    "smooth": "Hijra_BishtWool_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_SewingBlack",
+   "source": "SewingBlack",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.010999999940395355
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7800000011920929,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_Tanaka",
+   "source": "Tanaka",
+   "albedo": "Hijra_Tanaka_A.jpg",
+   "normal": "Hijra_Tanaka_N.jpg",
+   "smooth": "Hijra_Tanaka_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -775,6 +1069,27 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.0,
+   "opacity": 1.0
+  },
+  {
+   "name": "Hijra_News1397",
+   "source": "News1397",
+   "albedo": "Hijra_News1397_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
    "opacity": 1.0
   },
   {

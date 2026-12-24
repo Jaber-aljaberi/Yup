@@ -31,7 +31,7 @@ namespace VoiceHorror.Config
         public float mouseSensitivity = 0.12f;
         [Tooltip("Noise radius of sprinting footsteps (walking and crouching are silent).")]
         public float sprintFootstepRadius = 5f;
-        [Tooltip("Hiding in a closet multiplies your voice radius by this.")]
+        [Tooltip("Hiding behind a wool curtain multiplies your voice radius by this.")]
         public float hidingRadiusMultiplier = 0.5f;
         public float healthRegenPerSec = 2f;
         public float healthRegenDelay = 8f;

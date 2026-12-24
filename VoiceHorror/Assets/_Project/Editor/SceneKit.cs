@@ -582,7 +582,7 @@ namespace VoiceHorror.EditorTools
             RenderSettings.skybox = ArtKit.Sky();
         }
 
-        /// <summary>A cassette lying where somebody left it, with a faint green recorder light.</summary>
+        /// <summary>A cassette lying where somebody left it, with a faint light the colour of a dying torch.</summary>
         public TapeLog Cassette(string id, Vector3 pos)
         {
             var t = Tape(id, pos);

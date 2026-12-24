@@ -474,12 +474,171 @@ def niche(c, rz=0.0, w=0.44, h=0.66, lamp=False):
     return group(o, "Trim", c, rz)
 
 
-def radio(c, rz=0.0):
-    """راديو: the valve set every coffee house had by 1977, in a wooden case with cloth over the speaker."""
-    w = _get("chestwood", lambda: W.wood("ChestWood", (0.040, 0.014, 0.008), (0.125, 0.045, 0.022), "x")); o = [box("P", (0, 0, 0.012), (0.44, 0.19, 0.27), w, 0, 0, 0.018), box("P", (-0.08, -0.094, 0.05), (0.24, 0.008, 0.20), KHOUS(), 0, 0, 0.002), box("P", (0.13, -0.094, 0.14), (0.13, 0.008, 0.09), CHINA(), 0, 0, 0.002), rod((0.15, -0.101, 0.145), (0.15, -0.101, 0.225), 0.0025, QUILT(0), 5)]
-    for x in (0.10, 0.165):
-        k = lathe([(0.021, 0), (0.019, 0.018), (0.003, 0.020)], SOOT(), 14); k.data.transform(Matrix.Translation((x, -0.095, 0.085)) @ Matrix.Rotation(math.pi / 2, 4, "X")); o.append(k)
+# ---------------------------------------------------------------- أغراض ذاك الوقت
+# The village stopped in the last weeks of 1397 (winter 1977) and never had mains power: whatever speaks or burns in it
+# runs on dry batteries or kerosene. The station went on until 1418 (winter 1997).
+
+def arabic_fonts():
+    return os.path.join(W.FONTS, "lalezar.ttf"), os.path.join(W.FONTS, "aref-ruqaa.ttf")
+
+
+def picture(name, page, w, h, rough=0.9, curl=0.0, n=8):
+    """A printed sheet lying on its back, w by h, its picture the right way up for whoever stands at -y."""
+    m = _get(name, lambda: M.decal(name, M.np_image(name, page()), rough)); bm = bmesh.new(); l = bm.loops.layers.uv.new("UVMap"); k = n if curl else 1
+    z = lambda u, v: curl * (0.5 * math.sin(u * 7.1 + v * 2.3) + 0.5 * math.sin(v * 5.3 + 1.1) + 1.6 * max(0, u - 0.8) / 0.2 * v + 1.0); V = [[bm.verts.new(((i / k - 0.5) * w, (j / k - 0.5) * h, z(i / k, j / k) if curl else 0)) for i in range(k + 1)] for j in range(k + 1)]
+    for j in range(k):
+        for i in range(k):
+            q = bm.faces.new((V[j][i], V[j][i + 1], V[j + 1][i + 1], V[j + 1][i]))
+            for lp, (x, y) in zip(q.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                lp[l].uv = (x / k, y / k)
+    o = whole(new("P", bm, m, True)); o["own_uv"] = 1; return o
+
+
+def hang(o, z=0.0):
+    """Turns a sheet up against the wall behind it."""
+    o.data.transform(Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.pi / 2, 4, "X")); return o
+
+
+def sheet(w, h, tone, seed=1):
+    """Old paper: yellow at the edges, a damp stain, two folds."""
+    from PIL import Image, ImageDraw
+    r = np.random.default_rng(seed); y, x = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(x, w - x) / w, np.minimum(y, h - y) / h); a = np.ones((h, w, 3)) * np.array(tone) * (0.72 + 0.28 * np.clip(e * 9, 0, 1))[..., None]
+    a *= (1 - 0.16 * np.exp(-((np.hypot(x - w * 0.78, y - h * 0.7) / (0.17 * w) - 1) / 0.06) ** 2))[..., None]
+    for p in (0.5,):
+        a *= (1 - 0.25 * np.exp(-((y - h * p) / 2.0) ** 2))[..., None]
+    a *= 1 + r.normal(0, 0.025, (h, w, 1)); im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)); return im, ImageDraw.Draw(im)
+
+
+def words(d, x, y, t, font, px, fill, anchor="rm"):
+    from PIL import ImageFont
+    d.text((x, y), t, font=ImageFont.truetype(font, px), fill=fill, anchor=anchor, direction="rtl", language="ar")
+
+
+def columns(d, x0, x1, y0, y1, n, font, px, fill, text, seed=0):
+    """Fills n columns with running text, right to left."""
+    from PIL import ImageFont
+    f = ImageFont.truetype(font, px); w = (x1 - x0) / n; ws = text.split(); k = seed
+    for c in range(n):
+        r = x1 - c * w - 6; y = y0
+        while y < y1:
+            line = ws[k % len(ws)]; k += 1
+            while d.textlength(line + " " + ws[k % len(ws)], font=f, direction="rtl", language="ar") < w - 14:
+                line += " " + ws[k % len(ws)]; k += 1
+            d.text((r, y), line, font=f, fill=fill, anchor="rm", direction="rtl", language="ar"); y += px * 1.25
+        if c:
+            d.line((x1 - c * w, y0 - 8, x1 - c * w, y1 - 8), fill=fill, width=1)
+
+
+BODY = "وأفاد مراسلنا أن الأهالي في الهجر والقرى ينتظرون موسم المطر بعد سنتين من انحباسه وقد وصلت سيارات الماء إلى أكثر من موضع وذكر مصدر أن الطريق الجديد يصل قبل نهاية العام وأن الآبار القديمة ما زالت تسقي النخل"
+
+
+def page_1397():
+    """بريد البادية (an invented paper), Shawwal 1397: what really was in the news in the autumn of 1977."""
+    W0, H0 = 1024, 720; im, d = sheet(W0, H0, (0.80, 0.70, 0.50), 3); big, hand = arabic_fonts(); k = (38, 33, 28)
+    words(d, W0 - 40, 62, "بريد البادية", hand, 92, k); words(d, 40, 40, "شوال ١٣٩٧هـ", hand, 30, k, "lm"); words(d, 40, 82, "الثمن نصف ريال", hand, 26, k, "lm"); d.line((30, 122, W0 - 30, 122), fill=k, width=5); d.line((30, 131, W0 - 30, 131), fill=k, width=1)
+    words(d, W0 - 40, 176, "أصوات أهل الأرض في طريقها إلى النجوم", big, 58, k); words(d, W0 - 40, 236, "أسطوانة عليها سلام بخمس وخمسين لغة والعربية منها", hand, 34, k)
+    d.rectangle((40, 268, 380, 498), fill=(70, 62, 52)); [d.ellipse((210 - q, 383 - q, 210 + q, 383 + q), outline=(188, 168, 122) if q % 12 else (120, 104, 76), width=2) for q in range(18, 104, 5)]; d.ellipse((198, 371, 222, 395), fill=(188, 168, 122))
+    columns(d, 400, W0 - 34, 282, 500, 3, hand, 19, (62, 54, 45), BODY); d.line((30, 516, W0 - 30, 516), fill=k, width=2)
+    words(d, W0 - 40, 548, "الهلال بطل أول دوري ممتاز", big, 36, k); columns(d, 530, W0 - 34, 586, 706, 2, hand, 18, (62, 54, 45), BODY, 17); words(d, 490, 548, "ضاع بعير أوضح", big, 34, k); columns(d, 40, 500, 586, 706, 2, hand, 18, (62, 54, 45), BODY, 9)
+    return np.asarray(im, np.float32) / 255
+
+
+def page_1398():
+    """A cutting from the same paper, Safar 1398: the only lines ever printed about the village."""
+    W0, H0 = 640, 520; im, d = sheet(W0, H0, (0.74, 0.62, 0.42), 8); big, hand = arabic_fonts(); k = (40, 34, 28)
+    words(d, W0 - 34, 40, "بريد البادية   صفر ١٣٩٨هـ", hand, 28, k); d.line((26, 66, W0 - 26, 66), fill=k, width=2); words(d, W0 / 2, 122, "هجرة لا ترد", big, 88, k, "mm"); columns(d, 26, W0 - 26, 196, 470, 2, hand, 25, (62, 54, 45), "وصل سائق سيارة الماء إلى هجرة الصمّة طرف الصمّان فوجد الأبواب مسدودة بالطين ولم يرد عليه أحد وعثر على الطريق على طفل في السابعة لا يتكلم")
+    d.line((150, 168, 494, 164), fill=(150, 30, 20), width=6); return np.asarray(im, np.float32) / 255
+
+
+def page_day(number, month, tone=(0.86, 0.80, 0.66), seed=5):
+    W0, H0 = 300, 400; im, d = sheet(W0, H0, tone, seed); big, hand = arabic_fonts(); d.rectangle((0, 0, W0, 84), fill=(140, 26, 20)); words(d, W0 / 2, 42, month, hand, 44, (236, 224, 196), "mm"); words(d, W0 / 2, 224, number, big, 210, (40, 32, 28), "mm"); words(d, W0 / 2, 362, "كل يوم له رزقه", hand, 28, (90, 74, 60), "mm"); return np.asarray(im, np.float32) / 255
+
+
+def newspaper(c, rz=0.0):
+    """جريدة: folded once, read by everyone who passed."""
+    o = [picture("News1397", page_1397, 0.46, 0.323, 0.95, 0.006)]; o[0].data.transform(Matrix.Translation((0, 0, 0.012))); o.append(box("P", (0, 0, 0), (0.45, 0.315, 0.010), _get("newsprint", lambda: M.flat("Newsprint", (0.34, 0.27, 0.16), 0.95)), 0, 0, 0.003)); return group(o, "Goods", c, rz)
+
+
+def cutting(c, rz=0.0):
+    o = [picture("News1398", page_1398, 0.24, 0.195, 0.95, 0.004)]; o[0].data.transform(Matrix.Translation((0, 0, 0.003))); return group(o, "Goods", c, rz)
+
+
+def calendar(c, rz=0.0, number="٢٨", month="ذو الحجة ١٣٩٧"):
+    """تقويم: one leaf for every day. Somebody tore off the last one."""
+    n = f"Day{zlib.crc32((number + month).encode()) % 9973}"; o = [hang(picture(n, lambda: page_day(number, month), 0.135, 0.18, 0.9))]; o[0].data.transform(Matrix.Translation((0, -0.036, 0.0)))
+    o += [box("P", (0, -0.017, -0.09), (0.132, 0.034, 0.178), _get("newsprint", lambda: M.flat("Newsprint", (0.34, 0.27, 0.16), 0.95)), 0, 0, 0.002), box("P", (0, -0.004, -0.125), (0.20, 0.008, 0.30), _get("calback", lambda: M.flat("CalendarBack", (0.055, 0.105, 0.075), 0.7)), 0, 0, 0.002), rod((0, 0.0, 0.17), (0, -0.02, 0.172), 0.004, IRON(), 6)]; return group(o, "Goods", c, rz)
+
+
+def radio(c, rz=0.0, late=False):
+    """راديو أبو بطارية: a transistor set in a leather case, a strap to carry it by and a rod to catch the night with.
+    late: the black plastic one in the shop, twenty years younger."""
+    hide = _get("radiohide", lambda: M.flat("RadioHide", (0.085, 0.036, 0.016), 0.55)) if not late else _get("radioblack", lambda: M.flat("RadioBlack", (0.014, 0.014, 0.015), 0.42)); br = IRON() if late else BRASS(); cr = _get("radiodial", lambda: M.flat("RadioDial", (0.42, 0.36, 0.22), 0.35)); dk = SOOT()
+    o = [box("P", (0, 0, 0), (0.33, 0.095, 0.205), hide, 0, 0, 0.012), box("P", (-0.055, -0.048, 0.022), (0.185, 0.006, 0.115), br, 0, 0, 0.002), box("P", (0, -0.048, 0.150), (0.295, 0.006, 0.036), cr, 0, 0, 0.002), rod((0.035, -0.053, 0.150), (0.035, -0.053, 0.186), 0.0018, QUILT(0), 5)]
+    o += [box("P", (-0.055, -0.0515, 0.030 + i * 0.0115), (0.172, 0.002, 0.005), dk, 0, 0, 0) for i in range(9)] + [box("P", (-0.13 + i * 0.0145, -0.0515, 0.160 + 0.006 * (i % 3 == 0)), (0.0018, 0.002, 0.012), dk, 0, 0, 0) for i in range(19)]
+    for x, r in ((0.082, 0.021), (0.130, 0.021), (0.106, 0.013)):
+        k = lathe([(r, 0), (r * 0.93, 0.013), (r * 0.6, 0.015), (0.003, 0.015)], br if r > 0.02 else dk, 16); k.data.transform(Matrix.Translation((x, -0.048, 0.098 if r > 0.02 else 0.046)) @ Matrix.Rotation(math.pi / 2, 4, "X")); o.append(k)
+    P = [(-0.150 * math.cos(a), 0.0, 0.198 + 0.075 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]; o += [rod(p, q, 0.0065, hide, 6) for p, q in zip(P, P[1:])]; A = Vector((0.145, 0.03, 0.20)); D = Vector((0.42, 0.10, 0.90)).normalized()
+    o += [rod(A + D * s, A + D * e, r, br, 7) for s, e, r in ((0, 0.16, 0.0042), (0.15, 0.32, 0.0032), (0.31, 0.47, 0.0022))]; k = lathe([(0.003, 0), (0.0055, 0.004), (0.003, 0.009)], br, 8); k.data.transform(Matrix.Translation(A + D * 0.47)); o.append(k)
+    if not late:                 # the dry battery had run out long before: two more lie beside it
+        o += [rod((-0.235 + 0.04 * i, -0.02 - 0.015 * i, 0.017), (-0.235 + 0.04 * i, 0.040 - 0.015 * i, 0.017), 0.0165, (_get("drycell", lambda: M.flat("DryCell", (0.23, 0.035, 0.022), 0.5)), dk)[i], 12) for i in range(2)]
     return group(o, "Goods", c, rz)
+
+
+def recorder(c, rz=0.0):
+    """مسجّل: the flat cassette recorder with a row of keys. Manahi's tapes were made on it."""
+    p = _get("radioblack", lambda: M.flat("RadioBlack", (0.014, 0.014, 0.015), 0.42)); br = IRON(); o = [box("P", (0, 0, 0), (0.150, 0.270, 0.052), p, 0, 0, 0.008), box("P", (0, 0.062, 0.052), (0.126, 0.105, 0.003), br, 0, 0, 0.001), box("P", (0, -0.032, 0.052), (0.112, 0.070, 0.004), _get("cassettewindow", lambda: M.flat("CassetteWindow", (0.030, 0.032, 0.035), 0.12)), 0, 0, 0.001)]
+    o += [box("P", (-0.05 + i * 0.0125, 0.062, 0.0545), (0.004, 0.092, 0.002), SOOT(), 0, 0, 0) for i in range(9)] + [box("P", (-0.054 + i * 0.0216, -0.108, 0.050), (0.019, 0.032, 0.012), QUILT(0) if i == 0 else CHINA(), 0, 0, 0.002) for i in range(6)]
+    o += [rod((x, -0.032, 0.0565), (x, -0.032, 0.0575), 0.010, CHINA(), 10) for x in (-0.021, 0.021)]; P = [(-0.066, 0.135, 0.030), (-0.066, 0.178, 0.030), (0.066, 0.178, 0.030), (0.066, 0.135, 0.030)]; o += [rod(a, b, 0.005, br, 7) for a, b in zip(P, P[1:])]; return group(o, "Goods", c, rz)
+
+
+def primus(c, rz=0.0, kettle=True):
+    """دافور كاز: the brass kerosene stove, and on it the blue enamel kettle."""
+    b = BRASS(); ir = IRON(); o = [lathe([(0.075, 0.012), (0.092, 0.028), (0.094, 0.062), (0.080, 0.082), (0.030, 0.094), (0.016, 0.100), (0.014, 0.150), (0.030, 0.156), (0.034, 0.176), (0.020, 0.184), (0.003, 0.184)], b, 26), rod((0.085, 0, 0.055), (0.140, 0, 0.055), 0.007, b, 8), rod((0.140, 0, 0.055), (0.152, 0, 0.055), 0.012, b, 10), rod((-0.045, 0.02, 0.085), (-0.045, 0.02, 0.112), 0.011, b, 9)]
+    for i in range(3):
+        a = 2 * math.pi * i / 3 + 0.4; q = (0.105 * math.cos(a), 0.105 * math.sin(a)); o += [rod((*q, 0), (*q, 0.205), 0.004, ir, 6), rod((*q, 0.205), (0.03 * math.cos(a), 0.03 * math.sin(a), 0.205), 0.004, ir, 6)]
+    if kettle:
+        e = _get("enamelblue", lambda: old_paint("EnamelBlue", (0.030, 0.085, 0.20), 451, 0.22, 0.8, 512, (0.02, 0.016, 0.014), 0.7)); o += [lathe([(0.085, 0.210), (0.100, 0.222), (0.104, 0.270), (0.085, 0.330), (0.050, 0.352), (0.050, 0.358), (0.020, 0.372), (0.010, 0.376), (0.013, 0.392), (0.003, 0.396)], e, 26)]
+        P = [(-0.090, 0, 0.262), (-0.135, 0, 0.300), (-0.158, 0, 0.352)]; o += [rod(P[0], P[1], 0.018, e, 9, 0.013), rod(P[1], P[2], 0.013, e, 9, 0.010)]; P = [(0.078 * math.cos(a), 0, 0.330 + 0.115 * math.sin(a)) for a in np.linspace(0.05, math.pi - 0.05, 11)]; o += [rod(p, q, 0.0042, ir, 6) for p, q in zip(P, P[1:])]
+    return group(o, "Goods", c, rz)
+
+
+def sewing(c, rz=0.0):
+    """مكينة خياطة يد: black iron with a gold line, turned with the right hand."""
+    k = _get("sewblack", lambda: M.flat("SewingBlack", (0.010, 0.010, 0.011), 0.22)); g = BRASS(); w = _get("chestwood", lambda: W.wood("ChestWood", (0.040, 0.014, 0.008), (0.125, 0.045, 0.022), "x"))
+    o = [box("P", (0, 0, 0), (0.46, 0.22, 0.065), w, 0, 0, 0.006), box("P", (0, 0, 0.065), (0.40, 0.17, 0.014), k, 0, 0, 0.004), box("P", (0.125, 0, 0.079), (0.066, 0.078, 0.19), k, 0, 0, 0.022), rod((0.13, 0, 0.262), (-0.13, 0, 0.268), 0.034, k, 16, 0.026), box("P", (-0.135, 0, 0.150), (0.046, 0.056, 0.135), k, 0, 0, 0.012), rod((-0.135, -0.004, 0.082), (-0.135, -0.004, 0.152), 0.004, IRON(), 7), rod((-0.135, 0, 0.285), (-0.135, 0, 0.312), 0.006, IRON(), 7)]
+    o += [rod((x, 0, 0.2645), (x + 0.008, 0, 0.2645), 0.0345 - 0.004 * i, g, 16) for i, x in enumerate((0.085, 0.0, -0.095))] + [box("P", (0, s * 0.078, 0.0785), (0.36, 0.003, 0.0015), g, 0, 0, 0) for s in (-1, 1)]
+    for r, x0, x1, m in ((0.066, 0.172, 0.186, IRON()), (0.020, 0.150, 0.200, IRON())):
+        o.append(rod((x0, 0, 0.225), (x1, 0, 0.225), r, m, 24))
+    o += [rod((0.196, 0, 0.225), (0.210, -0.058, 0.250), 0.006, IRON(), 7), rod((0.207, -0.058, 0.250), (0.258, -0.058, 0.250), 0.011, w, 10), lathe([(0.013, 0), (0.013, 0.004), (0.007, 0.006), (0.007, 0.036), (0.013, 0.038), (0.013, 0.042)], QUILT(0), 12, (0.06, 0, 0.296))]
+    return group(o, "Goods", c, rz)
+
+
+def thermos(c, rz=0.0):
+    """ترمس شاي."""
+    m = _get("thermospaint", lambda: old_paint("ThermosPaint", (0.34, 0.045, 0.030), 461, 0.18, 0.7, 512, (0.12, 0.08, 0.05), 0.6)); return group([lathe([(0.052, 0), (0.056, 0.008), (0.056, 0.205), (0.046, 0.232), (0.036, 0.240)], m, 22), lathe([(0.041, 0.236), (0.041, 0.285), (0.036, 0.292), (0.003, 0.293)], CHINA(), 20), lathe([(0.0575, 0.030), (0.0575, 0.038)], BRASS(), 22), lathe([(0.0575, 0.190), (0.0575, 0.198)], BRASS(), 22)] + [rod((0.054, 0, z0), (0.088, 0, z1), 0.006, IRON(), 6) for z0, z1 in ((0.060, 0.080), (0.175, 0.155))] + [rod((0.088, 0, 0.080), (0.088, 0, 0.155), 0.006, IRON(), 6)], "Goods", c, rz)
+
+
+def tanaka(c, rz=0.0, s=1.0):
+    """تنكة: the square tin that carried ghee once and water ever after, a stick across it for a handle."""
+    m = _get("tanaka", lambda: old_paint("Tanaka", (0.40, 0.29, 0.06), 471, 0.62, 0.9, 512, (0.13, 0.075, 0.045), 0.45)); o = [box("P", (sx * 0.112 if sx else 0, sy * 0.112 if sy else 0, 0), (0.006 if sx else 0.23, 0.006 if sy else 0.23, 0.34), m, 0, 0, 0.001) for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1))] + [box("P", (0, 0, 0.004), (0.226, 0.226, 0.006), m, 0, 0, 0), box("P", (0, 0, 0.24), (0.220, 0.220, 0.002), SOOT(), 0, 0, 0), rod((-0.125, 0, 0.325), (0.125, 0, 0.325), 0.013, WOOD(), 8)]
+    return group(o, "Goods", c, rz, s)
+
+
+def basins(c, rz=0.0, n=3):
+    """طاسات: white enamel, blue at the lip, chipped to the iron."""
+    o = []
+    for i in range(n):
+        r = 0.165 - 0.018 * i; z = 0.018 * i; o += [lathe([(r * 0.55, z), (r * 0.62, z + 0.004), (r * 0.95, z + 0.075), (r, z + 0.080), (r * 0.93, z + 0.076), (r * 0.58, z + 0.010), (0.003, z + 0.010)], CHINA(), 28), *[rod((r * math.cos(2 * math.pi * k / 28), r * math.sin(2 * math.pi * k / 28), z + 0.080), (r * math.cos(2 * math.pi * (k + 1) / 28), r * math.sin(2 * math.pi * (k + 1) / 28), z + 0.080), 0.0045, _get("enamelblue", lambda: old_paint("EnamelBlue", (0.030, 0.085, 0.20), 451, 0.22, 0.8, 512, (0.02, 0.016, 0.014), 0.7)), 5) for k in range(28)]]
+    return group(o, "Goods", c, rz)
+
+
+def trunk(c, rz=0.0, s=1.0):
+    """صندوق حديد: the painted tin trunk that came with every bride and left with every traveller."""
+    m = _get("trunkpaint", lambda: old_paint("TrunkPaint", (0.040, 0.20, 0.15), 481, 0.40, 1.1, 512, (0.13, 0.075, 0.045), 0.5)); g = _get("trunkband", lambda: old_paint("TrunkBand", (0.42, 0.28, 0.045), 491, 0.35, 0.8, 512, (0.13, 0.075, 0.045), 0.5)); o = [box("P", (0, 0, 0.02), (0.76, 0.42, 0.29), m, 0, 0, 0.010), box("P", (0, 0, 0.312), (0.775, 0.435, 0.075), m, 0, 0, 0.014)]
+    o += [box("P", (x, 0, 0.018), (0.028, 0.430, 0.294), g, 0, 0, 0.003) for x in (-0.27, 0.27)] + [box("P", (x, 0, 0.316), (0.028, 0.444, 0.074), g, 0, 0, 0.003) for x in (-0.27, 0.27)] + [box("P", (0, -0.222, 0.255), (0.06, 0.008, 0.095), BRASS(), 0, 0, 0.003), rod((-0.012, -0.236, 0.265), (0.012, -0.236, 0.265), 0.010, IRON(), 8)]
+    for x in (-1, 1):
+        P = [(x * 0.384, -0.05, 0.20), (x * 0.402, -0.045, 0.165), (x * 0.402, 0.045, 0.165), (x * 0.384, 0.05, 0.20)]; o += [rod(a, b, 0.005, IRON(), 6) for a, b in zip(P, P[1:])]
+    return group(o, "Furn", c, rz, s)
 
 
 def sandals(c, rz=0.0):
@@ -670,7 +829,7 @@ def manahi():
     seat((-9.28, 17.35, z), 8.2, W_); seat((-7.55, 21.80, z), 3.5, N_, 1); seat((-7.0, 12.92, z), 2.9, S_, 1); kamar((-4.15, 22.04, 0.0), N_)
     whole(drape([(-9.66, 13.5), (-9.66, 21.2)], 0.80, 2.32, SADU(1), 0.014, 0.62, both=False, seed=4, rows=8)).name = "Goods"
     column((-5.75, 14.9, 0), 2.51, 7.7); column((-5.75, 19.9, 0), 2.51, 7.7); tray((-7.5, 16.2, z + 0.03), 0.4); mibkhara((-5.2, 18.0, z + 0.03)); mihmas((-4.35, 16.45, z), 1.9); mubarrad((-4.15, 18.6, z), 1.4); bellows((-4.05, 17.0, z), 0.4)
-    chest((-2.12, 20.3, 0.03), E_); radio((-2.12, 20.4, 0.68), E_ + 0.1); garment((-1.80, 15.5, 1.95), E_, "bisht"); khurj((-4.6, 12.50, 1.62), S_); niche((-8.95, 12.48, 1.15), S_, lamp=True); niche((-3.3, 12.48, 1.15), S_); firewood((-2.35, 18.75, 0.03), W_, 12); sandals((-1.05, 16.2, 0.03), 1.2)
+    chest((-2.12, 20.3, 0.03), E_); radio((-2.12, 20.52, 0.68), E_ + 0.1); W.marker("RADIO_home", (-2.12, 20.52, 0.78), E_); recorder((-2.08, 19.98, 0.68), E_ - 0.2); calendar((-1.805, 19.3, 1.62), E_); thermos((-7.05, 16.75, z + 0.02), 0.8); trunk((-9.2, 12.95, 0.03), S_); garment((-1.80, 15.5, 1.95), E_, "bisht"); khurj((-4.6, 12.50, 1.62), S_); niche((-8.95, 12.48, 1.15), S_, lamp=True); niche((-3.3, 12.48, 1.15), S_); firewood((-2.35, 18.75, 0.03), W_, 12); sandals((-1.05, 16.2, 0.03), 1.2)
 
 
 @quiet
@@ -679,7 +838,7 @@ def saud():
     z = 0.075; mat((5.75, 16.8, z - 0.01), 5.4, 8.6, W_); rug((5.75, 16.8, z), 2.4, 4.4, W_); kamar((5.75, 22.52, 0.04), N_, 3.3, 2.05, 6); kamar((7.3, 11.08, 0.04), S_)
     seat((9.28, 13.6, z), 3.3, E_); seat((9.28, 20.3, z), 3.2, E_); seat((2.22, 16.9, z), 3.8, W_, 1); column((5.75, 13.5, 0), 2.71, 7.7); column((5.75, 20.3, 0), 2.71, 7.7)
     tray((3.2, 17.4, z), 1.0); mihmas((7.45, 15.75, z), 2.3); mubarrad((7.35, 17.9, z), 1.2); bellows((7.5, 18.3, z), 2.4); mibkhara((4.7, 15.6, z + 0.03), 0.8); firewood((9.1, 18.35, z), W_, 14)
-    garment((1.80, 18.9, 1.95), W_, "bisht"); food_cover((1.83, 11.9, 1.75), W_); niche((3.3, 10.88, 1.15), S_, lamp=True); sandals((2.3, 14.6, z), -1.3)
+    garment((1.80, 18.9, 1.95), W_, "bisht"); food_cover((1.83, 11.9, 1.75), W_); niche((3.3, 10.88, 1.15), S_, lamp=True); sandals((2.3, 14.6, z), -1.3); newspaper((4.05, 16.35, z + 0.012), -0.5); W.marker("NEWS_1", (4.05, 16.35, z + 0.03)); primus((8.75, 12.1, z), 2.2); basins((9.05, 11.65, z), 0.4)
 
 
 @quiet
@@ -687,13 +846,13 @@ def muznah():
     """Muznah's house: wool everywhere, and a kitchen that stopped in the middle of a day."""
     z = 0.075; mat((-5.75, 6.3, z - 0.01), 4.4, 3.6, W_); chest((-7.35, 2.66, z), S_); bedding((-9.28, 3.55, z), W_); quern((-8.85, 9.75, z), 0.6); zabeel((-3.0, 3.1, z), 1.1, 0.4, "wool"); zabeel((-2.6, 4.0, z), 0.9, 1.9, "wool"); zabeel((-7.6, 10.2, z), 0.8, 0.9)
     garment((-9.70, 8.6, 1.92), W_, "dress"); garment((-9.70, 5.35, 1.92), W_, "dress", 1.2, 0.95); food_cover((-1.83, 8.2, 1.75), E_); food_cover((-1.83, 7.35, 1.55), E_, 0.28); niche((-4.2, 2.28, 1.15), S_, lamp=True); niche((-9.0, 10.72, 1.15), N_)
-    khurj((-5.2, 2.30, 1.65), S_); mibkhara((-7.35, 2.68, z + 0.65), 0.3); sandals((-2.5, 6.9, z), -1.7); seat((-2.2, 8.6, z), 1.7, E_, 1, False)
+    khurj((-5.2, 2.30, 1.65), S_); mibkhara((-7.35, 2.68, z + 0.65), 0.3); sandals((-2.5, 6.9, z), -1.7); seat((-2.2, 8.6, z), 1.7, E_, 1, False); sewing((-2.35, 5.65, z), E_ + 0.15); primus((-9.25, 7.75, z), 0.6); tanaka((-9.40, 7.15, z), 0.2); basins((-8.95, 7.25, z), 0.2, 4)
 
 
 @quiet
 def fahd():
     """فهد: a boy's things, his size."""
-    z = 0.075; mat((-15.2, 40.6, z - 0.01), 3.6, 5.2, W_); bedding((-12.0, 36.0, z), S_, 5); garment((-14.4, 35.48, 1.45), S_, "thob", 1.35, 0.66); garment((-13.6, 35.48, 1.85), S_, "dress"); sandals((-14.6, 42.5, z), 0.4, ); chest((-16.0, 35.86, z), S_, 0.85)
+    z = 0.075; mat((-15.2, 40.6, z - 0.01), 3.6, 5.2, W_); bedding((-12.0, 36.0, z), S_, 5); garment((-14.4, 35.48, 1.45), S_, "thob", 1.35, 0.66); garment((-13.6, 35.48, 1.85), S_, "dress"); sandals((-14.6, 42.5, z), 0.4, ); chest((-16.0, 35.86, z), S_, 0.85); tanaka((-11.85, 42.6, z), 0.3)
     seat((-18.3, 41.6, z), 2.3, W_, 0, False); zabeel((-12.0, 43.9, z), 0.9, 0.3, "dates"); quern((-17.9, 44.0, z), 1.0); niche((-15.0, 35.48, 1.25), S_, lamp=True); firewood((-11.95, 41.4, z), W_, 9)
     group([lathe([(0.004, 0), (0.014, 0.008), (0.012, 0.020), (0.004, 0.026)], CHINA(), 7, (0.10 * math.cos(i * 2.4) * (i ** 0.5), 0.10 * math.sin(i * 2.4) * (i ** 0.5), 0)) for i in range(9)], "Goods", (-13.6, 41.3, z))      # كعابة
 
@@ -703,7 +862,7 @@ def emir():
     """بيت الأمير: a rich man's room, and what guilt did to it."""
     z = 0.075; mat((15.0, 31.6, z - 0.01), 5.0, 9.4, W_); rug((15.0, 32.2, z), 2.6, 6.2, W_); seat((18.27, 30.4, z), 7.8, E_); kamar((16.55, 24.98, 0.04), S_, 2.8, 2.05, 5); column((15.0, 29.6, 0), 2.61, 7.2); column((15.0, 34.5, 0), 2.61, 7.2)
     chest((15.0, 36.9, z), N_, 1.26); shaddad((11.85, 32.2, z), W_); qirba((17.95, 36.0, z), 2.4); garment((17.4, 37.70, 2.0), N_, "bisht", 1.45, 1.08); khurj((11.30, 31.0, 1.7), W_); niche((11.29, 32.9, 1.2), W_); niche((13.4, 37.71, 1.2), N_, lamp=True); niche((16.3, 37.71, 1.2), N_)
-    [W.dallah((14.72 + i * 0.27, 27.3, 0.20), s) for i, s in enumerate((1.7, 1.35, 1.1))]; tray((15.6, 31.0, z + 0.03), 0.5, 4); mibkhara((14.2, 31.3, z + 0.03), 0.5, 1.3); radio((16.4, 25.4, z), S_ + 0.3)
+    [W.dallah((14.72 + i * 0.27, 27.3, 0.20), s) for i, s in enumerate((1.7, 1.35, 1.1))]; tray((15.6, 31.0, z + 0.03), 0.5, 4); mibkhara((14.2, 31.3, z + 0.03), 0.5, 1.3); trunk((17.35, 27.6, z), E_); radio((17.33, 27.62, z + 0.385), E_ + 0.15); W.marker("RADIO_emir", (17.33, 27.62, z + 0.49), E_)
 
 
 @quiet
@@ -739,7 +898,7 @@ def roadside():
     for k, (x, w) in enumerate(((-4.2, 1.3), (3.2, 1.3), (4.6, 1.3))):
         for j, q in enumerate((0.53, 1.03, 1.53, 2.03)):
             shop_goods(x, 10.58, q, w, 7 * k + j)
-    zabeel((-4.6, 9.2, 0.07), 1.1, 0.2, "dates"); crates((4.9, 7.4, 0.07), 1.5, 4); radio((-2.9, 8.45, 1.08), 0.2); tray((-1.6, 8.4, 1.08), 0.3, 3, False)
+    zabeel((-4.6, 9.2, 0.07), 1.1, 0.2, "dates"); crates((4.9, 7.4, 0.07), 1.5, 4); radio((-2.9, 8.45, 1.08), 0.2, True); cutting((-2.28, 8.27, 1.078), 0.18); W.marker("RADIO_shop", (-2.9, 8.45, 1.18)); W.marker("NEWS_2", (-2.28, 8.27, 1.09)); calendar((-1.3, 10.868, 1.72), N_, "١٤", "شعبان ١٤١٨"); tray((-1.6, 8.4, 1.08), 0.3, 3, False)
     for i in range(3):
         q = pillow((0.62, 0.40, 0.24), (KHOUS(), THOB())[i % 2], 0.05); group([q], "Furn", (0.9 + 0.1 * i, 10.3, 0.07 + 0.20 * i), 0.1 * i)
     # What the painter of shop walls was paid for.
@@ -753,9 +912,10 @@ def roadside():
 
 SETS = dict(
     door=lambda: [W.door((-1.2, 0.9, 0), 1.0, 2.1), W.door((0.6, 0.9, 0), 1.72, 2.3)],
-    home=lambda: [kamar((0, 1.2, 0)), rug((0, -0.6, 0), 1.6, 2.6), seat((-2.9, 1.0, 0), 2.2), tray((0, -0.6, 0.03)), mibkhara((0.5, -0.9, 0.03)), mihmas((-0.9, -0.2, 0.03)), mubarrad((-0.9, -0.8, 0.03)), bellows((0.9, -0.3, 0.03)), chest((2.2, 1.0, 0)), radio((2.2, 1.0, 0.66)), column((3.6, 0.9, 0), 2.5), bedding((-4.7, 1.0, 0)),
+    home=lambda: [kamar((0, 1.2, 0)), rug((0, -0.6, 0), 1.6, 2.6), seat((-2.9, 1.0, 0), 2.2), tray((0, -0.6, 0.03)), mibkhara((0.5, -0.9, 0.03)), mihmas((-0.9, -0.2, 0.03)), mubarrad((-0.9, -0.8, 0.03)), bellows((0.9, -0.3, 0.03)), chest((2.2, 1.0, 0)), radio((2.35, 1.0, 0.66)), recorder((1.9, 1.0, 0.66), 0.3), column((3.6, 0.9, 0), 2.5), bedding((-4.7, 1.0, 0)),
                   garment((-1.7, 1.55, 1.9)), garment((3.05, 1.55, 1.95), 0, "bisht"), niche((-3.9, 1.55, 1.1), lamp=True), food_cover((1.55, 1.5, 1.7)), sandals((1.6, -1.0, 0)), quern((-2.6, -0.6, 0)), zabeel((-3.6, -0.5, 0), full="wool"), khurj((4.9, 1.5, 1.7))],
     yard=lambda: [qirba((0, 0, 0)), shaddad((1.5, 0, 0)), screen((-1.7, 0.4, 0)), tannur((-3.2, 0.4, 0)), firewood((3.0, 0, 0)), manger((-3.4, -1.0, 0)), zabeel((0.9, -0.9, 0), full="dates"), palm_climb((4.0, 1.5, 1.6)), ladder((4.6, 0.6, 0)), cloth_line((0.4, 1.4), (4.0, 1.4)), mat((2.6, -1.0, 0), 0.9, 1.6)],
+    era=lambda: [trunk((-2.3, 0.6, 0)), radio((-2.3, 0.6, 0.385)), recorder((-1.5, 0.0, 0.0), 0.2), newspaper((-0.75, -0.8, 0.0), 0.0), primus((-0.75, 0.4, 0)), sewing((0.1, 0.0, 0), -0.2), thermos((0.7, 0.2, 0)), tanaka((1.2, 0.5, 0)), basins((1.2, -0.4, 0)), calendar((0.4, 1.54, 1.3)), cutting((0.1, -0.9, 0.0)), radio((2.0, 0.2, 0), 0.0, True)],
     station=lambda: [tyres((0, 0, 0)), crates((1.1, 0, 0)), cooler((2.5, 0.4, 0)), cylinder((3.6, 0.2, 0)), daybed((-1.9, 0.4, 0)), tyre((-3.5, 0.4, 0), 0, False), shop_goods(-3.6, -0.6, 0.0, 1.3, 3), shop_goods(-2.0, -0.8, 0.0, 1.3, 4), shop_goods(-0.2, -1.0, 0.0, 1.3, 5)])
 
 if __name__ == "__main__":
@@ -766,4 +926,6 @@ if __name__ == "__main__":
         if K.MAPS.get(m.name):
             a, nr, g = K.MAPS[m.name]; t = m.node_tree; b = t.nodes["Principled BSDF"]; i = t.nodes.new("ShaderNodeTexImage"); i.image = M.np_image(m.name + "_v", a); q = t.nodes.new("ShaderNodeTexImage"); q.image = M.np_image(m.name + "_w", nr, False); k = t.nodes.new("ShaderNodeNormalMap"); t.links.new(q.outputs[0], k.inputs["Color"]); t.links.new(k.outputs[0], b.inputs["Normal"]); t.links.new(i.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 1 - float(g.mean())
     sc = bpy.context.scene; cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); C.link(cam); cam.data.lens = 26; sc.camera = cam; cam.location = (0, -5.6, 2.1); cam.rotation_euler = (Vector((0, 0.6, 0.85)) - cam.location).to_track_quat("-Z", "Y").to_euler(); sc.view_settings.exposure = 0.4
+    if len(sys.argv) > 3:                    # look closer at x
+        x = float(sys.argv[3]); cam.data.lens = 40; cam.location = (x, -2.7, 1.5); cam.rotation_euler = (Vector((x, 0.1, 0.30)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     S.light("AREA", (-3, -4, 4.5), (0, 0.5, 0.6), 420, (1.0, 0.84, 0.66), 1.2); S.light("AREA", (5, -3, 3), (1, 1, 0.6), 130, (0.75, 0.85, 1.0), 1.5); print("tris", sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.data.polygons)); sc.render.filepath = sys.argv[1]; bpy.ops.render.render(write_still=True)

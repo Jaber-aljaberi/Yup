@@ -5,7 +5,7 @@ using VoiceHorror.UI;
 namespace VoiceHorror.Gameplay.Player
 {
     /// <summary>
-    /// A closet (الدولاب) the player can hide in. Hidden players are muffled (voice radius x0.5)
+    /// A wool curtain the player can hide behind. Hidden players are muffled (voice radius x0.5)
     /// and cannot be sensed at close range — but loud noise still gives them away.
     /// </summary>
     public sealed class HidingSpot : MonoBehaviour, IInteractable

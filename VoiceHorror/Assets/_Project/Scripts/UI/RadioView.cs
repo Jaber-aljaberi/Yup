@@ -13,6 +13,7 @@ namespace VoiceHorror.UI
         string _current;
         float _timer;
         bool _threatLineSaid;
+        string _chatter;
 
         static RadioView Get()
         {
@@ -24,6 +25,12 @@ namespace VoiceHorror.UI
 
         void Awake() { if (_instance == null) _instance = this; }
         void OnDestroy() { if (_instance == this) _instance = null; }
+
+        /// <summary>The key on screen, or null.</summary>
+        public static string Current => _instance != null ? _instance._current : null;
+
+        /// <summary>On screen, or still waiting for its turn.</summary>
+        public static bool Holds(string key) => _instance != null && (_instance._current == key || _instance._queue.Contains(key));
 
         /// <summary>True while a line is on screen.</summary>
         public static bool IsSpeaking => _instance != null && _instance._current != null;
@@ -41,6 +48,20 @@ namespace VoiceHorror.UI
             var v = Get();
             if (v._current == key || v._queue.Contains(key)) return;
             v._queue.Enqueue(key);
+            if (v._current != null && v._current == v._chatter) v._timer = Mathf.Min(v._timer, 0.4f); // a radio gives way to anyone
+        }
+
+        /// <summary>Something nobody has to hear, such as a radio: the next real line cuts it short.</summary>
+        public static void Chatter(string key)
+        {
+            Say(key);
+            Get()._chatter = key;
+        }
+
+        /// <summary>Takes a line off the screen if it is the one being said.</summary>
+        public static void Hush(string key)
+        {
+            if (_instance != null && _instance._current == key) _instance._timer = 0f;
         }
 
         void Update()

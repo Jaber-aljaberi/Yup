@@ -39,6 +39,7 @@ namespace VoiceHorror.Gameplay.World
         void Start()
         {
             NightAudio.Warm();
+            OldVoices.Warm();
             _crickets = Loop(NightAudio.Crickets);
             _cave = Loop(NightAudio.Cave);
             _strike = ProceduralAudio.MakeSource(gameObject, NightAudio.Strike, false, 0.5f, 0f);

@@ -67,7 +67,7 @@ namespace VoiceHorror.Gameplay.World
         readonly List<CreatureBrain> _summons = new List<CreatureBrain>();
         Vector3 _mouthHome, _solidHome, _dir;
         float _advance, _target, _silence, _holdUntil, _summonIn, _dustIn;
-        AudioSource _grind;
+        AudioSource _grind, _rows;
         WeaponController _weapons;
         PlayerHealth _health;
         float _patience = 1f;
@@ -83,6 +83,7 @@ namespace VoiceHorror.Gameplay.World
             mouth.summons = false; // from here on they come out by the rules below
             _grind = ProceduralAudio.MakeSource(mouth.gameObject, ProceduralAudio.Crumble, true, 0f, 1f, 30f);
             _grind.pitch = 0.45f;
+            _rows = ProceduralAudio.MakeSource(mouth.gameObject, OldVoices.Rows, true, 0f, 0.6f, 40f);
             for (int q = 1; q <= 3; q++) if (StoryProgress.Has(QuarterFlag + q)) mouth.SetHealth01(Mathf.Min(mouth.Health01, 1f - q * 0.25f));
             for (int n = 1; n <= 3; n++) if (StoryProgress.Has(FellFlag + n)) _patience = 1f - n * mercyPerFall;
         }
@@ -102,6 +103,7 @@ namespace VoiceHorror.Gameplay.World
             {
                 if (Here == this) Here = null;
                 if (_grind != null) _grind.Stop();
+                if (_rows != null) _rows.Stop();
                 return;
             }
             if (!Engaged)
@@ -115,6 +117,8 @@ namespace VoiceHorror.Gameplay.World
             Listening = singing || Time.time < _holdUntil;
             visual.Song = Mathf.MoveTowards(visual.Song, singing ? 1f : 0f, dt * 2f);
             mouth.harmless = Listening;
+            // Low at first, and louder with every quarter of them that has gone quiet: they sing it with you.
+            _rows.volume = Mathf.MoveTowards(_rows.volume, Listening ? Mathf.Lerp(0.04f, 0.13f, Done01) : 0f, dt * 0.25f);
 
             // ---- The wall.
             if (Listening)
@@ -160,6 +164,7 @@ namespace VoiceHorror.Gameplay.World
             // Singing for this long would fill the hall with others; only the wall sends them here.
             if (CreatureDirector.Instance != null) CreatureDirector.Instance.directorEnabled = false;
             _grind.Play();
+            _rows.Play();
             RadioView.Say("self.wall");
         }
 
@@ -199,6 +204,7 @@ namespace VoiceHorror.Gameplay.World
                 StoryProgress.Set(QuarterFlag + q);
                 Keep();
                 if (q == 2) RadioView.Say("self.wall_half");
+                RadioView.Say("samri." + q); // they take up the verse where it stopped twenty years ago
             }
         }
 

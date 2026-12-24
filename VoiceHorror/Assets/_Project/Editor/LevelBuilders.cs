@@ -270,6 +270,23 @@ namespace VoiceHorror.EditorTools
             return e;
         }
 
+        /// <summary>A newspaper: something to read that proves nothing.</summary>
+        static void News(SceneKit k, ArtKit.World w, int n)
+        {
+            var e = Spot<Evidence>(k, "Newspaper " + n, w.Pos("NEWS_" + n), 0.3f);
+            e.id = "news_" + n;
+        }
+
+        static void Radio(SceneKit k, ArtKit.World w, string id, bool on, string waitsFor, string song, params string[] lines)
+        {
+            var r = Spot<OldRadio>(k, "Radio " + id, w.Pos("RADIO_" + id), 0.26f);
+            r.id = id;
+            r.on = on;
+            r.waitsFor = waitsFor;
+            r.song = song;
+            r.lines = lines;
+        }
+
         /// <summary>A door closed with mud from the outside. The solid box in front of it is what a song hits.</summary>
         static SealedDoor Sealed(SceneKit k, ArtKit.World w, string id, string flag)
         {
@@ -424,11 +441,15 @@ namespace VoiceHorror.EditorTools
             k.Trigger("shop", Up(station.Pos("TRIG_shop"), 1.5f), new Vector3(7f, 3f, 5f), "obj.follow_road", "");
             Echo(k, station.Pos("TRIG_shop"), new Vector3(7f, 3f, 5f), station["ECHO_pickup"], 1, 6f, false);
             Sound(station["ECHO_pickup"].gameObject, WorldSound.Kind.Hum, 0.16f, 0.9f, 30f); // the chant from the tape, out there
-            Sound(Point(k, StationAt + new Vector3(2.9f, 1.2f, -8.45f), "Shop radio"), WorldSound.Kind.Static, 0.10f, 1f, 9f);
+            Radio(k, station, "shop", true, "", "", "shopradio.1", "shopradio.2", "shopradio.3");
+            News(k, station, 2);
             Gate(k, station, "EXIT_hijra", new Vector3(3f, 3f, 10f), hijra, "obj.find_house");
 
             // ---------------- 2. The village
-            Sound(Point(k, HijraAt + new Vector3(-16.4f, 0.9f, -25.4f), "Emir's radio"), WorldSound.Kind.Static, 0.12f, 0.94f, 8f);
+            // Dry batteries, twenty years dead. Manahi's set waits for a hand; the emir's starts by itself once he has confessed.
+            Radio(k, hijra, "home", false, "", "homeradio.3", "self.radio_home", "homeradio.1", "homeradio.2", "homeradio.3", "self.radio_song");
+            Radio(k, hijra, "emir", true, StoryProgress.Emir, "", "oldradio.1", "oldradio.2", "oldradio.3");
+            News(k, hijra, 1);
             Room(k, DahlAt, 90f, AudioReverbPreset.Cave);
             Room(k, MasaribAt, 120f, AudioReverbPreset.Cave);
             foreach (var h in new[] { "PUZ_saud", "PUZ_muznah", "PUZ_fahd", "SAFE_house" }) if (hijra.Has(h)) Room(k, hijra.Pos(h), 4.5f, AudioReverbPreset.Livingroom);
@@ -451,7 +472,7 @@ namespace VoiceHorror.EditorTools
             k.Creature(k.Config.maskut, hijra.Pos("PATROL_b0"), 90f, new[] { hijra["PATROL_b0"], hijra["PATROL_b1"], hijra["PATROL_b2"], hijra["PATROL_b3"] }, true, "Radeed (square)");
             var saad = k.Creature(k.Config.budaryah, hijra.Pos("CREATURE_munadi"), hijra.Yaw("CREATURE_munadi"), null, true, "Saad the Caller (watchtower)");
             var wadha = k.Creature(k.Config.siluwa, hijra.Pos("CREATURE_siluwa"), hijra.Yaw("CREATURE_siluwa"), new[] { hijra["PATROL_c0"], hijra["PATROL_c1"] }, true, "Wadha (alley)");
-            Sound(wadha.gameObject, WorldSound.Kind.Hum, 0.3f, 1.5f, 20f); // the hujaini, high above your head
+            Sound(wadha.gameObject, WorldSound.Kind.Lullaby, 0.3f, 1f, 20f); // the song from the radio, high above your head
 
             // Three families, each in the last thing they were doing.
             foreach (var h in new[] { "saud", "muznah", "fahd" }) Sealed(k, hijra, h, "open_" + h);
@@ -580,7 +601,7 @@ namespace VoiceHorror.EditorTools
             well.cargo = cargo.gameObject;
 
             var hunter = k.Creature(k.Config.siluwa, nakhl.Pos("CREATURE_wadha"), nakhl.Yaw("CREATURE_wadha"), null, true, "Wadha (palms)");
-            Sound(hunter.gameObject, WorldSound.Kind.Hum, 0.3f, 1.5f, 24f);
+            Sound(hunter.gameObject, WorldSound.Kind.Lullaby, 0.3f, 1f, 24f);
             var chase = new GameObject("The Chase").AddComponent<WadhaChase>();
             chase.transform.SetParent(k.Geometry, false);
             chase.transform.position = nakhl.Pos("PUZ_well");

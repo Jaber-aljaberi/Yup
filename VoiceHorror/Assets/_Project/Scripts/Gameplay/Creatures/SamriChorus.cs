@@ -28,6 +28,9 @@ namespace VoiceHorror.Gameplay.Creatures
         public int maxAwake = 3;
         public float wakeCooldown = 7f;
         public float mourningStillness = 3.5f;
+        [Tooltip("The verse they sing under their breath while they sway. It stops when they do.")]
+        public float songVolume = 0.16f;
+        public float songDistance = 26f;
 
         enum Mood { Sway, Still, Clap }
 
@@ -39,6 +42,8 @@ namespace VoiceHorror.Gameplay.Creatures
         bool _midDone, _echoPending;
         bool _turned;
         Vector3 _heardAt;
+        AudioSource _song;
+        bool _named;
 
         public Vector3 ListenerPosition => transform.position + Vector3.up;
         public float HearingMultiplier => hearing;
@@ -51,7 +56,15 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void OnEnable() => NoiseSystem.Register(this);
         void OnDisable() => NoiseSystem.Unregister(this);
-        void Start() => All("Idle", 0f, 0.03f);
+        void Start()
+        {
+            All("Idle", 0f, 0.03f);
+            var at = new GameObject("Their song").transform;
+            at.SetParent(transform, false);
+            at.position = (midPoint != null ? midPoint.position : transform.position) + Vector3.up;
+            _song = ProceduralAudio.MakeSource(at.gameObject, OldVoices.Rows, true, 0f, 1f, songDistance);
+            _song.Play();
+        }
 
         void All(string clip, float fade, float spread = 0f)
         {
@@ -107,13 +120,20 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void Update()
         {
-            if (GameState.Paused) return;
+            if (GameState.Paused) { _song.volume = 0f; return; }
             float dt = Time.deltaTime;
+            // Cut off in the middle of a word, and slow to come back.
+            _song.volume = _mood == Mood.Sway ? Mathf.MoveTowards(_song.volume, songVolume, dt * 0.05f) : 0f;
             _cooldown -= dt;
             _headWeight = Mathf.MoveTowards(_headWeight, _mood == Mood.Still ? 1f : 0f, dt * (_mood == Mood.Still ? 5f : 0.8f));
 
             var pc = PlayerController.Instance;
             if (pc == null) return;
+            if (!_named && _mood == Mood.Sway && Vector3.Distance(pc.transform.position, _song.transform.position) < songDistance * 0.55f)
+            {
+                _named = true;
+                UI.RadioView.Say("samri.rows");
+            }
             if (!_midDone && midPoint != null && Vector3.Distance(pc.transform.position, midPoint.position) < 2.2f)
             {
                 _midDone = true;

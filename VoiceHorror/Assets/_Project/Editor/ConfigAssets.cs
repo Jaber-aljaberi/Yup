@@ -154,7 +154,7 @@ namespace VoiceHorror.EditorTools
             c.id = "c_siluwa";
             c.displayNameAr = "وضحى";
             c.displayNameEn = "Wadha";
-            c.loreAr = "أول من عطت الدحل صوتها، عشان ولدها يشرب. طالت، وصارت تمشي على أربع. تهمهم هجيني تعرفه. لا تضربها، غنّ لها.";
+            c.loreAr = "أول من عطت الدحل صوتها، عشان ولدها يشرب. طالت، وصارت تمشي على أربع. تهمهم سامري تعرفه. لا تضربها، غنّ لها.";
             c.loreEn = "The first to give the sinkhole her voice, so her son could drink. She has grown long and runs on all fours, humming a tune you know. Do not strike her. Sing.";
             c.archetype = CreatureArchetype.Hunter;
             c.maxHealth = 140f; c.height = 2.1f; c.radius = 0.45f;

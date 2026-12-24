@@ -484,37 +484,16 @@
    "opacity": 1.0
   },
   {
-   "name": "Station_ChestWood",
-   "source": "ChestWood",
-   "albedo": "Station_ChestWood_A.jpg",
-   "normal": "Station_ChestWood_N.jpg",
-   "smooth": "Station_ChestWood_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_China",
-   "source": "China",
+   "name": "Station_RadioBlack",
+   "source": "RadioBlack",
    "albedo": "",
    "normal": "",
    "smooth": "",
    "alpha": false,
    "color": [
-    0.6200000047683716,
-    0.5899999737739563,
-    0.5199999809265137
+    0.014000000432133675,
+    0.014000000432133675,
+    0.014999999664723873
    ],
    "emission": [
     0,
@@ -522,7 +501,28 @@
     0
    ],
    "metallic": 0.0,
-   "smoothness": 0.7800000011920929,
+   "smoothness": 0.5800000131130219,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_RadioDial",
+   "source": "RadioDial",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.41999998688697815,
+    0.36000001430511475,
+    0.2199999988079071
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6500000059604645,
    "opacity": 1.0
   },
   {
@@ -568,6 +568,90 @@
    "opacity": 1.0
   },
   {
+   "name": "Station_News1398",
+   "source": "News1398",
+   "albedo": "Station_News1398_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Day4872",
+   "source": "Day4872",
+   "albedo": "Station_Day4872_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Newsprint",
+   "source": "Newsprint",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.3400000035762787,
+    0.27000001072883606,
+    0.1599999964237213
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.050000011920928955,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_CalendarBack",
+   "source": "CalendarBack",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.054999999701976776,
+    0.10499999672174454,
+    0.07500000298023224
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.30000001192092896,
+   "opacity": 1.0
+  },
+  {
    "name": "Station_Brass",
    "source": "Brass",
    "albedo": "Station_Brass_A.jpg",
@@ -586,6 +670,27 @@
    ],
    "metallic": 1.0,
    "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_China",
+   "source": "China",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.6200000047683716,
+    0.5899999737739563,
+    0.5199999809265137
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7800000011920929,
    "opacity": 1.0
   },
   {
