@@ -169,9 +169,65 @@ namespace VoiceHorror.UI
             Fill(rtl ? new Rect(r.xMax - w, r.y, w, r.height) : new Rect(r.x, r.y, w, r.height), fill);
         }
 
+        static Rect _hovered;
+        static int _hoverFrame = -10;
+
+        static void Click() => Gameplay.Feel.Juice.Ui(Audio.FeelAudio.Latch, 0.3f, 1.25f);
+
+        /// <summary>A small tick when the mouse comes onto a button, and only then.</summary>
+        static void Hovered(Rect r)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var at = GUIUtility.GUIToScreenRect(r);
+            if (at != _hovered || Time.frameCount - _hoverFrame > 2) Gameplay.Feel.Juice.Ui(Audio.FeelAudio.Tick, 0.16f);
+            _hovered = at;
+            _hoverFrame = Time.frameCount;
+        }
+
+        /// <summary>Everything drawn until <see cref="Unscale"/> grows or shrinks about a point.</summary>
+        public static void ScaleAbout(Vector2 pivot, float k)
+        {
+            _unscaled = GUI.matrix;
+            GUI.matrix = _unscaled * Matrix4x4.Translate(pivot) * Matrix4x4.Scale(new Vector3(k, k, 1f)) * Matrix4x4.Translate(-pivot);
+        }
+        public static void Unscale() => GUI.matrix = _unscaled;
+        static Matrix4x4 _unscaled;
+
+        /// <summary>0..1 to 0..1, past the mark and back.</summary>
+        public static float OutBack(float t)
+        {
+            t = Mathf.Clamp01(t) - 1f;
+            return 1f + 2.70158f * t * t * t + 1.70158f * t * t;
+        }
+        public static float OutCubic(float t) => 1f - Mathf.Pow(1f - Mathf.Clamp01(t), 3f);
+
+        static Texture2D _shade;
+
+        /// <summary>A dark breath behind words, strongest in the middle, so that they are read against a lit wall.</summary>
+        public static void Shade(Rect r, float alpha)
+        {
+            if (_shade == null)
+            {
+                const int w = 64, h = 16;
+                _shade = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        float ax = Mathf.Clamp01((1f - Mathf.Abs((x + 0.5f) / w * 2f - 1f)) * 2.5f), ay = Mathf.Clamp01((1f - Mathf.Abs((y + 0.5f) / h * 2f - 1f)) * 2f);
+                        _shade.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, ax) * Mathf.SmoothStep(0f, 1f, ay)));
+                    }
+                _shade.Apply();
+            }
+            var was = GUI.color;
+            GUI.color = new Color(0.02f, 0.02f, 0.03f, alpha);
+            GUI.DrawTexture(r, _shade);
+            GUI.color = was;
+        }
+
         public static bool Button(Rect r, string label, int size = 24, bool enabled = true)
         {
             bool hover = enabled && r.Contains(Event.current.mousePosition);
+            if (hover) Hovered(r);
             Fill(r, enabled ? (hover ? ButtonHover : ButtonBg) : new Color(0.1f, 0.1f, 0.1f, 0.6f));
             Fill(new Rect(r.x, r.yMax - 2, r.width, 2), hover ? Gold : PanelEdge);
             Text(r, label, size, TextAnchor.MiddleCenter, enabled ? Ink : InkDim, false, false);
@@ -180,6 +236,7 @@ namespace VoiceHorror.UI
             if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
             {
                 e.Use();
+                Click();
                 return true;
             }
             return false;
@@ -197,6 +254,7 @@ namespace VoiceHorror.UI
             if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
             {
                 e.Use();
+                Click();
                 return !value;
             }
             return value;

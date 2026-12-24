@@ -225,6 +225,7 @@ namespace VoiceHorror.Gameplay.World
         void Grind(float moved, float dt)
         {
             bool coming = moved > 0.0001f;
+            if (coming && CameraFx.Instance != null) CameraFx.Instance.Rumble = Mathf.Lerp(0.22f, 0.42f, _silence / rampSec);
             _grind.volume = Mathf.MoveTowards(_grind.volume, coming ? Mathf.Lerp(0.25f, 0.8f, _silence / rampSec) : 0f, dt * 1.5f);
             _dustIn -= dt;
             if (!coming || _dustIn > 0f) return;

@@ -22,7 +22,8 @@ namespace VoiceHorror.Gameplay.World
             string n = id.Substring(id.IndexOf('_') + 1);
             bool first = !StoryProgress.Has(id);
             StoryProgress.Set(id);
-            AudioSource.PlayClipAtPoint(ProceduralAudio.Step, transform.position, 0.6f);
+            Feel.Juice.Ui(FeelAudio.Paper, 0.6f);
+            Feel.Bursts.At(Feel.Bursts.Kind.Dust, transform.position, 5, 0.25f);
             MessageView.Show(Loc.T("ev." + n + ".title"), Loc.T("ev." + n + ".body"), subtitle: Loc.F("ev.count", StoryProgress.Evidence, StoryProgress.EvidenceTotal), accent: Ui.Gold);
             if (first && StoryProgress.KnowsTheEmir && !StoryProgress.Has("ev-understood"))
             {

@@ -8,19 +8,19 @@ namespace VoiceHorror.Audio
     /// </summary>
     public static class NightAudio
     {
-        const int Rate = 22050;
+        internal const int Rate = 22050;
         const float Tau = 2f * Mathf.PI;
 
         static AudioClip _crickets, _cave, _dread, _strike, _howl, _creak, _crack, _quern, _pulley, _drip, _pebbles, _owl, _sheet, _roof, _static, _gasp;
 
-        static float Noise(ref uint s)
+        internal static float Noise(ref uint s)
         {
             s ^= s << 13; s ^= s >> 17; s ^= s << 5;
             return (s & 0xFFFFFF) / (float)0x7FFFFF - 1f;
         }
 
         /// <summary>One resonance: what gives noise a body (wood, a throat, a cave).</summary>
-        struct Ring
+        internal struct Ring
         {
             float _a, _b, _g, _y1, _y2;
             public void Tune(float hz, float width)
@@ -39,7 +39,7 @@ namespace VoiceHorror.Audio
         }
 
         /// <summary>Loops without a seam when asked to, and always comes out at the given peak.</summary>
-        static AudioClip Finish(string name, float[] d, float peak, float join = 0f)
+        internal static AudioClip Finish(string name, float[] d, float peak, float join = 0f)
         {
             int over = Mathf.CeilToInt(join * Rate), n = d.Length - over;
             for (int i = 0; i < over; i++)
@@ -57,7 +57,7 @@ namespace VoiceHorror.Audio
             return clip;
         }
 
-        static float[] Buffer(float seconds) => new float[Mathf.CeilToInt(seconds * Rate)];
+        internal static float[] Buffer(float seconds) => new float[Mathf.CeilToInt(seconds * Rate)];
 
         /// <summary>صرصور الليل: three of them, never quite together. Loops.</summary>
         public static AudioClip Crickets

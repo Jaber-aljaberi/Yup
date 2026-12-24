@@ -79,7 +79,7 @@ namespace VoiceHorror.Gameplay.Puzzles
 
         protected override void OnVoice(float db, float dt)
         {
-            if (_step == Step.Listening) _beats.Feed(db, dt);
+            if (_step == Step.Listening && _beats.Feed(db, dt)) { _lift = 0.6f; Feel.Bursts.At(Feel.Bursts.Kind.Ember, VoiceAt + Vector3.up * 0.3f, 6, 0.15f); } // it answers every beat it hears
         }
 
         protected override void Update()
@@ -111,7 +111,7 @@ namespace VoiceHorror.Gameplay.Puzzles
                 return;
             }
             _misses++;
-            if (_misses % 3 == 0) Disturb(12f, 0f);
+            if (_misses % 3 == 0) Disturb(12f, 0f); else Slip();
             RadioView.Say(o.Count == _rounds[_round].Length + 1 ? "saud.off" : "saud.count");
             StartCoroutine(PlayRound(0.8f));
         }

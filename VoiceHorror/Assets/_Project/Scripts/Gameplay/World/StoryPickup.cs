@@ -24,7 +24,7 @@ namespace VoiceHorror.Gameplay.World
 
         public void Interact(GameObject player)
         {
-            AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, transform.position, 0.6f);
+            Feel.Juice.Taken(transform.position);
             if (!string.IsNullOrEmpty(lineKey)) RadioView.Say(lineKey);
             StoryProgress.Set(flag);
             Checkpoint.Store(player.transform.position, player.transform.rotation);

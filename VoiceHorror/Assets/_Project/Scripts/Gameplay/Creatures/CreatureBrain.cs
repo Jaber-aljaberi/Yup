@@ -68,7 +68,7 @@ namespace VoiceHorror.Gameplay.Creatures
         public bool IsLunging => _lungeTimer > 0f;
 
         public Vector3 ListenerPosition => transform.position;
-        public float HearingMultiplier => definition != null ? definition.hearingMultiplier : 1f;
+        public float HearingMultiplier => (definition != null ? definition.hearingMultiplier : 1f) * World.Checkpoint.Edge;
 
         public static event Action<CreatureBrain> AnyDied;
         public event Action<State> StateChanged;
@@ -138,6 +138,7 @@ namespace VoiceHorror.Gameplay.Creatures
         void SetState(State s)
         {
             if (Current == State.Dead) return;
+            Cue(Current, s);
             Current = s;
             _stateTimer = 0f;
             _wanderTimer = 0f;
@@ -147,6 +148,18 @@ namespace VoiceHorror.Gameplay.Creatures
                 _agent.speed = SpeedFor(s);
             }
             StateChanged?.Invoke(s);
+        }
+
+        float _cueAt = -100f;
+
+        /// <summary>It turned its head: heard near you, so a slip of the voice is known at once.</summary>
+        void Cue(State from, State to)
+        {
+            if (to != State.Investigate || from != State.Idle || _player == null || Time.time - _cueAt < 6f) return;
+            if (Vector3.Distance(transform.position, _player.position) > 26f) return;
+            _cueAt = Time.time;
+            Feel.Juice.Sound(NightAudio.Crack, transform.position + Vector3.up * 1.5f, 0.55f, 0.8f, 28f);
+            Feel.Juice.Shake(0.1f);
         }
 
         static bool StandsStill(State s) => s == State.Stagger || s == State.Wail || s == State.Dormant || s == State.Waking;
@@ -241,6 +254,7 @@ namespace VoiceHorror.Gameplay.Creatures
             Health -= dealt;
             var body = GetComponent<ICreatureVisual>();
             if (body != null) body.Flinch(dealt / Mathf.Max(1f, definition.maxHealth));
+            if (amount < 10000f) Feel.Juice.Struck(transform.position + Vector3.up * definition.height * 0.62f, dealt / Mathf.Max(1f, definition.maxHealth), Health <= 0f && !cannotDie);
 
             if (cannotDie && Health <= definition.maxHealth * 0.1f)
             {

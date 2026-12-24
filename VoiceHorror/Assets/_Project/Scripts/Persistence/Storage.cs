@@ -148,6 +148,8 @@ namespace VoiceHorror.Persistence
         public string language = "ar";
         public float masterVolume = 0.9f;
         public float mouseSensitivity = 1f;
+        [Tooltip("0 = the view never shakes, 1 = as made.")]
+        public float screenShake = 1f;
         public bool showDebugOverlay = false;
 
         static PlayerSettingsData _current;
@@ -212,6 +214,7 @@ namespace VoiceHorror.Persistence
         public static void Save(VoiceReference reference)
         {
             Storage.WriteTextAtomic(PathFor(reference.WeaponId), reference.ToJson());
+            SongRecords.Forget(reference.WeaponId); // another song: the old number says nothing about it
             Cache[reference.WeaponId] = reference;
         }
 
@@ -220,9 +223,72 @@ namespace VoiceHorror.Persistence
             var p = PathFor(weaponId);
             if (File.Exists(p)) File.Delete(p);
             Cache.Remove(weaponId);
+            SongRecords.Forget(weaponId);
         }
 
-        public static void ClearCache() => Cache.Clear();
+        public static void ClearCache()
+        {
+            Cache.Clear();
+            SongRecords.ClearCache();
+        }
+    }
+
+    /// <summary>The best each song has been sung on this machine. Kept beside the references and deleted with them.</summary>
+    public static class SongRecords
+    {
+        [Serializable]
+        sealed class Data
+        {
+            public List<string> ids = new List<string>();
+            public List<float> best = new List<float>();
+        }
+
+        static Data _data;
+        static string PathFor => Path.Combine(Storage.ReferencesDir, "records.json");
+
+        static Data All
+        {
+            get
+            {
+                if (_data != null) return _data;
+                if (Storage.TryReadText(PathFor, out var json))
+                {
+                    try { _data = JsonUtility.FromJson<Data>(json); } catch { _data = null; }
+                }
+                if (_data == null || _data.ids.Count != _data.best.Count) _data = new Data();
+                return _data;
+            }
+        }
+
+        /// <summary>0 when it has never been sung well enough to count.</summary>
+        public static float Best(string id)
+        {
+            int i = All.ids.IndexOf(id);
+            return i < 0 ? 0f : All.best[i];
+        }
+
+        /// <summary>Returns true when an earlier best was beaten by at least one point.</summary>
+        public static bool Sung(string id, float score)
+        {
+            float was = Best(id);
+            if (score < was + 1f) return false;
+            int i = All.ids.IndexOf(id);
+            if (i < 0) { All.ids.Add(id); All.best.Add(score); }
+            else All.best[i] = score;
+            Storage.WriteTextAtomic(PathFor, JsonUtility.ToJson(All));
+            return was > 0f;
+        }
+
+        public static void Forget(string id)
+        {
+            int i = All.ids.IndexOf(id);
+            if (i < 0) return;
+            All.ids.RemoveAt(i);
+            All.best.RemoveAt(i);
+            Storage.WriteTextAtomic(PathFor, JsonUtility.ToJson(All));
+        }
+
+        public static void ClearCache() => _data = null;
     }
 
     /// <summary>16-bit PCM WAV writer, only used when the player opts in to keeping raw takes.</summary>

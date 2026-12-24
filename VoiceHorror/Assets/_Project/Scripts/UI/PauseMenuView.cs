@@ -81,7 +81,7 @@ namespace VoiceHorror.UI
             GUI.depth = -30;
             Ui.Begin();
             Ui.Dim(0.7f);
-            var r = Ui.Centered(Mathf.Min(900f, Ui.W - 60f), Mathf.Min(860f, Ui.H - 40f));
+            var r = Ui.Centered(Mathf.Min(900f, Ui.W - 60f), Mathf.Min(930f, Ui.H - 40f));
             Ui.Panel(r);
             switch (_page)
             {
@@ -162,6 +162,12 @@ namespace VoiceHorror.UI
             y += 32;
             float vol = Mathf.Round(Ui.Slider(new Rect(x, y, w, 28), s.masterVolume, 0f, 1f) * 20f) / 20f;
             if (!Mathf.Approximately(vol, s.masterVolume)) { s.masterVolume = vol; AudioListener.volume = vol; PlayerSettingsData.Save(); }
+            y += 40;
+
+            Ui.Text(new Rect(x, y, w, 30), Loc.F("set.shake", s.screenShake), 22, TextAnchor.UpperLeft, Ui.Ink, false, false);
+            y += 32;
+            float shake = Mathf.Round(Ui.Slider(new Rect(x, y, w, 28), s.screenShake, 0f, 1f) * 10f) / 10f;
+            if (!Mathf.Approximately(shake, s.screenShake)) { s.screenShake = shake; PlayerSettingsData.Save(); }
             y += 44;
 
             bool streamer = Ui.Toggle(new Rect(x, y, w, 36), s.streamerMode, Loc.T("set.streamer"));

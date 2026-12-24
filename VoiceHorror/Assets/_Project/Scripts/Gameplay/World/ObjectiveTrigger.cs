@@ -45,8 +45,19 @@ namespace VoiceHorror.Gameplay.World
         public static string ObjectiveKey { get; private set; }
         public static string SceneName { get; private set; }
 
+        /// <summary>Deaths since the player last got any further.</summary>
+        public static int Falls { get; private set; }
+
+        /// <summary>
+        /// 1, then less for each fall in the same place (never under 0.55): how sharp their ears are and how hard they
+        /// strike. Dying once is fear, dying six times on one step is only a wall.
+        /// </summary>
+        public static float Edge => Mathf.Max(0.55f, 1f - 0.15f * Falls);
+        public static void Fell() => Falls++;
+
         public static void Store(Vector3 p, Quaternion r)
         {
+            if (!Has || Vector3.Distance(p, Position) > 3f) Falls = 0;
             Has = true;
             Position = p;
             Rotation = r;
@@ -62,12 +73,13 @@ namespace VoiceHorror.Gameplay.World
         public static void Restore(Vector3 p, Quaternion r, string objectiveKey, string scene)
         {
             Has = true;
+            Falls = 0;
             Position = p;
             Rotation = r;
             ObjectiveKey = objectiveKey;
             SceneName = scene;
         }
 
-        public static void Clear() { Has = false; SceneName = null; }
+        public static void Clear() { Has = false; SceneName = null; Falls = 0; }
     }
 }

@@ -19,6 +19,8 @@ namespace VoiceHorror.Gameplay.World
         {
             consumed = true;
             AudioSource.PlayClipAtPoint(ProceduralAudio.Tape, transform.position, 0.8f);
+            Feel.Juice.Ui(FeelAudio.Latch, 0.35f, 1.3f); // the card stops the night, so this one is heard through it
+            Feel.Bursts.At(Feel.Bursts.Kind.Ember, transform.position, 14, 0.25f);
             Journal.Collect(tapeId);
             TapeReaderView.Open(tapeId);
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;

@@ -64,7 +64,6 @@ namespace VoiceHorror.Gameplay.Puzzles
             {
                 _stuck = 0f;
                 if (_ladder.Found - 1 < _shake.Length) _shake[_ladder.Found - 1] = 2f;
-                AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, VoiceAt, 0.25f);
                 if (_ladder.Done) { Solve(); return; }
             }
             if (_ladder.Found == 0) { HintKey = "puz.ladder_first"; return; }

@@ -48,7 +48,7 @@ namespace VoiceHorror.Gameplay.Creatures
         CreatureBrain _brain;
         WeaponController _weapons;
         LivePitchTracker _pitch;
-        float _cry;
+        float _cry, _ember;
 
         public float Progress01 => _song.Progress;
         public bool Listening => _song.Listening;
@@ -102,6 +102,7 @@ namespace VoiceHorror.Gameplay.Creatures
                           && (_weapons == null || _weapons.Current != WeaponController.Phase.Performing);
             _song.Step(steady, _pitch != null && _pitch.Voiced, meter.Loudness01, Time.deltaTime);
             _brain.Soothed = _song.Listening ? Mathf.Max(0.6f, _song.Progress) : _song.Progress * 0.5f;
+            if (_song.Listening && (_ember += Time.deltaTime * 9f) >= 1f) { _ember = 0f; Feel.Bursts.At(Feel.Bursts.Kind.Ember, Vector3.Lerp(pc.transform.position, transform.position, Random.Range(0.35f, 1f)) + Vector3.up * 1.4f, 1, 0.3f); }
             if (_song.Done) Lull(pc);
         }
 
@@ -125,6 +126,8 @@ namespace VoiceHorror.Gameplay.Creatures
             _brain.Lull(quietSec);
             if (ThreatMeter.Instance != null) ThreatMeter.Instance.Add(-threatRelief);
             VoiceEcho.SayAt(transform.position + Vector3.up * 1.6f, 0, 0.35f, 0.8f, 14f); // he hums it back, low
+            Feel.Bursts.At(Feel.Bursts.Kind.Ember, transform.position + Vector3.up * 1.3f, 36, new Vector3(0.6f, 1.2f, 0.6f));
+            Feel.Juice.Sound(FeelAudio.Chime, transform.position + Vector3.up * 1.4f, 0.5f, 0.75f);
             if (StoryProgress.Has(KnownFlag)) return;
             StoryProgress.Set(KnownFlag);
             RadioView.Say("self.calmed");

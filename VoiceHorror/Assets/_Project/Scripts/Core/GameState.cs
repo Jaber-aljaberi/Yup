@@ -22,8 +22,24 @@ namespace VoiceHorror.Core
         public static void Pause(object owner, bool pause)
         {
             if (pause) Pausers.Add(owner); else Pausers.Remove(owner);
-            Time.timeScale = Paused ? 0f : 1f;
+            ApplyTime();
             AudioListener.pause = Paused;
+        }
+
+        static float _hitchUntil = -1f;
+
+        /// <summary>Holds the world still for a blink so that a blow is felt. Never longer than a fifth of a second.</summary>
+        public static void Hitch(float seconds)
+        {
+            _hitchUntil = Mathf.Max(_hitchUntil, Time.realtimeSinceStartup + Mathf.Min(seconds, 0.2f));
+            ApplyTime();
+        }
+
+        /// <summary>The one place that writes Time.timeScale. Called every frame by the player's camera, so a hitch always ends.</summary>
+        public static void ApplyTime()
+        {
+            float want = Paused ? 0f : Time.realtimeSinceStartup < _hitchUntil ? 0.05f : 1f;
+            if (Time.timeScale != want) Time.timeScale = want;
         }
 
         /// <summary>Set by the first-person player; scenes without one (Mic Test, Score Lab) keep a free cursor.</summary>
@@ -41,6 +57,7 @@ namespace VoiceHorror.Core
         {
             Blockers.Clear();
             Pausers.Clear();
+            _hitchUntil = -1f;
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }

@@ -17,6 +17,9 @@ namespace VoiceHorror.Persistence
         public static readonly string[] Items = { Pestle, Swaddle, Camel };
         public const string EvidencePrefix = "ev_";
         public const int EvidenceTotal = 6;
+        /// <summary>The lamps of the square, each lit once and for the night.</summary>
+        public const string LampPrefix = "lamp_", SawLamp = "saw_lamp";
+        public const int LampsTotal = 6;
 
         static readonly HashSet<string> Flags = new HashSet<string>();
         public static event Action<string> Changed;
@@ -45,14 +48,15 @@ namespace VoiceHorror.Persistence
         /// <summary>Families laid to rest (Saud, Muznah, Fahd): the names the caller has left to call.</summary>
         public static int HousesAtRest => (Has(Saud) ? 1 : 0) + (Has(Muznah) ? 1 : 0) + (Has(Fahd) ? 1 : 0);
 
-        public static int Evidence
+        public static int Evidence => Count(EvidencePrefix);
+        public static int Lamps => Count(LampPrefix);
+        public static bool SquareIsLit => Lamps >= LampsTotal;
+
+        static int Count(string prefix)
         {
-            get
-            {
-                int n = 0;
-                foreach (var f in Flags) if (f.StartsWith(EvidencePrefix, StringComparison.Ordinal)) n++;
-                return n;
-            }
+            int n = 0;
+            foreach (var f in Flags) if (f.StartsWith(prefix, StringComparison.Ordinal)) n++;
+            return n;
         }
 
         /// <summary>The player knows who the shopkeeper was. It changes every ending.</summary>

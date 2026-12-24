@@ -211,6 +211,7 @@ namespace VoiceHorror.Gameplay.Creatures
                 _steps.pitch = Random.Range(0.75f, 1f) * Mathf.Lerp(0.9f, 1.1f, _run);
                 _steps.volume = footstepVolume * Mathf.Lerp(0.55f, 1f, _run) * _move;
                 _steps.Play();
+                if (hunting) Feel.Juice.ShakeAt(transform.position, 0.16f * _run, 9f);
             }
             _stepPhase = phase;
         }

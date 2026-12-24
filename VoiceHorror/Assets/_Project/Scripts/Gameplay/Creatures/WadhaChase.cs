@@ -101,6 +101,8 @@ namespace VoiceHorror.Gameplay.Creatures
             yield return new WaitForSeconds(0.5f);
             fallenPalm.gameObject.SetActive(true);
             World.DustBurst.At(fallenPalm.position + Vector3.up * 0.3f, 80);
+            Feel.Juice.Sound(FeelAudio.Thump, fallenPalm.position, 1f, 0.7f, 60f);
+            Feel.Juice.ShakeAt(fallenPalm.position, 0.8f, 60f);
         }
 
         void Update()

@@ -63,7 +63,7 @@ namespace VoiceHorror.Gameplay.World
             _gust.volume = Mathf.MoveTowards(_gust.volume, Now == Phase.Out ? 0.8f : Now == Phase.Warn ? 0.05f : 0.35f, Time.deltaTime * 1.2f);
             _gust.pitch = Mathf.MoveTowards(_gust.pitch, Now == Phase.In ? 0.45f : 0.9f, Time.deltaTime);
             PlayerNoiseEmitter.RadiusScale = Now == Phase.Out ? windCover : Now == Phase.In ? 2f : 1f;
-            if (Now == Phase.In) Listen(pc);
+            if (Now == Phase.In) { Listen(pc); if (CameraFx.Instance != null) CameraFx.Instance.Rumble = 0.24f; }
             if (_t >= len) Enter(Now == Phase.Out ? Phase.Warn : Now == Phase.Warn ? Phase.In : Phase.Out);
         }
 
@@ -73,6 +73,7 @@ namespace VoiceHorror.Gameplay.World
             _t = 0f;
             _slip = 0f;
             _caught = false;
+            if (p == Phase.Warn) { Feel.Juice.Own(FeelAudio.Drum, 0.4f, 0.75f); Feel.Juice.Shake(0.2f); }
         }
 
         void Listen(PlayerController pc)

@@ -3,6 +3,7 @@ using VoiceHorror.Audio;
 using VoiceHorror.Core;
 using VoiceHorror.Dsp;
 using VoiceHorror.Gameplay.Creatures;
+using VoiceHorror.Gameplay.Feel;
 using VoiceHorror.Gameplay.Noise;
 using VoiceHorror.Gameplay.Player;
 using VoiceHorror.Gameplay.Puzzles;
@@ -28,6 +29,11 @@ namespace VoiceHorror.UI
         PlayerNoiseEmitter _emitter;
         float _scoreFlash;
         float _lastSeenResult = -1f;
+        SamriRow _row;
+        LiveSong _song;
+        float _shownHealth = 1f, _readyAt = -100f, _selectedAt = -100f, _scoreAt;
+        int _selected = -1;
+        bool _wasReady = true;
 
         void Start()
         {
@@ -35,6 +41,19 @@ namespace VoiceHorror.UI
             _health = FindFirstObjectByType<PlayerHealth>();
             _interactor = FindFirstObjectByType<PlayerInteractor>();
             _emitter = FindFirstObjectByType<PlayerNoiseEmitter>();
+            _row = FindFirstObjectByType<SamriRow>();
+            _song = FindFirstObjectByType<LiveSong>();
+        }
+
+        void Update()
+        {
+            if (_health != null) _shownHealth = Mathf.Lerp(_shownHealth, _health.Health01, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 7f));
+            if (_scoreFlash > 0f) _scoreFlash -= Time.unscaledDeltaTime;
+            if (_weapons == null || _weapons.Selected == null) return;
+            bool ready = _weapons.Selected.cooldownLeft <= 0f;
+            if (_selected != _weapons.SelectedIndex) { _selected = _weapons.SelectedIndex; _selectedAt = Time.time; }
+            else if (ready && !_wasReady) _readyAt = Time.time;
+            _wasReady = ready;
         }
 
         void OnGUI()
@@ -49,6 +68,7 @@ namespace VoiceHorror.UI
             if (showObjective) DrawObjective();
             DrawPuzzle();
             DrawCenter();
+            DrawMoments();
         }
 
         // ------------------------------------------------------------ Voice meter (bottom-start corner)
@@ -135,14 +155,43 @@ namespace VoiceHorror.UI
             if (hurt > 0.01f)
             {
                 var c = new Color(0.5f, 0f, 0f, hurt * 0.45f);
-                float edge = 140f;
-                Ui.Fill(new Rect(0, 0, Ui.W, edge), c);
-                Ui.Fill(new Rect(0, Ui.H - edge, Ui.W, edge), c);
-                Ui.Fill(new Rect(0, edge, edge, Ui.H - 2 * edge), c);
-                Ui.Fill(new Rect(Ui.W - edge, edge, edge, Ui.H - 2 * edge), c);
+                float edge = 190f;
+                // Heaviest on the side the blow came from.
+                var pc = PlayerController.Instance;
+                Vector3 from = pc != null ? pc.transform.InverseTransformPoint(_health.HitFrom).normalized : Vector3.zero;
+                float flash = _health.HurtFlash;
+                Color Side(float toward) => c * new Color(1, 1, 1, Mathf.Lerp(1f, Mathf.Clamp(0.55f + 1.3f * toward, 0.35f, 1.8f), flash));
+                Glow(new Rect(0, 0, Ui.W, edge), 0, Side(from.z));
+                Glow(new Rect(0, Ui.H - edge, Ui.W, edge), 1, Side(-from.z));
+                Glow(new Rect(0, 0, edge, Ui.H), 2, Side(-from.x));
+                Glow(new Rect(Ui.W - edge, 0, edge, Ui.H), 3, Side(from.x));
             }
             var r = new Rect((Ui.W - 300f) / 2f, Ui.H - 22f, 300f, 6f);
-            Ui.Bar(r, _health.Health01, new Color(0.75f, 0.2f, 0.18f, 0.9f), new Color(1, 1, 1, 0.06f), false);
+            Ui.Bar(r, _shownHealth, Color.Lerp(new Color(0.75f, 0.2f, 0.18f, 0.9f), Ui.Gold, _health.HealFlash), new Color(1, 1, 1, 0.06f), false);
+        }
+
+        static readonly Texture2D[] Fades = new Texture2D[4];
+
+        /// <summary>A strip along one side of the screen that dies away inward (0 top, 1 bottom, 2 left, 3 right).</summary>
+        static void Glow(Rect r, int side, Color c)
+        {
+            if (Fades[side] == null)
+            {
+                const int n = 32;
+                bool tall = side < 2;
+                var t = new Texture2D(tall ? 1 : n, tall ? n : 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                for (int i = 0; i < n; i++)
+                {
+                    float k = i / (n - 1f), a = side == 0 || side == 3 ? k : 1f - k; // row 0 of a texture is its bottom
+                    t.SetPixel(tall ? 0 : i, tall ? i : 0, new Color(1f, 1f, 1f, a * a));
+                }
+                t.Apply();
+                Fades[side] = t;
+            }
+            var was = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, Fades[side]);
+            GUI.color = was;
         }
 
         // ------------------------------------------------------------ Weapons (bottom-end corner)
@@ -161,10 +210,13 @@ namespace VoiceHorror.UI
                 int visual = Ui.Rtl ? count - 1 - i : i;
                 var r = new Rect(startX + visual * (slotW + gap), y, slotW, slotH);
                 bool selected = i == _weapons.SelectedIndex;
+                float ready = selected ? Mathf.Clamp01(1f - (Time.time - _readyAt) / 0.6f) : 0f;
+                if (selected) r.y -= 8f * Ui.OutBack((Time.time - _selectedAt) / 0.25f);
                 Ui.Panel(r, selected ? new Color(0.1f, 0.09f, 0.07f, 0.92f) : new Color(0.03f, 0.03f, 0.04f, 0.7f), selected);
+                if (ready > 0f) Ui.Fill(r, s.def.color * new Color(1, 1, 1, 0.35f * ready));
                 Ui.Text(new Rect(r.x + 10, r.y + 6, 30, 26), (i + 1).ToString(), 18, TextAnchor.UpperLeft, Ui.InkDim, false, false);
                 string name = s.unlocked ? s.def.DisplayName : "؟";
-                Ui.Text(new Rect(r.x + 10, r.y + 6, r.width - 20, 30), name, 22, TextAnchor.UpperRight, s.unlocked ? s.def.color : Ui.InkDim, true, false);
+                Ui.Text(new Rect(r.x + 10, r.y + 6, r.width - 20, 30), name, 22, Ui.Rtl ? TextAnchor.UpperLeft : TextAnchor.UpperRight, s.unlocked ? s.def.color : Ui.InkDim, true, false);
 
                 string status;
                 Color sc = Ui.InkDim;
@@ -179,9 +231,33 @@ namespace VoiceHorror.UI
                 }
                 Ui.Text(new Rect(r.x + 10, r.y + 42, r.width - 20, 24), status, 17, TextAnchor.UpperLeft, sc, false, false);
                 if (s.cooldownLeft > 0f)
-                    Ui.Bar(new Rect(r.x + 10, r.yMax - 14, r.width - 20, 5), 1f - s.cooldownLeft / Mathf.Max(0.01f, s.def.cooldownSec), s.def.color * 0.8f);
+                    Ui.Bar(new Rect(r.x + 10, r.yMax - 14, r.width - 20, 5), 1f - s.cooldownLeft / Mathf.Max(0.01f, s.cooldownTotal), s.def.color * 0.8f);
             }
             Ui.Text(new Rect(30, y - 34, Ui.W - 60, 26), Loc.T("hud.hint_fire"), 16, TextAnchor.UpperRight, new Color(1, 1, 1, 0.35f), false, false);
+            if (_row != null) DrawRow(new Rect(startX, y - 82f, total, 40f));
+        }
+
+        /// <summary>One place for each who can stand behind you; the ones clapping are lit.</summary>
+        void DrawRow(Rect r)
+        {
+            int places = SamriRow.Places, on = _row.Clapping;
+            if (places < 2 && on == 0) return;
+            float pop = Mathf.Clamp01(1f - (Time.time - _row.ChangedAt) / 0.5f);
+            const float w = 16f, h = 26f, gap = 9f;
+            Ui.Shade(new Rect(r.x - 50f, r.y - 8f, r.width + 100f, r.height + 16f), 0.5f);
+            float x = Ui.Rtl ? r.x : r.xMax - places * (w + gap) + gap;
+            for (int i = 0; i < places; i++)
+            {
+                bool lit = i < on;
+                float up = lit && i == on - 1 ? 8f * pop : lit ? 1.5f * Mathf.Sin(Time.time * 5f + i * 0.4f) : 0f; // the row sways
+                var p = new Rect(x + i * (w + gap), r.y + 8f - up, w, h);
+                Color c = lit ? Color.Lerp(Ui.Gold, Color.white, pop * 0.6f) : new Color(1, 1, 1, 0.16f);
+                Ui.Fill(new Rect(p.x + 4f, p.y, w - 8f, 7f), c);          // a head
+                Ui.Fill(new Rect(p.x, p.y + 9f, w, h - 9f), c);            // and shoulders
+            }
+            float tx = Ui.Rtl ? r.x + places * (w + gap) + 6f : r.x;
+            float tw = r.width - places * (w + gap) - 6f;
+            Ui.Text(new Rect(tx, r.y + 8f, tw, 28f), Loc.T("hud.row") + (on > 0 ? "  " + Loc.F("hud.row_power", Mathf.RoundToInt((_row.Power - 1f) * 100f)) : ""), 18, TextAnchor.UpperRight, on > 0 ? Ui.Gold : Ui.InkDim, on > 0, false);
         }
 
         // ------------------------------------------------------------ Objective (top start corner)
@@ -191,6 +267,8 @@ namespace VoiceHorror.UI
             if (string.IsNullOrEmpty(Objectives.CurrentKey)) return;
             float fresh = Mathf.Clamp01(1f - (Time.time - Objectives.ChangedAt) / 4f);
             var r = new Rect(Ui.Rtl ? Ui.W - 560f : 30f, 70f, 530f, 80f);
+            r.x += (Ui.Rtl ? 1f : -1f) * 60f * (1f - Ui.OutCubic((Time.time - Objectives.ChangedAt) / 0.45f));
+            Ui.Shade(new Rect(r.x - 60f, r.y - 26f, r.width + 160f, 132f), 0.5f);
             Ui.Text(new Rect(r.x, r.y, r.width, 24), Loc.T("hud.objective"), 18, TextAnchor.UpperLeft, Color.Lerp(Ui.InkDim, Ui.Gold, fresh));
             Ui.Text(new Rect(r.x, r.y + 26, r.width, 54), Loc.T(Objectives.CurrentKey), 24, TextAnchor.UpperLeft, Ui.Ink);
             string bag = "";
@@ -240,11 +318,15 @@ namespace VoiceHorror.UI
             }
             Ui.Text(new Rect(r.x + 20, r.y + 8, r.width - 40, 26), Loc.T(p.titleKey), 18, TextAnchor.UpperCenter, Ui.InkDim);
             Ui.Text(new Rect(r.x + 20, r.y + 34, r.width - 40, 48), Loc.T(p.HintKey), 24, TextAnchor.UpperCenter, Ui.Ink);
-            Ui.Bar(bar, p.Progress01, Ui.Voice);
+            float stepped = Mathf.Clamp01(1f - (Time.time - p.SteppedAt) / 0.7f), slipped = Mathf.Clamp01(1f - (Time.time - p.SlippedAt) / 0.7f);
+            if (stepped > 0f) Ui.Fill(r, Ui.Gold * new Color(1, 1, 1, 0.22f * stepped));
+            if (slipped > 0f) Ui.Fill(r, Ui.Bad * new Color(1, 1, 1, 0.22f * slipped));
+            Ui.Bar(bar, p.Progress01, Color.Lerp(Ui.Voice, Ui.Bad, slipped));
             for (int i = 0; i < p.StepsTotal; i++)
             {
                 float x = (Ui.Rtl ? r.xMax - 32f - i * 18f : r.x + 20f + i * 18f);
-                Ui.Fill(new Rect(x, r.y + 14, 12, 12), i < p.StepsDone ? Ui.Voice : new Color(1, 1, 1, 0.15f));
+                float grow = i == p.StepsDone - 1 ? 6f * stepped : 0f;
+                Ui.Fill(new Rect(x - grow / 2f, r.y + 14 - grow / 2f, 12 + grow, 12 + grow), i < p.StepsDone ? Color.Lerp(Ui.Voice, Ui.Gold, grow / 6f) : new Color(1, 1, 1, 0.15f));
             }
         }
 
@@ -254,20 +336,39 @@ namespace VoiceHorror.UI
         {
             float cx = Ui.W / 2f, cy = Ui.H / 2f;
             Ui.Fill(new Rect(cx - 2, cy - 2, 4, 4), new Color(1, 1, 1, 0.5f));
+            float hit = Mathf.Clamp01(1f - (Time.unscaledTime - Moments.HitAt) / (Moments.HitEnded ? 0.7f : 0.4f));
+            if (hit > 0f)
+            {
+                Color hc = Moments.HitEnded ? Ui.Gold : Ui.Ink;
+                hc.a = hit;
+                float d = 12f + 14f * (1f - hit), l = Moments.HitEnded ? 16f : 10f;
+                Ui.Fill(new Rect(cx - d - l, cy - 1.5f, l, 3f), hc);
+                Ui.Fill(new Rect(cx + d, cy - 1.5f, l, 3f), hc);
+                Ui.Fill(new Rect(cx - 1.5f, cy - d - l, 3f, l), hc);
+                Ui.Fill(new Rect(cx - 1.5f, cy + d, 3f, l), hc);
+            }
 
-            if (_interactor != null && _interactor.Focus != null)
+            var lamp = Gameplay.World.Siraj.Catching;
+            if (lamp != null)
+            {
+                Ui.Shade(new Rect(cx - 260, cy + 30, 520, 80), 0.5f);
+                Ui.Text(new Rect(cx - 400, cy + 40, 800, 36), Loc.T("hud.lamp_hold"), 26, TextAnchor.UpperCenter, Ui.Gold);
+                Ui.Bar(new Rect(cx - 130, cy + 82, 260, 6), lamp.Progress01, Ui.Gold);
+            }
+            else if (_interactor != null && _interactor.Focus != null)
+            {
+                Ui.Shade(new Rect(cx - 220, cy + 32, 440, 52), 0.45f);
                 Ui.Text(new Rect(cx - 400, cy + 40, 800, 36), _interactor.Focus.Prompt, 24, TextAnchor.UpperCenter, Ui.Ink);
+            }
 
             if (_weapons == null) return;
             if (_weapons.Current == WeaponController.Phase.Performing)
             {
                 var def = _weapons.Selected?.def;
                 bool phrase = def != null && Persistence.ReferenceStore.Get(def.id)?.Type == ReferenceType.Phrase;
-                float t = _weapons.PerformElapsed / Mathf.Max(0.1f, _weapons.PerformMax);
-                var ring = new Rect(cx - 220, cy + 90, 440, 10);
-                Ui.Bar(ring, t, def != null ? def.color : Ui.Voice, null, false);
-                Ui.Text(new Rect(cx - 400, cy + 108, 800, 40), Loc.T(phrase ? "hud.perform_phrase" : "hud.perform"), 30, TextAnchor.UpperCenter, def != null ? def.color : Ui.Voice, true);
-                Ui.Text(new Rect(cx - 400, cy + 150, 800, 30), Loc.T("hud.perform_cancel"), 18, TextAnchor.UpperCenter, Ui.InkDim);
+                Ui.Text(new Rect(cx - 400, cy + 62, 800, 40), Loc.T(phrase ? "hud.perform_phrase" : "hud.perform"), 30, TextAnchor.UpperCenter, def != null ? def.color : Ui.Voice, true);
+                DrawSong(new Rect(cx - 330, cy + 108, 660, 104), def != null ? def.color : Ui.Voice);
+                Ui.Text(new Rect(cx - 400, cy + 218, 800, 30), Loc.T("hud.perform_cancel"), 18, TextAnchor.UpperCenter, Ui.InkDim);
             }
             else if (_weapons.Current == WeaponController.Phase.Scoring)
             {
@@ -278,10 +379,10 @@ namespace VoiceHorror.UI
             {
                 _lastSeenResult = _weapons.LastResultTime;
                 _scoreFlash = 2.2f;
+                _scoreAt = Time.unscaledTime;
             }
             if (_scoreFlash > 0f)
             {
-                _scoreFlash -= Time.unscaledDeltaTime;
                 float a = Mathf.Clamp01(_scoreFlash);
                 if (_weapons.LastWasNoVoice)
                 {
@@ -293,10 +394,105 @@ namespace VoiceHorror.UI
                     bool ok = _weapons.LastDamage > 0f;
                     Color c = ok ? Color.Lerp(Ui.Ink, Ui.Gold, s.Final / 100f) : Ui.Bad;
                     c.a = a;
-                    Ui.Text(new Rect(cx - 200, cy - 190, 400, 80), Loc.F("hud.score", s.Final), 72, TextAnchor.UpperCenter, c, true, false, false);
+                    float age = Time.unscaledTime - _scoreAt;
+                    Ui.Shade(new Rect(cx - 230f, cy - 210f, 460f, 180f), 0.45f * a);
+                    // Counts up and lands; the better the song, the harder it lands.
+                    float shown = s.Final * Ui.OutCubic(age / 0.35f);
+                    Ui.ScaleAbout(new Vector2(cx, cy - 150f), Mathf.LerpUnclamped(0.4f, 1f + 0.25f * (ok ? s.Final / 100f : 0f), Ui.OutBack(age / 0.3f)));
+                    Ui.Text(new Rect(cx - 200, cy - 190, 400, 80), Loc.F("hud.score", shown), 72, TextAnchor.UpperCenter, c, true, false, false);
+                    Ui.Unscale();
+                    if (ok) Ui.Text(new Rect(cx - 300, cy - 96, 600, 40), Loc.T("grade." + (s.Final < 50f ? 0 : s.Final < 65f ? 1 : s.Final < 80f ? 2 : s.Final < SamriRow.Tarab ? 3 : 4)), 30, TextAnchor.UpperCenter, c, true);
+                    float best = _weapons.Selected != null ? Persistence.SongRecords.Best(_weapons.Selected.def.id) : 0f;
+                    if (best > s.Final + 1f) Ui.Text(new Rect(cx - 300, cy - 58, 600, 28), Loc.F("hud.best", Mathf.RoundToInt(best)), 18, TextAnchor.UpperCenter, Ui.InkDim * new Color(1, 1, 1, a));
                     if (!ok) Ui.Text(new Rect(cx - 300, cy - 110, 600, 34), Loc.T("hud.failed"), 22, TextAnchor.UpperCenter, new Color(Ui.Bad.r, Ui.Bad.g, Ui.Bad.b, a));
                 }
             }
+        }
+
+        /// <summary>The recorded melody, and the voice drawn over it as it is sung. A phrase shows its beats and how loud each was.</summary>
+        void DrawSong(Rect r, Color color)
+        {
+            Ui.Panel(r, new Color(0.03f, 0.03f, 0.04f, 0.8f), false);
+            var line = new Rect(r.x + 14, r.y + 10, r.width - 28, r.height - 26);
+            float limit = _weapons.PerformElapsed / Mathf.Max(0.1f, _weapons.PerformMax);
+            Ui.Bar(new Rect(r.x, r.yMax - 5, r.width, 5), limit, color * new Color(1, 1, 1, 0.7f));
+            if (_song == null || _song.Length <= 0f) return;
+            float span = Mathf.Max(_song.Length, _song.Elapsed) * 1.03f;
+            float X(float time) => Ui.Rtl ? line.xMax - time / span * line.width : line.x + time / span * line.width;
+
+            var guide = _song.Guide;
+            if (guide.HasMelody)
+            {
+                float lo = guide.Lowest - 2.5f, hi = guide.Highest + 2.5f;
+                float Y(float semis) => line.yMax - Mathf.InverseLerp(lo, hi, semis) * line.height;
+                for (float px = 0f; px < line.width; px += 4f)
+                {
+                    float at = px / line.width * span, m = guide.MelodyAt(at);
+                    if (float.IsNaN(m)) continue;
+                    Ui.Fill(new Rect(X(at) - 2.5f, Y(m) - 5f, 5f, 10f), new Color(1f, 1f, 1f, at < _song.Elapsed ? 0.16f : 0.34f));
+                }
+                foreach (var p in guide.Points)
+                {
+                    float fresh = Mathf.Clamp01(1f - (_song.Elapsed - p.Time) / 0.35f), size = 9f + 6f * fresh;
+                    Ui.Fill(new Rect(X(p.Time) - size / 2f, Y(p.Semitones) - size / 2f, size, size), p.Near ? Color.Lerp(Ui.Gold, Color.white, fresh * 0.7f) : Ui.Bad);
+                }
+            }
+            else
+            {
+                foreach (float b in _song.Beats)
+                    Ui.Fill(new Rect(X(b) - 3f, line.y, 6f, line.height), new Color(1f, 1f, 1f, b < _song.Elapsed ? 0.16f : 0.34f));
+                float w = Mathf.Max(3f, line.width * 0.055f / span);
+                foreach (var l in _song.Loudness)
+                {
+                    float h = Mathf.Clamp01(l.y * 1.4f) * line.height;
+                    Ui.Fill(new Rect(X(l.x) - w / 2f, line.yMax - h, w, h), Ui.Gold * new Color(1, 1, 1, 0.75f));
+                }
+            }
+            if (_song.Elapsed > 0f) Ui.Fill(new Rect(X(_song.Elapsed) - 1f, r.y + 4f, 2f, r.height - 12f), new Color(1, 1, 1, 0.6f));
+        }
+
+        // ------------------------------------------------------------ What just happened: small lines at the side, one big one, closing eyes
+
+        void DrawMoments()
+        {
+            float now = Time.time;
+            float y = 200f;
+            foreach (var l in Moments.Toasts)
+            {
+                float age = l.at < 0f ? 0f : now - l.at;
+                float a = Ui.OutCubic(age / 0.3f) * Mathf.Clamp01((Moments.ToastSec - age) / 0.6f);
+                float slide = 50f * (1f - Ui.OutCubic(age / 0.35f));
+                var r = new Rect(Ui.Rtl ? Ui.W - 390f + slide : 30f - slide, y, 360f, 40f);
+                Ui.Fill(r, new Color(0.03f, 0.03f, 0.04f, 0.6f * a));
+                Ui.Fill(new Rect(Ui.Rtl ? r.xMax - 4f : r.x, r.y, 4f, r.height), Ui.Gold * new Color(1, 1, 1, a));
+                Ui.Text(new Rect(r.x + 16f, r.y, r.width - 32f, r.height), Loc.F(l.key, l.args), 21, TextAnchor.MiddleLeft, Ui.Ink * new Color(1, 1, 1, a), false, false);
+                y += 48f;
+            }
+
+            var b = Moments.Banner;
+            if (b != null)
+            {
+                float age = now - b.at, a = Mathf.Clamp01(age / 0.15f) * Mathf.Clamp01((Moments.BannerSec - age) / 0.7f);
+                var c = new Vector2(Ui.W / 2f, 300f);
+                Ui.Shade(new Rect(c.x - 560f, c.y - 110f, 1120f, b.hint.Length > 0 ? 250f : 190f), 0.62f * a);
+                float half = 330f * Ui.OutCubic(age / 0.5f);
+                Ui.Fill(new Rect(c.x - half, c.y + 46f, half * 2f, 2f), Ui.PanelEdge * new Color(1, 1, 1, a));
+                Ui.Text(new Rect(c.x - 600f, c.y - 72f, 1200f, 34f), Loc.F(b.key, b.args), 24, TextAnchor.UpperCenter, Ui.InkDim * new Color(1, 1, 1, a));
+                Ui.ScaleAbout(c, Mathf.LerpUnclamped(0.6f, 1f, Ui.OutBack(age / 0.35f)));
+                Ui.Text(new Rect(c.x - 700f, c.y - 36f, 1400f, 76f), Loc.F(b.key + "_name", b.args), 52, TextAnchor.UpperCenter, Ui.Gold * new Color(1, 1, 1, a), true, false);
+                Ui.Unscale();
+                if (b.hint.Length > 0) Ui.Text(new Rect(c.x - 500f, c.y + 60f, 1000f, 60f), Loc.F(b.hint, b.args), 22, TextAnchor.UpperCenter, Ui.Ink * new Color(1, 1, 1, a * Mathf.Clamp01((age - 0.5f) / 0.4f)));
+            }
+
+            float saved = now - Moments.SavedAt;
+            if (saved < 1.8f)
+            {
+                float a = Mathf.Clamp01((1.8f - saved) / 0.6f);
+                Ui.Text(new Rect(30f, 26f, Ui.W - 60f, 26f), Loc.T("hud.saved"), 17, TextAnchor.UpperRight, Ui.InkDim * new Color(1, 1, 1, a), false, false);
+            }
+
+            float blink = now - Moments.BlinkAt;
+            if (blink < 0.45f) Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0f, 0f, 0f, Mathf.Clamp01(1.25f * (1f - blink / 0.45f))));
         }
     }
 }

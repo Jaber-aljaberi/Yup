@@ -172,6 +172,7 @@ namespace VoiceHorror.UI
             { "muznah.begin", new[] { "(ثلاث خيوط معلقة، والمهد يهتز لحاله) ما ينام… ما ينام. كنت أهمهم له، خيط فوق خيط.", "(Three threads hang still; the cradle rocks by itself) He won't sleep… he won't sleep. I used to hum to him, one thread above another." } },
             { "muznah.no_quilt", new[] { "(المهد فاضي من فراشه) بردان. مهاده عند أم نايف، أخذته تخيّط طرفه.", "(The cradle has no quilt in it) He's cold. Nayef's mother has it. She took it to mend the edge." } },
             { "muznah.quilt", new[] { "(المهد هدى شوي) …دفي. الله يدفّيك.", "(The cradle slows a little) …He's warm. May you be warm too." } },
+            { "self.lamp", new[] { "سراج الساحة مطفي. كانوا يولّعونها ستّتها كل مغرب. معي كبريت… بس أي نفَس يطفيه.", "One of the square's lamps, gone out. They used to light all six at every sunset. I have matches… but any breath will put it out." } },
             { "self.wool", new[] { "كبّة صوف تدحرجت لين رجلي. لفّيتها على نعالي… خطوتي صارت أخف.", "A ball of wool rolled up to my foot. I wrapped it round my sandals… my steps are softer now." } },
             { "self.got_swaddle", new[] { "مهاد ولد مزنة، وطرفه نصّه مخيّط. أمي كانت تخيّطه ذيك الليلة، والإبرة لسا فيه.", "Muznah's baby's quilt, the edge half sewn. My mother was mending it that night. The needle is still in it." } },
             { "muznah.done", new[] { "(المهد وقف) …نام. لا تصحّيه.", "(The cradle has stopped) …He's asleep. Don't wake him." } },

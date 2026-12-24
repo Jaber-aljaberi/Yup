@@ -79,13 +79,15 @@ namespace VoiceHorror.Gameplay.Puzzles
                     return;
                 }
                 StoryProgress.Set(StoryProgress.PlacedPrefix + needsItem);
-                AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, transform.position, 0.6f);
+                Feel.Juice.Taken(transform.position);
                 if (itemModel != null) itemModel.SetActive(true);
             }
             if (Active != null) Active.End();
             Active = this;
             foreach (var l in beginLines) RadioView.Say(l);
+            Feel.Juice.Own(FeelAudio.Tick, 0.25f, 0.8f);
             OnBegin();
+            _steps = StepsDone;
         }
 
         void OnChunk(float db, float dt)
@@ -99,6 +101,20 @@ namespace VoiceHorror.Gameplay.Puzzles
             var pc = PlayerController.Instance;
             if (pc == null || Vector3.Distance(pc.transform.position, transform.position) > leaveDistance) { End(); return; }
             OnTick(Time.deltaTime);
+            if (StepsDone > _steps && !Solved) { Feel.Juice.Step(VoiceAt, StepsDone); SteppedAt = Time.time; }
+            _steps = StepsDone;
+        }
+
+        int _steps;
+        /// <summary>When the last step fell into place, or the last mistake was made.</summary>
+        public float SteppedAt { get; private set; } = -100f;
+        public float SlippedAt { get; private set; } = -100f;
+
+        /// <summary>A mistake: sour, felt, and nothing worse than that.</summary>
+        protected void Slip()
+        {
+            SlippedAt = Time.time;
+            Feel.Juice.Slip(VoiceAt);
         }
 
         protected void End()
@@ -112,7 +128,8 @@ namespace VoiceHorror.Gameplay.Puzzles
             if (Solved) return;
             Solved = true;
             if (Active == this) Active = null;
-            AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, VoiceAt, 0.7f);
+            Feel.Juice.Step(VoiceAt, StepsTotal);
+            Feel.Bursts.At(Feel.Bursts.Kind.Ember, VoiceAt + Vector3.up * 0.4f, 50, 0.9f);
             foreach (var l in solvedLines) RadioView.Say(l);
             OnSolved();
             StoryProgress.Set(flag);
@@ -123,6 +140,7 @@ namespace VoiceHorror.Gameplay.Puzzles
         /// <summary>The house did not like that: it answers, and whoever is outside hears it.</summary>
         protected void Disturb(float threat, float radius)
         {
+            Slip();
             VoiceEcho.SayAt(VoiceAt, 0, 1f, 0.86f, 24f);
             if (ThreatMeter.Instance != null) ThreatMeter.Instance.Add(threat);
             if (radius > 0f)

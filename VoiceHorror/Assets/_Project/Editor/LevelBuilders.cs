@@ -316,6 +316,44 @@ namespace VoiceHorror.EditorTools
             return p;
         }
 
+        /// <summary>The lamps the square used to be lit with, one beside each door and gate.</summary>
+        static void Lamps(SceneKit k, ArtKit.World w)
+        {
+            var doors = new[] { "DOOR_muznah", "DOOR_saud", "DOOR_fahd", "DOOR_emir", "DOOR_tower", "DOOR_alley" };
+            for (int i = 0; i < doors.Length; i++)
+            {
+                Vector3 door = w.Pos(doors[i]), front = w.Pos(doors[i] + "__F") - door;
+                front.y = 0f;
+                front.Normalize();
+                Vector3 from = door + front * 1.4f + Vector3.Cross(Vector3.up, front) * 1.45f + Vector3.up * 1.72f;
+                if (!Physics.Raycast(from, -front, out var wall, 4f, ~0, QueryTriggerInteraction.Ignore)) { Debug.LogWarning("[Lamps] no wall beside " + doors[i]); continue; }
+                Vector3 peg = wall.point + wall.normal * 0.2f;
+                var s = Spot<Siraj>(k, "Siraj " + i, peg, 0.45f);
+                s.GetComponent<SphereCollider>().center = Vector3.down * 0.3f;
+                s.flag = StoryProgress.LampPrefix + i;
+
+                // A tamarisk peg in the mud, as in every Najdi house, and the lamp on it.
+                var wood = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wood.name = "Peg";
+                Object.DestroyImmediate(wood.GetComponent<Collider>());
+                wood.transform.SetParent(s.transform, false);
+                wood.transform.position = wall.point + wall.normal * 0.1f + Vector3.up * 0.01f;
+                wood.transform.rotation = Quaternion.FromToRotation(Vector3.up, wall.normal + Vector3.up * 0.18f);
+                wood.transform.localScale = new Vector3(0.035f, 0.17f, 0.035f);
+                wood.GetComponent<Renderer>().sharedMaterial = k.DarkWood;
+                ArtKit.HangingLantern(s.transform, 1.35f, k.LanternGlass, k.CharGlow, out s.flameModel);
+
+                var l = new GameObject("Flame light").AddComponent<Light>();
+                l.transform.SetParent(s.transform, false);
+                l.transform.position = peg + wall.normal * 0.25f + Vector3.down * 0.3f;
+                l.type = LightType.Point;
+                l.range = 9f;
+                l.color = new Color(1f, 0.66f, 0.34f);
+                l.enabled = false;
+                s.flame = l;
+            }
+        }
+
         static ItemSpot Home(SceneKit k, Vector3 at, string item, Transform model, string missing, params string[] lines)
         {
             var s = Spot<ItemSpot>(k, "Home of " + item, at, 0.45f);
@@ -438,6 +476,8 @@ namespace VoiceHorror.EditorTools
             Carry(k, hijra, StoryProgress.Camel, hijra["NC_CAMEL"], new Vector3(0f, 130f, 0f), Vector3.zero);
             Home(k, hijra["NC_CRADLE"].GetComponent<Renderer>().bounds.min + new Vector3(0.28f, 0.25f, 0.5f), StoryProgress.Swaddle, hijra["NC_SWADDLE"], "muznah.no_quilt", "muznah.quilt", "self.wool").rideOn = hijra["NC_CRADLE"];
             Home(k, hijra.Pos("NC_CAMEL") + Vector3.up * 0.2f, StoryProgress.Camel, hijra["NC_CAMEL"], "fahd.no_camel", "fahd.camel", "self.dates");
+
+            Lamps(k, hijra);
 
             // With all three asleep the mud falls from the watchtower's stair.
             var tower = Sealed(k, hijra, "tower", "");
@@ -581,8 +621,9 @@ namespace VoiceHorror.EditorTools
             wade.transform.SetParent(k.Geometry, false);
             wade.area = Storey(-7.6f, -6.3f);
             var under = new List<CreatureBrain>();
-            for (int lvl = 1; lvl <= 3; lvl++)
-                under.Add(k.Creature(k.Config.maskut, masarib.Pos($"PATROL_{lvl}0"), 0f, new[] { masarib[$"PATROL_{lvl}0"], masarib[$"PATROL_{lvl}1"], masarib[$"PATROL_{lvl}2"] }, true, "Radeed (storey " + lvl + ")"));
+            // In the water he keeps to the far forks: the first one is where the player learns that wading is heard.
+            foreach (var walk in new[] { new[] { "10", "11", "12" }, new[] { "22", "21" }, new[] { "30", "31", "32" } })
+                under.Add(k.Creature(k.Config.maskut, masarib.Pos("PATROL_" + walk[0]), 0f, System.Array.ConvertAll(walk, n => masarib["PATROL_" + n]), true, "Radeed (storey " + walk[0][0] + ")"));
             var breath = new GameObject("The breath").AddComponent<CaveBreath>();
             breath.transform.SetParent(k.Geometry, false);
             breath.area = Storey(-17f, -12.6f);

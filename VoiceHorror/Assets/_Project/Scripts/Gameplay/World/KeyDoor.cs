@@ -23,7 +23,7 @@ namespace VoiceHorror.Gameplay.World
         public event Action Opened;
         public string Prompt => Loc.T(StoryProgress.Has(keyFlag) ? "prompt.unlock" : "prompt.try_door");
         public bool CanInteract => !_open;
-        bool _open;
+        bool _open, _rattling;
 
         void Start()
         {
@@ -35,11 +35,29 @@ namespace VoiceHorror.Gameplay.World
             if (_open) return;
             if (!StoryProgress.Has(keyFlag))
             {
-                AudioSource.PlayClipAtPoint(ProceduralAudio.Knock, transform.position + Vector3.up, 0.5f);
+                Feel.Juice.Door(transform.position + Vector3.up, false);
+                if (leaf != null && !_rattling) StartCoroutine(Rattle());
                 RadioView.Say(lockedKey);
                 return;
             }
             Open(false);
+        }
+
+        /// <summary>Locked: it gives as far as the bolt and no further.</summary>
+        IEnumerator Rattle()
+        {
+            _rattling = true;
+            Vector3 at = hinge != null ? hinge.position : leaf.position;
+            float was = 0f;
+            for (float t = 0f; t < 0.45f && !_open; t += Time.deltaTime)
+            {
+                float now = Mathf.Sin(t * 48f) * 1.6f * (1f - t / 0.45f);
+                leaf.RotateAround(at, Vector3.up, now - was);
+                was = now;
+                yield return null;
+            }
+            leaf.RotateAround(at, Vector3.up, -was);
+            _rattling = false;
         }
 
         void Open(bool silent)
@@ -49,7 +67,7 @@ namespace VoiceHorror.Gameplay.World
             if (leaf != null) StartCoroutine(DoorSwing.Run(leaf, hinge, openAngle, silent ? 0.01f : 2.4f));
             if (!silent)
             {
-                AudioSource.PlayClipAtPoint(ProceduralAudio.Knock, transform.position + Vector3.up, 0.9f);
+                Feel.Juice.Door(transform.position + Vector3.up, true);
                 if (!string.IsNullOrEmpty(openedLine)) RadioView.Say(openedLine);
                 StoryProgress.Set(flag);
             }

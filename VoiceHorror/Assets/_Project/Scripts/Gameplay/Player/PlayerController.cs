@@ -26,6 +26,7 @@ namespace VoiceHorror.Gameplay.Player
         /// <summary>Above 0 while wading: ordinary and running steps are heard this far.</summary>
         public float WadeWalkRadius { get; set; }
         public float WadeSprintRadius { get; set; }
+        public bool Wading => WadeWalkRadius > 0f;
 
         CharacterController _cc;
         float _pitch;
@@ -41,6 +42,7 @@ namespace VoiceHorror.Gameplay.Player
             _cc = GetComponent<CharacterController>();
             if (cameraPivot == null && Camera.main != null) cameraPivot = Camera.main.transform;
             _stepSource = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Step, false, 0.35f, 0f);
+            if (GetComponent<Feel.PlayerFeel>() == null) gameObject.AddComponent<Feel.PlayerFeel>();
         }
 
         void OnDestroy()

@@ -67,6 +67,24 @@ namespace VoiceHorror.EditorTools
             return pivot;
         }
 
+        /// <summary>The kerosene lantern as a thing in the world, hanging by its handle from a free pivot.</summary>
+        public static Transform HangingLantern(Transform parent, float scale, Material glass, Material flame, out Renderer flameModel)
+        {
+            var root = Character("NayefLantern", parent) ?? throw Missing("NayefLantern");
+            root.localScale *= scale;
+            flameModel = null;
+            var b = new Bounds();
+            bool any = false;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name == "Glass") { r.sharedMaterial = glass; r.shadowCastingMode = ShadowCastingMode.Off; }
+                if (r.name == "Flame") { r.sharedMaterial = flame; r.shadowCastingMode = ShadowCastingMode.Off; flameModel = r; }
+                if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; }
+            }
+            root.position += parent.position - new Vector3(b.center.x, b.max.y, b.center.z);
+            return root;
+        }
+
         /// <summary>The player's arms and what they carry, under the camera. None of it casts shadows.</summary>
         public static void Arms(FirstPersonRig rig, Transform camera, Material glass, Material flame)
         {

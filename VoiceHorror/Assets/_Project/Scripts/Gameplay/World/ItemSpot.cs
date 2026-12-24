@@ -36,7 +36,7 @@ namespace VoiceHorror.Gameplay.World
             if (!StoryProgress.Carries(item)) { RadioView.Say(missingLine); return; }
             StoryProgress.Set(StoryProgress.PlacedPrefix + item);
             if (model != null) model.SetActive(true);
-            AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, transform.position, 0.6f);
+            Feel.Juice.Taken(transform.position);
             foreach (var l in placedLines) RadioView.Say(l);
             Checkpoint.Store(player.transform.position, player.transform.rotation);
         }

@@ -19,7 +19,7 @@ namespace VoiceHorror.Gameplay.World
         public string afterWeaponId = "w_sadafa";
         public Transform door;
         public CreatureBrain visitor;
-        public float waitSeconds = 40f;
+        public float waitSeconds = 30f;
         bool _started;
 
         void Start()
@@ -47,13 +47,16 @@ namespace VoiceHorror.Gameplay.World
             float voiced = 0f;
             for (int k = 0; k < lines.Length; k++)
             {
-                for (int i = 0; i < 3; i++) { src.pitch = Random.Range(0.92f, 1.04f); src.Play(); yield return new WaitForSeconds(0.55f); }
+                for (int i = 0; i < 3; i++) { src.pitch = Random.Range(0.92f, 1.04f); src.Play(); Blow(0.3f + 0.12f * k); yield return new WaitForSeconds(0.55f - 0.08f * k); }
                 RadioView.Say(lines[k]);
                 float t = 0f;
+                bool leaned = false;
                 while (t < waitSeconds / lines.Length)
                 {
                     float dt = Time.deltaTime;
                     t += dt;
+                    // Between the knocks it leans on the wood.
+                    if (!leaned && t > 5.5f) { leaned = true; Feel.Juice.Sound(NightAudio.Creak, door.position + Vector3.up * 1.4f, 0.55f + 0.15f * k, 0.7f, 20f); Blow(0.15f); }
                     var m = VoiceLevelMeter.Instance;
                     if (m != null && m.Level >= VoiceLevel.Talk) voiced += dt;
                     if (voiced > 0.45f) { Answered(); yield break; }
@@ -69,6 +72,17 @@ namespace VoiceHorror.Gameplay.World
                 steps.Play();
                 yield return new WaitForSeconds(i % 2 == 0 ? 0.28f : 0.6f);
             }
+            Feel.Juice.Own(FeelAudio.Exhale, 0.5f);
+            Feel.Juice.Punch(-2f);
+            if (ThreatMeter.Instance != null) ThreatMeter.Instance.Add(-20f);
+            Feel.Moments.Toast("toast.knock");
+        }
+
+        /// <summary>Felt in the floor, and the mud over the door comes down a little.</summary>
+        void Blow(float trauma)
+        {
+            Feel.Juice.ShakeAt(door.position, trauma * 1.5f, 14f);
+            Feel.Bursts.At(Feel.Bursts.Kind.Dust, door.position + Vector3.up * 1.9f, 10, new Vector3(0.9f, 0.2f, 0.9f));
         }
 
         void Answered()

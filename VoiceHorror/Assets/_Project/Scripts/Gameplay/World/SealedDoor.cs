@@ -73,6 +73,7 @@ namespace VoiceHorror.Gameplay.World
             _shake = 0.5f;
             AudioSource.PlayClipAtPoint(ProceduralAudio.Crumble, seal != null ? seal.position + Vector3.up : transform.position, _left <= 0f ? 1f : 0.55f);
             DustBurst.At(transform.position + Vector3.up, _left <= 0f ? 70 : 25);
+            Feel.Juice.ShakeAt(transform.position, _left <= 0f ? 0.6f : 0.35f, 24f);
             if (_left <= 0f) OpenNow(false);
             else Tell("self.seal_cracks");
         }
@@ -97,7 +98,9 @@ namespace VoiceHorror.Gameplay.World
                 {
                     AudioSource.PlayClipAtPoint(ProceduralAudio.Crumble, transform.position + Vector3.up, 1f);
                     DustBurst.At(transform.position + Vector3.up, 90);
+                    Feel.Juice.ShakeAt(transform.position, 0.45f, 40f);
                 }
+                Feel.Juice.Sound(NightAudio.Creak, transform.position + Vector3.up, 0.7f, 0.85f, 26f);
                 if (!string.IsNullOrEmpty(openedLine)) RadioView.Say(openedLine);
                 StoryProgress.Set(flag);
             }

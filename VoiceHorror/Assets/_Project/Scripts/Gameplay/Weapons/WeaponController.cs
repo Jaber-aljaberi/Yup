@@ -22,7 +22,7 @@ namespace VoiceHorror.Gameplay.Weapons
         {
             public WeaponDefinition def;
             public bool unlocked;
-            public float cooldownLeft;
+            public float cooldownLeft, cooldownTotal = 1f;
             public bool HasReference => ReferenceStore.Has(def.id);
         }
 
@@ -44,11 +44,15 @@ namespace VoiceHorror.Gameplay.Weapons
         public event Action<WeaponDefinition> NeedsRecording;
         public event Action<WeaponDefinition, ScoreResult, float> Fired;
         public event Action<WeaponDefinition> Unlocked;
+        public event Action<WeaponDefinition> Began;
+        /// <summary>Called off by the player, or nothing was heard.</summary>
+        public event Action<WeaponDefinition> Dropped;
 
         public Transform aimOrigin;
 
         readonly EndOfPerformanceDetector _detector = new EndOfPerformanceDetector();
         VoiceRecorder _recorder;
+        Feel.SamriRow _row;
         ScoringService.Job<(ScoreResult score, TakeFeatures perf)> _job;
         WeaponSlot _performingSlot;
         readonly Collider[] _overlap = new Collider[64];
@@ -83,6 +87,7 @@ namespace VoiceHorror.Gameplay.Weapons
 
         void Start()
         {
+            _row = GetComponent<Feel.SamriRow>();
             // VoiceLevelMeter may have been created after our OnEnable.
             if (VoiceLevelMeter.Instance != null)
             {
@@ -164,6 +169,7 @@ namespace VoiceHorror.Gameplay.Weapons
             _performingSlot = slot;
             _recorder.Begin();
             Current = Phase.Performing;
+            Began?.Invoke(slot.def);
             return true;
         }
 
@@ -172,6 +178,7 @@ namespace VoiceHorror.Gameplay.Weapons
             if (Current != Phase.Performing) return;
             _recorder.Cancel();
             Current = Phase.Ready;
+            Dropped?.Invoke(_performingSlot.def);
         }
 
         void OnChunkLevel(float db, float dt)
@@ -187,6 +194,7 @@ namespace VoiceHorror.Gameplay.Weapons
                 LastResultTime = Time.time;
                 LastWeaponId = _performingSlot.def.id;
                 Current = Phase.Ready;
+                Dropped?.Invoke(_performingSlot.def);
                 return;
             }
             LastWasNoVoice = false;
@@ -203,7 +211,7 @@ namespace VoiceHorror.Gameplay.Weapons
             ScoreResult score = _job.Failed ? ScoreResult.Empty : _job.Result.score;
             _job = null;
 
-            float damage = def.DamageFor(score.Final);
+            float damage = def.DamageFor(score.Final) * (_row != null ? _row.Power : 1f);
             LastScore = score;
             LastDamage = damage;
             LastWeaponId = def.id;
@@ -215,9 +223,9 @@ namespace VoiceHorror.Gameplay.Weapons
             if (damage > 0f) Deliver(def, origin, dir, damage, quality);
             WeaponEffect.Spawn(def, origin, dir, quality, damage > 0f, GameConfig.Instance.effectMaterial);
 
-            slot.cooldownLeft = damage > 0f ? def.cooldownSec : def.cooldownSec * 0.5f;
-            Current = Phase.Cooldown;
             Fired?.Invoke(def, score, damage);
+            slot.cooldownTotal = slot.cooldownLeft = damage > 0f ? def.cooldownSec * (_row != null ? _row.Rest : 1f) : def.cooldownSec * 0.5f;
+            Current = Phase.Cooldown;
         }
 
         void Deliver(WeaponDefinition def, Vector3 origin, Vector3 dir, float damage, float quality)

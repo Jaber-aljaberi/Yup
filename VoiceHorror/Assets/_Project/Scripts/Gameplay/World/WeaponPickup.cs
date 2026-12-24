@@ -21,7 +21,8 @@ namespace VoiceHorror.Gameplay.World
             var wc = player.GetComponentInChildren<WeaponController>();
             if (wc == null) return;
             _taken = true;
-            AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, transform.position, 0.9f);
+            Feel.Juice.Taken(transform.position);
+            Feel.Bursts.At(Feel.Bursts.Kind.Ember, transform.position, 40, 0.4f);
             wc.Unlock(weaponId);
             if (!string.IsNullOrEmpty(tapeIdOnPickup)) Journal.Collect(tapeIdOnPickup);
             gameObject.SetActive(false);

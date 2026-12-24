@@ -78,6 +78,7 @@ namespace VoiceHorror.Core
         WeaponController _weapons;
         PlayerHealth _health;
         bool _ended, _restoring;
+        Gameplay.Feel.SamriRow _row;
 
         void Awake()
         {
@@ -124,6 +125,7 @@ namespace VoiceHorror.Core
                 }
             }
             if (_health != null) _health.Died += OnPlayerDied;
+            _row = FindFirstObjectByType<Gameplay.Feel.SamriRow>();
             if (_weapons != null)
             {
                 _weapons.NeedsRecording += OnNeedsRecording;
@@ -140,6 +142,7 @@ namespace VoiceHorror.Core
                 Objectives.Reset();
                 Checkpoint.Clear();
                 SessionUnlocked.Clear();
+                Gameplay.Feel.Relief.Escapes = 0;
             }
             RestoreSession(fromCheckpoint);
             StartCoroutine(Sequence(fromCheckpoint));
@@ -269,16 +272,28 @@ namespace VoiceHorror.Core
             if (_ended) return;
             _ended = true;
             Playing = false;
-            StartCoroutine(DeathScreenAfterFall());
+            string tip = Tip();
+            Checkpoint.Fell();
+            StartCoroutine(DeathScreenAfterFall(tip));
         }
 
-        IEnumerator DeathScreenAfterFall()
+        /// <summary>What most likely gave the player away, said as advice.</summary>
+        string Tip()
+        {
+            var pc = PlayerController.Instance;
+            if (WallSong.Here != null) return "tip.wall";
+            if (pc != null && pc.Wading) return "tip.water";
+            if (ThreatMeter.Instance != null && ThreatMeter.Instance.threat >= 50f) return "tip.loud";
+            return Checkpoint.Falls % 2 == 0 ? "tip.hum" : "tip.hide";
+        }
+
+        IEnumerator DeathScreenAfterFall(string tip)
         {
             // Let the camera collapse to the ground before the card appears.
             GameState.Block(this, true);
             yield return new WaitForSecondsRealtime(1.8f);
             bool checkpoint = Checkpoint.Has && (mode == SceneMode.VerticalSlice || mode == SceneMode.CreatureGreybox);
-            MessageView.Show(Loc.T("end.dead_title"), Loc.T("end.dead_body") + "\n\n" + Stats(),
+            MessageView.Show(Loc.T("end.dead_title"), Loc.T("end.dead_body") + "\n\n" + Loc.T(tip) + (checkpoint ? "\n" + Loc.T("tip.mercy") : "") + "\n\n" + Stats(),
                 checkpoint ? Loc.T("btn.restart_checkpoint") : Loc.T("btn.restart_level"), () => Reload(checkpoint),
                 checkpoint ? Loc.T("btn.restart_level") : null, checkpoint ? (System.Action)(() => Reload(false)) : null,
                 pause: true, accent: Ui.Threat);
@@ -327,7 +342,8 @@ namespace VoiceHorror.Core
             MessageView.Show(Loc.T(key + "_title"), Loc.T(key + (StoryProgress.KnowsTheEmir ? "_body_truth" : "_body")) + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: ending == FinalCall.Ending.Answered ? Ui.Threat : Ui.Gold);
         }
 
-        string Stats() => Loc.F("end.stats", BestScore, PeakThreat, Journal.Items.Count, Story.Tapes.Count, StoryProgress.Evidence, StoryProgress.EvidenceTotal);
+        string Stats() => Loc.F("end.stats", BestScore, PeakThreat, Journal.Items.Count, Story.Tapes.Count, StoryProgress.Evidence, StoryProgress.EvidenceTotal)
+                       + "\n" + Loc.F("end.stats2", Gameplay.Feel.Relief.Escapes, _row != null ? _row.Best : 0, Gameplay.Feel.SamriRow.Places);
 
         void Reload(bool fromCheckpoint)
         {
