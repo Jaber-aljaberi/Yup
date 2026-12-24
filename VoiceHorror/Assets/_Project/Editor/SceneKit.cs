@@ -549,14 +549,14 @@ namespace VoiceHorror.EditorTools
             return brain;
         }
     
-        /// <summary>Model name in Art/Characters and the ground speeds its Walk and Run clips were made for.</summary>
+        /// <summary>Model name in Art/Characters and the ground speeds its Walk and Run clips were made for (clips.py prints them).</summary>
         static bool Sculpted(GameObject go, CreatureDefinition def, bool mobile, bool kneelToo)
         {
             switch (def.id)
             {
-                case "c_maskut": return Use(go, "Radeed", kneelToo ? "RadeedKneel" : null, mobile, 0.86f, 3.5f);
-                case "c_siluwa": return Use(go, "Siluwa", null, mobile, 1.32f, 4.05f);
-                case "c_budaryah": return Use(go, "Munadi", null, mobile, 0.86f, 3.5f);
+                case "c_maskut": return Use(go, "Radeed", kneelToo ? "RadeedKneel" : null, mobile, 0.87f, 3.52f);
+                case "c_siluwa": return Use(go, "Siluwa", null, mobile, 1.31f, 4.17f);
+                case "c_budaryah": return Use(go, "Munadi", null, mobile, 1.09f, 4.15f);
                 default: return false;
             }
         }

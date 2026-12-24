@@ -16,11 +16,16 @@ namespace VoiceHorror.Gameplay.Player
         public float performFov = 62f;
         public float bobAmount = 0.035f;
 
+        /// <summary>The walk as the body feels it, shared with the hands: radians, two steps a turn, a foot landing at a quarter and at three quarters.</summary>
+        public float Stride { get; private set; }
+        public float Pace { get; private set; }
+        public float Run01 { get; private set; }
+
         Camera _cam;
         PlayerController _player;
         PlayerHealth _health;
         WeaponController _weapons;
-        float _bobPhase, _kickPitch, _kickRoll, _deathT = -1f, _fovVel;
+        float _paceVel, _runVel, _low, _lowVel, _offBeat, _kickPitch, _kickRoll, _deathT = -1f, _fovVel;
 
         void Start()
         {
@@ -28,6 +33,7 @@ namespace VoiceHorror.Gameplay.Player
             _player = GetComponentInParent<PlayerController>();
             _health = GetComponentInParent<PlayerHealth>();
             _weapons = GetComponentInParent<WeaponController>();
+            if (_player != null) _player.Stepped += OnStep;
             if (_health != null)
             {
                 _health.Damaged += amount =>
@@ -38,6 +44,10 @@ namespace VoiceHorror.Gameplay.Player
                 _health.Died += () => _deathT = 0f;
             }
         }
+
+        void OnDestroy() { if (_player != null) _player.Stepped -= OnStep; }
+
+        void OnStep() => _offBeat = Mathf.Repeat(Mathf.PI * 0.5f - Stride + Mathf.PI * 0.5f, Mathf.PI) - Mathf.PI * 0.5f;
 
         void LateUpdate()
         {
@@ -55,10 +65,15 @@ namespace VoiceHorror.Gameplay.Player
             if (Time.timeScale <= 0f) return;
             dt = Time.deltaTime;
 
-            float speed = _player != null ? _player.Velocity.magnitude : 0f;
-            _bobPhase += dt * speed * 2.2f;
-            float amp = bobAmount * Mathf.Clamp01(speed / 4.5f) * (_player != null && _player.IsSprinting ? 1.5f : _player != null && _player.IsCrouching ? 0.5f : 1f);
-            Vector3 bob = new Vector3(Mathf.Sin(_bobPhase) * amp * 0.5f, -Mathf.Abs(Mathf.Cos(_bobPhase)) * amp, 0f);
+            Pace = Mathf.SmoothDamp(Pace, _player != null ? _player.Velocity.magnitude : 0f, ref _paceVel, 0.12f);
+            Run01 = Mathf.SmoothDamp(Run01, _player != null && _player.IsSprinting && Pace > 1f ? 1f : 0f, ref _runVel, 0.18f);
+            _low = Mathf.SmoothDamp(_low, _player != null && _player.IsCrouching ? 1f : 0f, ref _lowVel, 0.15f);
+            float catchUp = _offBeat * (1f - Mathf.Exp(-dt * 6f)); // drawn onto the footsteps that are heard
+            _offBeat -= catchUp;
+            Stride = Mathf.Repeat(Stride + dt * Pace * Mathf.Lerp(Mathf.Lerp(2.32f, 2.0f, Run01), 3f, _low) + catchUp, Mathf.PI * 2f);
+            // Sinks as each foot lands and rises over it, without a corner anywhere in the curve.
+            float amp = bobAmount * Mathf.SmoothStep(0f, 1f, Pace / 3.6f) * Mathf.Lerp(1f + 0.5f * Run01, 0.5f, _low);
+            Vector3 bob = new Vector3(Mathf.Sin(Stride) * 0.5f, (Mathf.Cos(2f * Stride) - 1f) * 0.5f, 0f) * amp;
 
             float threat = ThreatMeter.Instance != null ? ThreatMeter.Instance.Threat01 : 0f;
             float fear = Mathf.Clamp01((threat - 0.45f) / 0.55f);
@@ -70,7 +85,7 @@ namespace VoiceHorror.Gameplay.Player
             _kickRoll = Mathf.Lerp(_kickRoll, 0f, 1f - Mathf.Exp(-dt * 5f));
 
             transform.localPosition = bob;
-            transform.localRotation = Quaternion.Euler(shakePitch + _kickPitch, shakeYaw, Mathf.Sin(_bobPhase * 0.5f) * amp * 25f + _kickRoll);
+            transform.localRotation = Quaternion.Euler(shakePitch + _kickPitch, shakeYaw, Mathf.Sin(Stride - 0.3f) * amp * 14f + _kickRoll);
 
             if (_cam != null)
             {

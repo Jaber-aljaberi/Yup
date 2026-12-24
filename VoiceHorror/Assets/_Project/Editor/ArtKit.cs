@@ -98,6 +98,7 @@ namespace VoiceHorror.EditorTools
             b.mobile = mobile;
             b.walkClipSpeed = walk;
             b.runClipSpeed = run;
+            b.mixGaits = model != "Siluwa"; // her run is on all fours: there is nothing half-way
             return b;
         }
 

@@ -29,7 +29,8 @@ namespace VoiceHorror.Gameplay.Player
 
         CharacterController _cc;
         float _pitch;
-        float _yVel;
+        float _yVel, _heightVel;
+        Vector3 _walk, _walkVel;
         float _stepTimer;
         AudioSource _stepSource;
 
@@ -70,12 +71,13 @@ namespace VoiceHorror.Gameplay.Player
                 if (cameraPivot != null) cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
             }
 
-            if (IsHidden) { Velocity = Vector3.zero; return; }
+            if (IsHidden) { Velocity = _walk = _walkVel = Vector3.zero; return; }
 
             bool wantCrouch = !blocked && InputReader.IsHeld(InputReader.Action.Crouch);
             if (wantCrouch != IsCrouching && (wantCrouch || CanStandUp())) IsCrouching = wantCrouch;
             float targetHeight = IsCrouching ? crouchHeight : standHeight;
-            _cc.height = Mathf.MoveTowards(_cc.height, targetHeight, Time.deltaTime * 4f);
+            _cc.height = Mathf.SmoothDamp(_cc.height, targetHeight, ref _heightVel, 0.13f);
+            if (Mathf.Abs(_cc.height - targetHeight) < 0.004f) _cc.height = targetHeight;
             _cc.center = new Vector3(0f, _cc.height / 2f, 0f);
             if (cameraPivot != null)
                 cameraPivot.localPosition = new Vector3(0f, _cc.height - eyeOffset, 0f);
@@ -85,11 +87,13 @@ namespace VoiceHorror.Gameplay.Player
             float speed = IsCrouching ? b.crouchSpeed : IsSprinting ? b.sprintSpeed : b.walkSpeed;
 
             Vector3 wish = (transform.right * move.x + transform.forward * move.y) * speed;
+            // Legs take a moment to start and to stop; short enough that the keys still answer at once.
+            _walk = Vector3.SmoothDamp(_walk, wish, ref _walkVel, 0.07f);
             if (_cc.isGrounded && _yVel < 0f) _yVel = -2f;
             _yVel -= gravity * Time.deltaTime;
-            Vector3 vel = wish + Vector3.up * _yVel;
+            Vector3 vel = _walk + Vector3.up * _yVel;
             _cc.Move(vel * Time.deltaTime);
-            Velocity = wish;
+            Velocity = _walk;
 
             UpdateFootsteps(wish.magnitude);
         }
@@ -143,6 +147,7 @@ namespace VoiceHorror.Gameplay.Player
             transform.SetPositionAndRotation(position, rotation);
             _cc.enabled = true;
             _yVel = 0f;
+            _walk = _walkVel = Vector3.zero;
         }
     }
 }

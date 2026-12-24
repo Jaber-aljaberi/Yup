@@ -158,7 +158,7 @@
 | المعايرة | `Audio/CalibrationRunner.cs`, `UI/CalibrationView.cs`, `VoiceDsp/VoiceLevels.cs` |
 | مستويات الصوت | `Audio/VoiceLevelMeter.cs` ← `VoiceLevelModel` (مدى مستمر + attack/release) |
 | الضجيج والخطر | `Gameplay/Noise/*` + `Player/PlayerNoiseEmitter.cs` |
-| المخلوقات | `Gameplay/Creatures/CreatureBrain.cs` (العقل)، `ModelBody.cs` (يشغّل حركات الموديل ويلف الراس للصوت)، `SamriChorus.cs`، `SiluwaMercy.cs`، `CreatureDirector.cs` |
+| المخلوقات | `Gameplay/Creatures/CreatureBrain.cs` (العقل)، `ModelBody.cs` (يختار الحركة، ويطابق الخطوة مع السرعة، ويلف الراس للصوت)، `ClipPlayer.cs` (يمزج الحركات بنعومة، والضربة تطلع من الجذع والرجول تكمل)، `SamriChorus.cs`، `SiluwaMercy.cs`، `CreatureDirector.cs` |
 | الأسلحة | `Gameplay/Weapons/WeaponController.cs` (نافذة الأداء → تقييم بخيط منفصل → ضرر) |
 | صدى صوتك | `Audio/VoiceEcho.cs` (ذاكرة فقط)، `World/EchoTrigger.cs` |
 | الموديلات والعوالم | `Editor/ArtImport.cs`, `Editor/ArtKit.cs`, `tools/blender/*` |

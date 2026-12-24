@@ -15,6 +15,7 @@ namespace VoiceHorror.Gameplay.Player
     /// what moves with the player: walk bob, mouse sway, fearful trembling with threat, the lantern swinging and
     /// breathing with the live voice level, and a gesture per weapon while singing (the stick raised, the drum
     /// raised, a hand cupped to the mouth for the Word).
+    /// Everything the hands do goes through springs or eased curves: they start late, pass their mark a little and settle.
     /// </summary>
     [DefaultExecutionOrder(150)]
     public sealed class FirstPersonRig : MonoBehaviour
@@ -37,6 +38,9 @@ namespace VoiceHorror.Gameplay.Player
             public Vector3[] pos;
             public Quaternion[] rot;
             public Transform grip, up, fwd;
+            public float[] lag;                 // 0 the forearm .. 1 the tip of the little finger
+            public int[] finger;                // 0 thumb .. 4 little finger, -1 for the rest
+            public Vector3[] curl;              // the axis, in the bone's own space, about which that finger closes
         }
 
         sealed class Pose
@@ -57,7 +61,30 @@ namespace VoiceHorror.Gameplay.Player
         PlayerController _player;
         PlayerHealth _health;
         Vector2 _sway;
-        float _bobPhase, _perform, _lower, _punch, _hidden, _dead, _lastResultSeen = -1f;
+        float _perform, _lower, _punch, _hidden, _dead, _lastResultSeen = -1f;
+        float _strikeVel, _strike;
+        CameraFx _walk;
+        Vector2 _swayVel;
+        Vector3 _drift, _driftVel;
+        readonly Settle _raiseL = new Settle(), _raiseR = new Settle();
+
+        /// <summary>A value on a spring: goes where it is told with weight, a touch past it, and back.</summary>
+        sealed class Settle
+        {
+            public float x, v;
+            public float To(float target, float hz, float damping, float dt)
+            {
+                float w = hz * Mathf.PI * 2f;
+                // Small fixed steps: stable at any frame rate.
+                for (float left = Mathf.Min(dt, 0.1f); left > 0f; left -= 0.008f)
+                {
+                    float h = Mathf.Min(left, 0.008f);
+                    v += ((target - x) * w * w - 2f * damping * w * v) * h;
+                    x += v * h;
+                }
+                return x;
+            }
+        }
         bool _lastWasSuccess;
 
         void Start()
@@ -65,6 +92,7 @@ namespace VoiceHorror.Gameplay.Player
             _player = GetComponentInParent<PlayerController>();
             _weapons = GetComponentInParent<WeaponController>();
             _health = GetComponentInParent<PlayerHealth>();
+            _walk = GetComponentInParent<CameraFx>();
 
             if (arms == null || lantern == null || stick == null || drum == null) { enabled = false; return; }
 
@@ -80,6 +108,8 @@ namespace VoiceHorror.Gameplay.Player
                 _poses[s.name] = p;
             }
             anim.enabled = false;
+            FindCurls(_left, "L_Raise", "L_Lantern");
+            FindCurls(_right, "R_Open", "R_Stick");
             Blend(_left, "L_Lantern", 1f);
             Blend(_right, "R_Open", 1f);
 
@@ -149,11 +179,35 @@ namespace VoiceHorror.Gameplay.Player
             var root = Find(arms, "lowerarm01." + side);
             var list = new List<Transform>();
             foreach (var b in root.GetComponentsInChildren<Transform>(true)) if (!b.name.StartsWith("grip")) list.Add(b);
-            return new Arm
+            var arm = new Arm
             {
                 bones = list.ToArray(), pos = new Vector3[list.Count], rot = new Quaternion[list.Count],
-                grip = Find(root, "grip." + side), up = Find(root, "grip_up." + side), fwd = Find(root, "grip_fwd." + side)
+                grip = Find(root, "grip." + side), up = Find(root, "grip_up." + side), fwd = Find(root, "grip_fwd." + side),
+                lag = new float[list.Count], finger = new int[list.Count], curl = new Vector3[list.Count]
             };
+            for (int i = 0; i < list.Count; i++)
+            {
+                string n = list[i].name; // "finger2-3.R"
+                bool finger = n.StartsWith("finger");
+                arm.finger[i] = finger ? n[6] - '1' : -1;
+                arm.lag[i] = finger ? 0.45f + 0.09f * arm.finger[i] + 0.06f * (n[8] - '1') : n.StartsWith("wrist") ? 0.3f : 0f;
+            }
+            return arm;
+        }
+
+        /// <summary>
+        /// The axis each finger closes about, read from the poses themselves: how its bones turn from an open hand to a fist round something.
+        /// </summary>
+        void FindCurls(Arm a, string open, string closed)
+        {
+            Pose p = _poses[open], q = _poses[closed];
+            for (int i = 0; i < a.bones.Length; i++)
+            {
+                if (a.finger[i] < 0) continue;
+                (Quaternion.Inverse(p.rot[i]) * q.rot[i]).ToAngleAxis(out float deg, out Vector3 axis);
+                if (deg > 180f) { deg = 360f - deg; axis = -axis; }
+                a.curl[i] = deg > 4f ? axis : Vector3.zero; // hardly moves between the two: leave it be
+            }
         }
 
         static Transform Find(Transform root, string name)
@@ -170,6 +224,32 @@ namespace VoiceHorror.Gameplay.Player
             {
                 a.pos[i] = k >= 1f ? p.pos[i] : Vector3.Lerp(a.pos[i], p.pos[i], k);
                 a.rot[i] = k >= 1f ? p.rot[i] : Quaternion.Slerp(a.rot[i], p.rot[i], k);
+            }
+        }
+
+        /// <summary>
+        /// The arm between two named poses. The wrist and each finger, from the thumb out, follow the forearm a little later,
+        /// so a hand closes and opens instead of changing shape all at once.
+        /// </summary>
+        void Between(Arm a, string from, string to, float k, float late)
+        {
+            Pose p = _poses[from], q = _poses[to];
+            for (int i = 0; i < a.bones.Length; i++)
+            {
+                float t = Mathf.LerpUnclamped(k, late, a.lag[i]);
+                a.pos[i] = Vector3.LerpUnclamped(p.pos[i], q.pos[i], t);
+                a.rot[i] = Quaternion.SlerpUnclamped(p.rot[i], q.rot[i], t);
+            }
+        }
+
+        /// <summary>The living hand: every finger gives and takes a degree or two in its own time, more when afraid or moving.</summary>
+        void Fingers(Arm a, float t, float amount, float grip)
+        {
+            for (int i = 0; i < a.bones.Length; i++)
+            {
+                if (a.finger[i] < 0) continue;
+                float f = a.finger[i], own = Mathf.PerlinNoise(t * 0.55f + f * 7.3f, 3.1f + f) - 0.5f;
+                a.rot[i] *= Quaternion.AngleAxis(own * 5f * amount + grip * (1f - 0.12f * f), a.curl[i]);
             }
         }
 
@@ -218,45 +298,65 @@ namespace VoiceHorror.Gameplay.Player
             }
             _punch = Mathf.MoveTowards(_punch, 0f, dt * 2.5f);
 
-            // --- Mouse sway (arms lag behind the view).
+            // --- Mouse sway: the arms hang back from the view, then catch up and pass it a little.
             Vector2 look = GameState.InputBlocked ? Vector2.zero : InputReader.Look * 0.0025f * PlayerSettingsData.Current.mouseSensitivity;
-            _sway = Vector2.Lerp(_sway, Vector2.ClampMagnitude(-look, 0.04f), 1f - Mathf.Exp(-dt * 8f));
+            float h = Mathf.Min(dt, 0.033f);
+            _swayVel += ((Vector2.ClampMagnitude(-look, 0.045f) - _sway) * 95f - _swayVel * 13f) * h;
+            _sway += _swayVel * h;
 
-            // --- Walk bob.
-            float speed = _player != null ? _player.Velocity.magnitude : 0f;
-            _bobPhase += dt * speed * 2.2f;
-            float bobAmp = Mathf.Clamp01(speed / 4.5f) * (_player != null && _player.IsSprinting ? 1.6f : 1f);
-            Vector3 bob = new Vector3(Mathf.Sin(_bobPhase) * 0.012f, -Mathf.Abs(Mathf.Cos(_bobPhase)) * 0.014f, 0f) * bobAmp;
+            // --- Walking: hands trace a flat figure of eight, low as each foot lands; it grows and dies away with the pace.
+            Vector3 vel = _player != null ? _player.Velocity : Vector3.zero;
+            float stride = _walk != null ? _walk.Stride : 0f, pace = _walk != null ? _walk.Pace : 0f, run = _walk != null ? _walk.Run01 : 0f;
+            float bobAmp = Mathf.SmoothStep(0f, 1f, pace / 3.2f) * (1f + 0.8f * run);
+            Vector3 Step(float late) => new Vector3(Mathf.Sin(stride - late) * 0.013f,
+                                                    (Mathf.Cos(2f * (stride - late)) - 0.35f * Mathf.Sin(4f * (stride - late)) * run) * 0.007f - 0.006f,
+                                                    Mathf.Sin(stride - late) * 0.010f * (0.4f + run)) * bobAmp;
+            Vector3 bob = Step(0f);
+
+            // The arms trail behind a start and swing on through a stop.
+            Vector3 local = transform.InverseTransformDirection(vel);
+            Vector3 lagTo = Vector3.ClampMagnitude(new Vector3(-local.x, 0f, -local.z) * 0.006f, 0.03f);
+            _driftVel += ((lagTo - _drift) * 60f - _driftVel * 9f) * h;
+            _drift += _driftVel * h;
 
             // --- Breathing and fear.
-            float breathe = Mathf.Sin(t * (1.3f + threat * 1.5f)) * (0.004f + threat * 0.006f);
+            float breath = t * (1.3f + threat * 1.5f);
+            float breathe = (Mathf.Sin(breath) + 0.25f * Mathf.Sin(2f * breath + 0.6f)) * (0.004f + threat * 0.006f);
             Vector3 tremble = new Vector3(Mathf.PerlinNoise(t * 9f, 1f) - 0.5f, Mathf.PerlinNoise(1f, t * 9f) - 0.5f, 0f) * (0.008f * threat);
             float hurt = _health != null ? _health.HurtFlash : 0f;
 
-            Vector3 common = bob + new Vector3(_sway.x, _sway.y + breathe, 0f) + tremble
-                           + Vector3.down * (_hidden * 0.3f + _dead * 0.5f + hurt * 0.04f);
+            Vector3 common = new Vector3(_sway.x, _sway.y + breathe, 0f) + _drift + tremble
+                           + Vector3.down * (Mathf.SmoothStep(0f, 1f, _hidden) * 0.3f + Mathf.SmoothStep(0f, 1f, _dead) * 0.5f + hurt * 0.04f);
+            float alive = (1f + 1.6f * threat + 0.8f * bobAmp) * (1f - _dead);
 
             // --- Left hand: lantern held steady-ish, lifted slightly while singing to light the face.
-            float ease = 1f - Mathf.Exp(-dt * 9f);
-            Blend(_left, _perform > 0.5f ? "L_Raise" : "L_Lantern", ease);
-            Apply(_left, common * 0.8f, Quaternion.Euler(_sway.y * 200f, _sway.x * 150f, 0f));
+            bool up = _perform > 0.02f && performing;
+            float kl = _raiseL.To(up ? 1f : 0f, 1.35f, 0.72f, dt);
+            Between(_left, "L_Lantern", "L_Raise", kl, kl - _raiseL.v * 0.09f);
+            Fingers(_left, t, alive * 0.8f, 1.2f * threat);
+            Vector3 stepL = Step(0.35f);
+            Apply(_left, common * 0.8f + new Vector3(-stepL.x, stepL.y, -stepL.z) * 0.8f,
+                  Quaternion.Euler(_sway.y * 200f + stepL.y * 160f, _sway.x * 150f, -_sway.x * 60f + stepL.x * 90f));
 
             // --- Right hand: the grip of what it holds, raised while singing.
-            bool up = _perform > 0.5f;
-            string pose = _held == "w_sadafa" ? (up ? "R_StickSing" : "R_Stick")
-                        : _held == "w_tar" ? (up ? "R_DrumSing" : "R_Drum")
-                        : up ? "R_Call" : "R_Open"; // a hand cupped to the mouth carries the Word
-            Blend(_right, pose, swapped ? 1f : ease);
-            float beat = _held == "w_tar" ? Mathf.Abs(Mathf.Sin(t * 7f)) * _perform * (0.3f + voice) : 0f;
-            float strike = _punch * (_lastWasSuccess ? 1f : -0.6f);
-            Apply(_right, common + new Vector3(0f, -0.06f * _lower - 0.35f * (1f - _switch) + 0.012f * beat, 0.09f * Mathf.Max(0f, strike) - 0.03f * Mathf.Max(0f, -strike)),
-                  Quaternion.Euler(-12f * strike + 10f * _lower - 5f * beat + _sway.y * 220f, _sway.x * 160f, 0f));
+            string rest = _held == "w_sadafa" ? "R_Stick" : _held == "w_tar" ? "R_Drum" : "R_Open";
+            string sing = _held == "w_sadafa" ? "R_StickSing" : _held == "w_tar" ? "R_DrumSing" : "R_Call"; // a hand cupped to the mouth carries the Word
+            float kr = _raiseR.To(up ? 1f : 0f, 1.55f, 0.70f, dt);
+            Between(_right, rest, sing, kr, kr - _raiseR.v * 0.09f);
+            // A frame drum is struck: the hand falls fast and is lifted slowly.
+            float hit = Mathf.Repeat(t * 2.2f, 1f), beat = _held == "w_tar" ? Mathf.Pow(1f - hit, 2.2f) * Mathf.SmoothStep(0f, 1f, hit / 0.12f) * _perform * (0.35f + voice) : 0f;
+            _strikeVel += ((_punch * (_lastWasSuccess ? 1f : -0.6f) - _strike) * 260f - _strikeVel * 20f) * h;
+            _strike += _strikeVel * h;
+            float strike = _strike, lower = Mathf.SmoothStep(0f, 1f, _lower), away = 1f - Mathf.SmoothStep(0f, 1f, _switch);
+            Fingers(_right, t + 40f, alive * (_held == "" ? 1.6f : 0.6f), 1.5f * threat + 3f * Mathf.Max(0f, strike));
+            Apply(_right, common + bob + new Vector3(0.03f * away, -0.06f * lower - 0.35f * away + 0.012f * beat, 0.09f * Mathf.Max(0f, strike) - 0.03f * Mathf.Max(0f, -strike)),
+                  Quaternion.Euler(-12f * strike + 10f * lower + 22f * away - 6f * beat + _sway.y * 220f + bob.y * 160f, _sway.x * 160f, -_sway.x * 70f + bob.x * 90f));
 
             Vector3 along = _right.up.position - _right.grip.position, ahead = _right.fwd.position - _right.grip.position;
             _propR.SetPositionAndRotation(_right.grip.position, Quaternion.LookRotation(ahead, along));
 
             // --- The lantern hangs from the fingers and swings behind every movement.
-            Vector2 pull = new Vector2(_sway.x * 700f + bob.x * 260f, _sway.y * 500f + (speed > 0.1f ? 3f : 0f));
+            Vector2 pull = new Vector2(_sway.x * 700f - stepL.x * 420f, _sway.y * 500f + _drift.z * -260f + stepL.z * 260f + Mathf.Clamp01(pace) * 3f);
             _swingVel += ((pull - _swing) * 60f - _swingVel * 5f) * Mathf.Min(dt, 0.033f);
             _swing = Vector2.ClampMagnitude(_swing + _swingVel * Mathf.Min(dt, 0.033f), 28f);
             Vector3 bail = transform.InverseTransformDirection(_left.up.position - _left.grip.position);

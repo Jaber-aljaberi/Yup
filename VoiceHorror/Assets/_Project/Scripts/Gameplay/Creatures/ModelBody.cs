@@ -6,7 +6,9 @@ namespace VoiceHorror.Gameplay.Creatures
     /// <summary>
     /// Drives a sculpted character (FBX with legacy clips: Idle, Listen, Walk, Run, Attack, Stagger, Death, Wail)
     /// from the brain's state, and turns the head toward whatever it last heard. A creature that starts
-    /// dormant can use a second, kneeling model that is swapped for the standing one as it wakes.
+    /// dormant can use a second, kneeling model; as it wakes the standing one takes over in the same pose and gets up (Rise).
+    /// The body follows the navigation with weight: strides match the ground covered, it steps round when it turns on the
+    /// spot, leans into speed and bends, and never snaps to a new heading.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class ModelBody : MonoBehaviour, ICreatureVisual
@@ -16,8 +18,10 @@ namespace VoiceHorror.Gameplay.Creatures
         [Tooltip("Optional kneeling model shown while dormant.")]
         public Transform kneelModel;
         [Tooltip("Ground speed, in m/s, at which the Walk / Run clips do not slide.")]
-        public float walkClipSpeed = 0.86f;
-        public float runClipSpeed = 3.5f;
+        public float walkClipSpeed = 0.87f;
+        public float runClipSpeed = 3.52f;
+        [Tooltip("Whether half-way between walk and run is a jog. Off when the run is on all fours.")]
+        public bool mixGaits = true;
         public float headTurnLimit = ClipPlayer.MaxTurn;
         public float footstepVolume = 0.5f;
         [Tooltip("Mobile creatures switch between Walk and Run; others only use poses.")]
@@ -35,16 +39,21 @@ namespace VoiceHorror.Gameplay.Creatures
         ClipPlayer _stand, _kneel;
         CreatureBody.Pose _pose;
         Vector3 _lastPos;
-        float _speed, _lock, _headYaw, _stepPhase;
+        float _speed, _lock, _headYaw, _headVel, _stepPhase;
+        float _move, _moveVel, _run, _runVel, _visYaw, _yawVel, _pace, _paceVel, _leanF, _leanFVel, _leanR, _leanRVel, _wakeT;
+        bool _fast;
+        Quaternion _modelRest;
         bool _dead;
         AudioSource _steps;
 
         void Awake()
         {
             _brain = GetComponent<CreatureBrain>();
-            _stand = new ClipPlayer(model);
+            _stand = new ClipPlayer(model, 0.25f);
+            if (model != null) _modelRest = model.localRotation;
             _kneel = new ClipPlayer(kneelModel);
             _lastPos = transform.position;
+            _visYaw = transform.eulerAngles.y;
             _steps = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Step, false, footstepVolume, 1f, 18f);
         }
 
@@ -58,27 +67,42 @@ namespace VoiceHorror.Gameplay.Creatures
             (kneel ? _kneel : _stand).Play("Idle", 0f, 1f, Random.value);
         }
 
+        /// <summary>How long the kneeling model holds its breath before the standing one takes its place.</summary>
+        const float RiseAfter = 0.5f;
+
+        void StandUp()
+        {
+            ShowKneeling(false);
+            if (!_stand.Has("Rise")) return;
+            float time = _brain != null && _brain.Current == CreatureBrain.State.Waking ? Mathf.Max(0.8f, _brain.wakeDuration - RiseAfter) : 1f;
+            _stand.Play("Rise", 0f, _stand.Length("Rise") / time, 0f, true);
+            _lock = time - 0.12f;
+        }
+
         // ------------------------------------------------------------ Events from the brain
 
         public void Flinch(float amount01)
         {
             if (_dead) return;
-            Active.Play("Stagger", 0.08f, 1.2f, 0f, true);
-            _lock = 0.35f;
+            // Hit while running, only the body above the hips gives; the legs keep their stride.
+            if (_speed > 0.6f && (_brain == null || _brain.Current != CreatureBrain.State.Stagger)) { Active.PlayOver("Stagger", 1.2f); return; }
+            Active.Play("Stagger", 0.09f, 1.1f, 0f, true);
+            _lock = 0.45f;
         }
 
         public void Strike()
         {
             if (_dead) return;
-            Active.Play("Attack", 0.08f, 1.15f, 0f, true);
-            _lock = 0.8f;
+            if (_speed > 0.6f) { Active.PlayOver("Attack", 1.1f); return; }
+            Active.Play("Attack", 0.09f, 1.1f, 0f, true);
+            _lock = 0.72f;
         }
 
         public void Dissolve()
         {
             if (_dead) return;
             _dead = true;
-            Active.Play("Death", 0.12f, 1f, 0f, true);
+            Active.Play("Death", 0.18f, 1f, 0f, true);
         }
 
         public void Revive()
@@ -116,48 +140,74 @@ namespace VoiceHorror.Gameplay.Creatures
             _lastPos = transform.position;
             d.y = 0f;
             float raw = d.magnitude / dt;
-            _speed = Mathf.Lerp(_speed, raw > 20f ? 0f : raw, 1f - Mathf.Exp(-dt * 10f));
+            bool jumped = raw > 20f;
+            float before = _speed;
+            _speed = Mathf.Lerp(_speed, jumped ? 0f : raw, 1f - Mathf.Exp(-dt * 10f));
+            Carry(dt, jumped, (_speed - before) / dt);
 
             var pose = PoseNow();
             if (pose == CreatureBody.Pose.Dead) { Dissolve(); return; }
             if (_dead) return;
+            _wakeT = pose == CreatureBody.Pose.Waking ? _wakeT + dt : 0f;
             if (kneelModel != null)
             {
-                bool kneel = pose == CreatureBody.Pose.Dormant || pose == CreatureBody.Pose.Waking;
-                if (kneel != kneelModel.gameObject.activeSelf) ShowKneeling(kneel);
+                bool kneel = pose == CreatureBody.Pose.Dormant || (pose == CreatureBody.Pose.Waking && _wakeT < RiseAfter && kneelModel.gameObject.activeSelf);
+                if (kneel != kneelModel.gameObject.activeSelf) { if (kneel) ShowKneeling(true); else StandUp(); }
             }
             _pose = pose;
             _lock -= dt;
             if (_lock > 0f) return;
 
+            bool sitting = Active == _kneel;
             switch (pose)
             {
-                case CreatureBody.Pose.Dormant: Active.Play("Idle", 0.4f); break;
-                case CreatureBody.Pose.Waking: Active.Play("Listen", 0.15f); break;
-                case CreatureBody.Pose.Stagger: Active.Play("Stagger", 0.1f); break;
-                case CreatureBody.Pose.Wail: Active.Play("Wail", 0.2f); break;
-                default: Locomotion(pose); break;
+                case CreatureBody.Pose.Dormant: Active.Play("Idle", 0.6f); break;
+                case CreatureBody.Pose.Waking when sitting: Active.Play("Listen", 0.12f); break;
+                case CreatureBody.Pose.Stagger when !Active.IsOver("Stagger"): Active.Play("Stagger", 0.1f); break;
+                case CreatureBody.Pose.Wail: Active.Play("Wail", 0.45f); break;
+                default: Locomotion(pose, dt); break;
             }
         }
 
-        void Locomotion(CreatureBody.Pose pose)
+        /// <summary>The visible body lags a little behind the agent's heading and leans with its speed.</summary>
+        void Carry(float dt, bool jumped, float accel)
         {
-            bool fast = pose == CreatureBody.Pose.Hunt || pose == CreatureBody.Pose.Flee;
-            if (!mobile || _speed < 0.15f)
-            {
-                Active.Play(pose == CreatureBody.Pose.Idle ? "Idle" : "Listen", 0.3f);
-                return;
-            }
-            bool run = fast && _speed > walkClipSpeed * 1.6f;
-            float rate = Mathf.Clamp(_speed / (run ? runClipSpeed : walkClipSpeed), 0.5f, 2.4f);
-            Active.Play(run ? "Run" : "Walk", 0.22f, rate);
+            if (!mobile || model == null) return;
+            float yaw = transform.eulerAngles.y;
+            if (jumped) { _visYaw = yaw; _yawVel = 0f; }
+            _visYaw = Mathf.SmoothDampAngle(_visYaw, yaw, ref _yawVel, 0.13f, Mathf.Infinity, dt);
+            float off = Mathf.Clamp(Mathf.DeltaAngle(yaw, _visYaw), -50f, 50f);
+            _visYaw = yaw + off;
+            bool up = !_dead && _lock <= 0f;
+            _leanF = Mathf.SmoothDamp(_leanF, up ? Mathf.Clamp(accel * 0.9f, -5f, 6f) : 0f, ref _leanFVel, 0.18f, Mathf.Infinity, dt);
+            _leanR = Mathf.SmoothDamp(_leanR, up ? Mathf.Clamp(-_yawVel * Mathf.Deg2Rad * _speed * 1.5f, -8f, 8f) : 0f, ref _leanRVel, 0.16f, Mathf.Infinity, dt);
+            model.localRotation = Quaternion.Euler(0f, off, 0f) * Quaternion.Euler(_leanF, 0f, _leanR) * _modelRest;
+        }
 
-            // Two steps per cycle.
-            float phase = Active.NormalizedTime * 2f;
-            if (Mathf.FloorToInt(phase) != Mathf.FloorToInt(_stepPhase) && _steps != null)
+        void Locomotion(CreatureBody.Pose pose, float dt)
+        {
+            bool hunting = pose == CreatureBody.Pose.Hunt || pose == CreatureBody.Pose.Flee;
+            float go = mobile ? _speed : 0f;
+            // Turning on the spot is done with the feet too.
+            if (mobile && go < walkClipSpeed * 0.4f) go = Mathf.Max(go, Mathf.Clamp01((Mathf.Abs(_yawVel) - 25f) / 90f) * walkClipSpeed * 0.5f);
+            _pace = Mathf.SmoothDamp(_pace, go, ref _paceVel, 0.08f, Mathf.Infinity, dt);
+
+            if (_pace > walkClipSpeed * (hunting ? 1.5f : 1.9f)) _fast = true;
+            else if (_pace < walkClipSpeed * 1.25f) _fast = false;
+            float run = mixGaits ? Mathf.InverseLerp(walkClipSpeed * 1.3f, runClipSpeed * 0.8f, _pace) : _fast ? 1f : 0f;
+            _run = Mathf.SmoothDamp(_run, run, ref _runVel, mixGaits ? 0.12f : 0.18f, Mathf.Infinity, dt);
+            // Slower than the walk, the stride gets shorter before it gets slower.
+            _move = Mathf.SmoothDamp(_move, Mathf.Clamp01(_pace / (walkClipSpeed * 0.65f)), ref _moveVel, 0.10f, Mathf.Infinity, dt);
+            float stride = Mathf.Lerp(walkClipSpeed * Active.Length("Walk"), runClipSpeed * Active.Length("Run"), _run) * Mathf.Max(0.3f, _move);
+            float cycles = stride > 0.01f ? Mathf.Min(_pace / stride, 2.4f) : 0f;
+            Active.Move(pose == CreatureBody.Pose.Idle ? "Idle" : "Listen", _move, _run, cycles, 0.28f);
+
+            // Two steps per cycle, heard as each heel lands.
+            float phase = Active.StepPhase * 2f;
+            if (_move > 0.3f && Mathf.FloorToInt(phase) != Mathf.FloorToInt(_stepPhase) && _steps != null)
             {
-                _steps.pitch = Random.Range(0.75f, 1f) * (run ? 1.1f : 0.9f);
-                _steps.volume = footstepVolume * (run ? 1f : 0.55f);
+                _steps.pitch = Random.Range(0.75f, 1f) * Mathf.Lerp(0.9f, 1.1f, _run);
+                _steps.volume = footstepVolume * Mathf.Lerp(0.55f, 1f, _run) * _move;
                 _steps.Play();
             }
             _stepPhase = phase;
@@ -171,70 +221,11 @@ namespace VoiceHorror.Gameplay.Creatures
             Vector3 target = externalControl ? externalLookTarget : _brain != null && _brain.TimeSinceHeard < 12f ? _brain.LastHeardPosition : transform.position + transform.forward;
             Vector3 to = target - transform.position;
             to.y = 0f;
+            Vector3 ahead = mobile ? Quaternion.Euler(0f, _visYaw, 0f) * Vector3.forward : transform.forward;
             bool attentive = _pose != CreatureBody.Pose.Dormant && _pose != CreatureBody.Pose.Stagger;
-            float yaw = attentive && to.sqrMagnitude > 0.04f ? Mathf.Clamp(Vector3.SignedAngle(transform.forward, to, Vector3.up), -headTurnLimit, headTurnLimit) : 0f;
-            _headYaw = Mathf.Lerp(_headYaw, yaw, 1f - Mathf.Exp(-Time.deltaTime * 5f));
+            float yaw = attentive && to.sqrMagnitude > 0.04f ? Mathf.Clamp(Vector3.SignedAngle(ahead, to, Vector3.up), -headTurnLimit, headTurnLimit) : 0f;
+            _headYaw = Mathf.SmoothDamp(_headYaw, yaw, ref _headVel, 0.22f, 260f, Time.deltaTime);
             player.TurnHead(_headYaw);
-        }
-    }
-
-    /// <summary>Thin wrapper over a legacy Animation component: play by short name, turn the head afterwards.</summary>
-    public sealed class ClipPlayer
-    {
-        /// <summary>Degrees. Any farther and the shemagh, which lies on the shoulders, tears at the neck.</summary>
-        public const float MaxTurn = 42f;
-
-        readonly Animation _anim;
-        readonly Transform _neck;
-        public readonly Transform Head;
-        string _current;
-
-        public ClipPlayer(Transform root)
-        {
-            if (root == null) return;
-            _anim = root.GetComponentInChildren<Animation>(true);
-            foreach (var t in root.GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "head") Head = t;
-                else if (t.name == "neck01") _neck = t;
-            }
-        }
-
-        public bool Has(string clip) => _anim != null && _anim[clip] != null;
-        public float NormalizedTime => _anim != null && _current != null && _anim[_current] != null ? _anim[_current].normalizedTime : 0f;
-
-        public void Play(string clip, float fade = 0.25f, float speed = 1f, float startAt = 0f, bool restart = false)
-        {
-            if (!Has(clip)) return;
-            var st = _anim[clip];
-            st.speed = speed;
-            if (_current == clip && !restart) return;
-            if (restart || startAt > 0f) st.normalizedTime = startAt;
-            _current = clip;
-            if (fade <= 0f) _anim.Play(clip); else _anim.CrossFade(clip, fade);
-        }
-
-        /// <summary>
-        /// Call every LateUpdate, after the clip has posed the bones. When the clip did not write this frame
-        /// (culled off screen, finished) last frame's turn is taken off first, so it never accumulates.
-        /// </summary>
-        public void TurnHead(float yaw, float pitch = 0f, float weight = 1f)
-        {
-            yaw = Mathf.Clamp(yaw, -MaxTurn, MaxTurn);
-            Turn(_neck, ref _neckBase, ref _neckSet, yaw * 0.5f * weight, 0f);
-            Turn(Head, ref _headBase, ref _headSet, yaw * 0.5f * weight, pitch * weight);
-        }
-
-        Quaternion _neckBase, _neckSet, _headBase, _headSet;
-
-        static void Turn(Transform bone, ref Quaternion rest, ref Quaternion written, float yaw, float pitch)
-        {
-            if (bone == null) return;
-            if (bone.localRotation.Equals(written)) bone.localRotation = rest;
-            else rest = bone.localRotation;
-            if (Mathf.Abs(yaw) + Mathf.Abs(pitch) > 0.05f)
-                bone.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * Quaternion.AngleAxis(pitch, bone.right) * bone.rotation;
-            written = bone.localRotation;
         }
     }
 }

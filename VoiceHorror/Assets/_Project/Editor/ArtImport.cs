@@ -36,6 +36,11 @@ namespace VoiceHorror.EditorTools
                 mi.animationType = ModelImporterAnimationType.Legacy;
                 mi.generateAnimations = ModelImporterGenerateAnimations.GenerateAnimations;
                 mi.importAnimation = true;
+                // The clips have a key on every frame; the default reduction is coarse enough to make planted feet swim.
+                mi.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
+                mi.animationRotationError = 0.03f;
+                mi.animationPositionError = 0.03f;
+                mi.animationScaleError = 0.5f;
             }
             else
             {
