@@ -526,6 +526,7 @@ namespace VoiceHorror.EditorTools
             brain.definition = def;
             brain.patrol = patrol;
             brain.startDormant = dormant;
+            if (def.archetype == CreatureArchetype.Stalker) go.AddComponent<RadeedCalm>();
             bool mobile = def.archetype != CreatureArchetype.Sentinel && def.archetype != CreatureArchetype.Heart;
             if (wall != null)
             {

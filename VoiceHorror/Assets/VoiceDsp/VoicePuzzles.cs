@@ -162,6 +162,56 @@ namespace VoiceHorror.Dsp
         }
     }
 
+    /// <summary>
+    /// Soothing something with a bare voice: hum, low and even, for a few seconds. It asks for nerve, not for a tune.
+    /// A shaking voice works slower, a raised one undoes it, and a breath between two notes costs nothing.
+    /// </summary>
+    public sealed class SoftSong
+    {
+        public float NeededSec = 3f;
+        /// <summary>Loudness (0..1). Below the first nothing is heard, above the second it is no longer soft.</summary>
+        public float MinLoudness = 0.02f, MaxLoudness = 0.55f;
+        public float BreathSec = 0.9f;
+        /// <summary>How much of the pace is left when the voice shakes as much as it can.</summary>
+        public float ShakyPace = 0.35f;
+
+        float _even, _since = 99f;
+
+        public float Progress { get; private set; }
+        public bool Done => Progress >= 1f;
+        public bool Listening { get; private set; }
+        public bool TooLoud { get; private set; }
+
+        public void Reset() { Progress = 0f; _even = 0f; _since = 99f; Listening = TooLoud = false; }
+
+        /// <param name="steady">Standing (or backing off slowly) and facing it.</param>
+        public void Step(bool steady, bool voiced, float loudness, float dt)
+        {
+            TooLoud = loudness > MaxLoudness;
+            if (TooLoud || !steady)
+            {
+                Listening = false;
+                _since = 99f;
+                Progress = Math.Max(0f, Progress - dt * (TooLoud ? 1.2f : 0.5f));
+                return;
+            }
+            if (voiced && loudness >= MinLoudness)
+            {
+                if (_since > BreathSec) _even = loudness;
+                _since = 0f;
+                float shake = Math.Min(1f, Math.Abs(loudness - _even) / 0.2f);
+                _even += (loudness - _even) * Math.Min(1f, dt * 3f);
+                Progress = Math.Min(1f, Progress + dt / NeededSec * (1f - (1f - ShakyPace) * shake));
+            }
+            else
+            {
+                _since += dt;
+                if (_since > BreathSec) Progress = Math.Max(0f, Progress - dt * 0.25f);
+            }
+            Listening = _since <= BreathSec;
+        }
+    }
+
     /// <summary>Counts quiet. Any sound at or above the limit for longer than a cough breaks it.</summary>
     public sealed class QuietWatch
     {

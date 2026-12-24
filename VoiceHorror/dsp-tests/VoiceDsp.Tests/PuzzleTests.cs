@@ -109,5 +109,42 @@ namespace VoiceHorror.Dsp.Tests
             Assert.True(broke);
             Assert.Equal(0f, q.Progress01);
         }
+
+        static SoftSong Hum(float seconds, System.Func<float, float> loud, bool steady = true, System.Func<float, bool> voiced = null)
+        {
+            var s = new SoftSong();
+            for (float t = 0f; t < seconds && !s.Done; t += 0.02f) s.Step(steady, voiced == null || voiced(t), loud(t), 0.02f);
+            return s;
+        }
+
+        [Fact]
+        public void SoftSong_LowEvenHum_Soothes()
+        {
+            Assert.True(Hum(3.3f, _ => 0.3f).Done);
+            Assert.False(Hum(2f, _ => 0.3f).Done);
+        }
+
+        [Fact]
+        public void SoftSong_BreathsBetweenNotes_CostNothing()
+            => Assert.True(Hum(4.6f, _ => 0.25f, true, t => t % 1.4f < 1f).Done);
+
+        [Fact]
+        public void SoftSong_LoudOrRunningOrBreathOnly_DoesNot()
+        {
+            Assert.True(Hum(10f, _ => 0.8f).TooLoud);
+            Assert.Equal(0f, Hum(10f, _ => 0.8f).Progress);
+            Assert.Equal(0f, Hum(10f, _ => 0.3f, false).Progress);
+            Assert.Equal(0f, Hum(10f, _ => 0.1f, true, _ => false).Progress);
+        }
+
+        [Fact]
+        public void SoftSong_ShakingVoice_IsSlower_AndACryUndoesIt()
+        {
+            float even = Hum(2f, _ => 0.3f).Progress, shaky = Hum(2f, t => 0.3f + 0.2f * (float)System.Math.Sin(t * 9)).Progress;
+            Assert.InRange(shaky, 0.2f * even, 0.85f * even);
+            var s = Hum(2f, _ => 0.3f);
+            for (int i = 0; i < 40; i++) s.Step(true, true, 0.9f, 0.02f);
+            Assert.Equal(0f, s.Progress);
+        }
     }
 }

@@ -2,6 +2,7 @@ using UnityEngine;
 using VoiceHorror.Audio;
 using VoiceHorror.Core;
 using VoiceHorror.Dsp;
+using VoiceHorror.Gameplay.Creatures;
 using VoiceHorror.Gameplay.Noise;
 using VoiceHorror.Gameplay.Player;
 using VoiceHorror.Gameplay.Puzzles;
@@ -205,10 +206,21 @@ namespace VoiceHorror.UI
             var p = VoicePuzzle.Active;
             var cave = CaveBreath.Here;
             var wall = WallSong.Here;
-            if (p == null && cave == null && wall == null) return;
+            var calm = p == null && wall == null ? RadeedCalm.Here : null;
+            // Once the player knows how, it only shows while he is being sung to.
+            if (calm != null && calm.Progress01 <= 0f && !calm.Listening && (cave != null || Persistence.StoryProgress.Has(RadeedCalm.KnownFlag))) calm = null;
+            if (p == null && cave == null && wall == null && calm == null) return;
             var r = new Rect((Ui.W - 640f) / 2f, 84f, 640f, 112f);
             Ui.Panel(r, new Color(0.03f, 0.03f, 0.04f, 0.7f), false);
             var bar = new Rect(r.x + 20, r.yMax - 22, r.width - 40, 8);
+            if (calm != null)
+            {
+                string key = calm.TooLoud ? "calm.loud" : calm.Listening ? "calm.listen" : "calm.turn";
+                Ui.Text(new Rect(r.x + 20, r.y + 10, r.width - 40, 34), Loc.T(key), 28, TextAnchor.UpperCenter, calm.Listening ? Ui.Voice : Ui.Threat, true);
+                Ui.Text(new Rect(r.x + 20, r.y + 48, r.width - 40, 30), Loc.T(key + "_hint"), 20, TextAnchor.UpperCenter, Ui.InkDim);
+                Ui.Bar(bar, calm.Progress01, Ui.Voice, null, false);
+                return;
+            }
             if (p == null && wall != null)
             {
                 Color c = wall.Listening ? Ui.Voice : Ui.Threat;

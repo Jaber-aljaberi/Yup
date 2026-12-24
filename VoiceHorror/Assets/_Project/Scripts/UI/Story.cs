@@ -40,8 +40,8 @@ namespace VoiceHorror.UI
                 id = "tape_03",
                 titleAr = "الشريط الثالث: المشعاب", titleEn = "Tape 3: The camel stick",
                 speakerAr = "مناحي الحادي", speakerEn = "Manahi the camel-singer",
-                bodyAr = "إذا لقيت هالشريط فأنت كبرت ورجعت. كنت أبيك ما ترجع.\nالمشعاب ورا الباب. بطّنت الجدران بالصوف، ما يدخلها صوت ولا يطلع منها.\nسجّل حداك هنا. وإن دق أحد الباب بصوت تحبه… لا ترد.",
-                bodyEn = "If you have found this tape, you grew up and came back. I wanted you not to.\nThe camel stick is behind the door. I lined the walls with wool; no sound gets in or out.\nRecord your chant here. And if someone you love knocks… do not answer.",
+                bodyAr = "إذا لقيت هالشريط فأنت كبرت ورجعت. كنت أبيك ما ترجع.\nالمشعاب ورا الباب. بطّنت الجدران بالصوف، ما يدخلها صوت ولا يطلع منها.\nوإن لحقك واحد منهم: الخوف له صوت، وصوته يجمعهم عليك. وقّف، ولف عليه، وهمهم له بشويش لين يهدى.\nسجّل حداك هنا. وإن دق أحد الباب بصوت تحبه… لا ترد.",
+                bodyEn = "If you have found this tape, you grew up and came back. I wanted you not to.\nThe camel stick is behind the door. I lined the walls with wool; no sound gets in or out.\nAnd if one of them comes after you: fear has a sound, and it gathers them. Stop, turn to him, and hum, low, until he is quiet.\nRecord your chant here. And if someone you love knocks… do not answer.",
             },
             new Tape
             {
@@ -150,6 +150,8 @@ namespace VoiceHorror.UI
             { "self.word_too_light", new[] { "الكلمة خفيفة على الطين. يبي له حدا… يبي المشعاب.", "A word is too light for this mud. It wants a chant. It wants the camel stick." } },
             { "self.seal_cracks", new[] { "الطين تشقق. مرة ثانية.", "The mud is cracking. Again." } },
             { "self.tower_closed", new[] { "درج المرقب مسدود بالطين، والطين ما يسمع لي. سعد فوق ينادي… وللحين عنده أسماء.", "The tower stair is packed with mud, and it does not listen to me. Saad is up there calling. He still has names to call." } },
+            { "self.fear", new[] { "قالها بصوتي… والباقين سمعوه. جايين.", "He said it back in my voice… and the others heard him. They are coming." } },
+            { "self.calmed", new[] { "هدى. رجع مكانه مثل اللي تذكّر شي. ما يبون يأذوني، يبون أحد يغني لهم.", "He's quiet. He went back like a man who remembered something. They don't want to hurt me. They want someone to sing to them." } },
             { "self.locked", new[] { "مقفل.", "Locked." } },
             { "self.alley_locked", new[] { "باب الزقاق مقفل. مفتاحه ما يكون إلا عند الأمير.", "The alley is locked. Only the emir would have kept that key." } },
             { "self.emir_locked", new[] { "بيت الأمير. الباب الوحيد اللي ما سدّوه بالطين… بس مقفل.", "The emir's house. The only door they did not seal with mud. It is locked, though." } },

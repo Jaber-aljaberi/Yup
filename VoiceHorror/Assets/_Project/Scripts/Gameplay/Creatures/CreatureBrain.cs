@@ -54,6 +54,13 @@ namespace VoiceHorror.Gameplay.Creatures
             }
         }
         bool _held;
+
+        /// <summary>0..1: how far a soft voice has slowed it. Above a little it no longer strikes.</summary>
+        public float Soothed { get; set; }
+        /// <summary>Sung to and gone home. It hears nothing for a while, unless you scream or hit it.</summary>
+        public bool IsLulled => Time.time < _lulledUntil;
+        float _lulledUntil;
+
         public Vector3 LastHeardPosition { get; private set; }
         public float HearingAccum { get; private set; }
         public float TimeSinceHeard => Time.time - _lastHeardTime;
@@ -168,7 +175,12 @@ namespace VoiceHorror.Gameplay.Creatures
 
         public void OnNoise(in NoiseEvent e, float effectiveRadius)
         {
-            if (Current == State.Dead || _calm || deaf || Time.time < _boredUntil) return;
+            if (Current == State.Dead || _calm || deaf) return;
+            if (Time.time < _boredUntil)
+            {
+                if (!IsLulled || e.radius <= GameConfig.Tuning.loudRadius * 1.5f) return;
+                Wake();
+            }
 
             if (Current == State.Waking) return;
             if (Current == State.Dormant)
@@ -224,6 +236,7 @@ namespace VoiceHorror.Gameplay.Creatures
         public void TakeDamage(float amount, Vector3 from, int tier, float staggerSec)
         {
             if (Current == State.Dead || _calm) return;
+            Wake();
             float dealt = amount * (tier > 0 ? definition.TierMultiplier(tier) : 1f);
             Health -= dealt;
             var body = GetComponent<ICreatureVisual>();
@@ -290,7 +303,7 @@ namespace VoiceHorror.Gameplay.Creatures
                 if (pc != null) { _player = pc.transform; _playerHealth = pc.GetComponent<PlayerHealth>(); }
             }
 
-            CloseSense();
+            if (!IsLulled) CloseSense();
             TryAttack();
             StandOutside(dt);
             if (definition.archetype == CreatureArchetype.Heart && summons) UpdateSummons(dt);
@@ -306,6 +319,7 @@ namespace VoiceHorror.Gameplay.Creatures
                 case State.Wail: UpdateWail(); break;
                 case State.Waking: if (_stateTimer >= wakeDuration) SetState(State.Investigate); break;
             }
+            if (Soothed > 0f && AgentReady) _agent.speed = SpeedFor(Current) * Mathf.Clamp01(1.05f - Soothed);
         }
 
         /// <summary>
@@ -342,6 +356,7 @@ namespace VoiceHorror.Gameplay.Creatures
 
         void TryAttack()
         {
+            if (Soothed > 0.55f || IsLulled) return;
             if (harmless || _player == null || _playerHealth == null || !_playerHealth.IsAlive || _attackTimer > 0f) return;
             if (Current == State.Stagger || Current == State.Flee || Current == State.Dormant || Current == State.Waking) return;
             float dist = Vector3.Distance(transform.position, _player.position);
@@ -462,6 +477,35 @@ namespace VoiceHorror.Gameplay.Creatures
             if (!AgentReady) return;
             if (NavMesh.SamplePosition(target, out var hit, 3f, NavMesh.AllAreas))
                 _agent.SetDestination(hit.position);
+        }
+
+        /// <summary>Stands a moment, then walks back to where it belongs and leaves you be.</summary>
+        public void Lull(float seconds)
+        {
+            if (Current == State.Dead || _calm) return;
+            _lulledUntil = _boredUntil = Time.time + seconds;
+            HearingAccum = 0f;
+            Soothed = 0f;
+            _lungeTimer = 0f;
+            SetState(State.Idle);
+            _wanderTimer = 8f;
+            StartCoroutine(GoHome());
+        }
+
+        System.Collections.IEnumerator GoHome()
+        {
+            if (AgentReady) _agent.isStopped = true;
+            yield return new WaitForSeconds(2.5f);
+            if (!IsLulled || Current != State.Idle || !AgentReady) yield break;
+            _agent.isStopped = false;
+            MoveTo(_home);
+        }
+
+        void Wake()
+        {
+            if (!IsLulled) return;
+            _lulledUntil = _boredUntil = 0f;
+            if (AgentReady) _agent.isStopped = StandsStill(Current);
         }
 
         /// <summary>Used by the director when it spawns a creature that should head for the player's noise.</summary>
