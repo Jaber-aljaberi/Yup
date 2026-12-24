@@ -67,7 +67,7 @@ namespace VoiceHorror.Gameplay.World
             bool still = _near < hush || threat > 0.3f;
             float sing = place == ZoneMood.Place.Station || place == ZoneMood.Place.Palms ? crickets * (_roofed ? 0.35f : 1f) : 0f;
             // They stop at once; they need a long time to trust the night again.
-            Toward(_crickets, still ? 0f : sing, still ? 0.35f : 0.006f);
+            Toward(_crickets, still ? 0f : sing, still ? 0.35f : sing <= 0f ? 0.08f : 0.006f);
             Toward(_cave, place == ZoneMood.Place.Cave ? caveAir : 0f, 0.1f);
 
             if (_shyNow && _far.isPlaying && Vector3.Distance(p, _from) < shy) { _shyNow = false; _far.Stop(); _left = Random.Range(wait.x, wait.y); }

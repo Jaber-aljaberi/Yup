@@ -711,7 +711,7 @@ def village(dune):
     """برا البيوت: what stood in the alley and round the square."""
     g = lambda x, y, dz=0.0: (x, y, dune(x, y) + dz)
     cloth_line((-1.55, 8.4), (1.60, 8.9), 3.35, 2, ("sadu", "thob")); cloth_line((-1.55, 14.0), (1.6, 13.6), 3.4, 8, ("thob", "quilt")); cloth_line((4.2, 24.9), (7.8, 26.6), 2.05, 5, ("bisht", "thob", "quilt"), True)
-    tannur(g(-9.5, 31.4)); firewood(g(-9.95, 32.75), 0.25); zabeel(g(-9.9, 30.3), 1.0, 0.5); qirba(g(-8.8, 38.6), 0.7); manger(g(10.35, 28.2, -0.03), E_); shaddad(g(10.15, 33.2), E_); khurj((10.68, 35.4, 1.6), E_)
+    tannur(g(-9.5, 31.4)); firewood(g(-9.95, 32.75), 0.25); zabeel(g(-9.9, 33.95), 1.0, 0.5); qirba(g(-8.8, 38.6), 0.7); manger(g(10.35, 25.9, -0.03), E_); shaddad(g(10.15, 36.4), E_); khurj((10.68, 35.4, 1.6), E_)
     manger(g(-5.6, 0.9, -0.03), math.pi * 0 + N_); firewood(g(5.7, 0.9), 0.1); zabeel(g(4.3, 0.8), 1.1, 0.2); quern(g(-9.8, 27.2), 0.3); sandals(g(-10.3, 39.6, 0.01), 0.7)
 
 
