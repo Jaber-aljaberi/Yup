@@ -18,7 +18,12 @@ namespace VoiceHorror.Gameplay.World
         public string Prompt => Loc.T("prompt.read_sign");
         public bool CanInteract => _busy <= 0f && _index < lineKeys.Length;
 
-        void Awake() => _clips = new ClipPlayer(model);
+        void Awake()
+        {
+            _clips = new ClipPlayer(model);
+            ClothSway.On(model);
+        }
+
         void Start() => _clips.Play("Idle", 0f);
 
         public void Interact(GameObject player)

@@ -97,7 +97,7 @@ def tube(name, a, b, r0, r1, seg=24):
     return o
 
 
-def thobe(body, arm, hem=0.09, offset=0.022, sleeve=0.02, hem_r=(0.33, 0.25), cuff=0.075, voxel_size=0.016, open_front=False, name="Thobe", length_cut=None):
+def thobe(body, arm, hem=0.09, offset=0.022, sleeve=0.02, hem_r=(0.33, 0.25), cuff=0.075, voxel_size=0.016, open_front=False, name="Thobe", length_cut=None, collar=False, pleats=0.016, seed=1):
     """A loose ankle-length thobe: offset torso and sleeves fused with a flared skirt, then cut open."""
     P = lambda b, t=False: arm.matrix_world @ (arm.data.bones[b].tail_local if t else arm.data.bones[b].head_local)
     src = body.copy(); src.data = body.data.copy(); link(src); src.modifiers.clear(); src.parent = None
@@ -134,22 +134,70 @@ def thobe(body, arm, hem=0.09, offset=0.022, sleeve=0.02, hem_r=(0.33, 0.25), cu
     src.vertex_groups.clear()
     voxel(src, voxel_size)
     smooth(src, 6)
+    pleat(src, cy, hem, waist, pleats, seed)
     # Cut the openings.
     bisect(src, (0, 0, hem), (0, 0, -1))
     neck = P("neck01"); top = P("neck01", True); d = (top - neck).normalized()
-    # A short standing collar, cut square to the neck.
-    bisect(src, neck.lerp(top, 0.62), d, lambda c, n=neck: abs(c.x) < 0.10 and c.z > n.z + 0.01)
+    # The neckline, cut square to the neck: where the band collar sits, or a plain round neck.
+    line = neck + d * (0.030 if collar else 0.045) if collar or open_front else neck.lerp(top, 0.62); bisect(src, line, d, lambda c, n=neck: abs(c.x) < 0.10 and c.z > n.z + 0.01)
     for s in "LR":
         wr, e = P(f"wrist.{s}"), P(f"lowerarm01.{s}")
         bisect(src, wr + (wr - e).normalized() * 0.005, (wr - e).normalized(), lambda c, m=(wr + e) / 2, sg=(1 if s == "L" else -1): c.x * sg > abs(m.x) * 0.97 and c.z < e.z + 0.1)
     if open_front:
         bm = bmesh.new(); bm.from_mesh(src.data)
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.calc_center_median().x) < open_front * (0.35 + 0.65 * max(0, 1 - f.calc_center_median().z / neck.z)) and f.calc_center_median().y < cy], context="FACES")
-        bm.to_mesh(src.data); bm.free()
+        bm.to_mesh(src.data); bm.free(); smooth_rim(src, lambda c: c.y < cy and abs(c.x) < 0.2, 8)
     largest_island(src)
+    if collar:
+        band_collar(src, line, d)
+    cut_lines(src, neck, cy, hem, {s: (P(f"lowerarm01.{s}"), P(f"wrist.{s}")) for s in "LR"}, open_front or 0)
     src.data.materials.clear()
     src.data.polygons.foreach_set("use_smooth", np.ones(len(src.data.polygons), bool))
     return src
+
+
+def smooth_rim(ob, where, it=5, k=0.55):
+    """Faces deleted from a grid leave a staircase; this pulls the open edge into curves."""
+    bm = bmesh.new(); bm.from_mesh(ob.data); rim = {v: [e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in bm.verts if v.is_boundary and where(v.co)}
+    for _ in range(it):
+        new = {v: sum((o.co for o in n), Vector()) / len(n) for v, n in rim.items() if n}
+        for v, c in new.items():
+            v.co = v.co.lerp(c, k)
+    bm.to_mesh(ob.data); bm.free()
+
+
+def pleat(ob, cy, hem, waist, amp, seed=1):
+    """Fullness sewn into the skirt: soft folds that start under the waist and deepen to the hem."""
+    co = np.array([v.co[:] for v in ob.data.vertices]); x, y, z = co.T; a = np.arctan2(y - cy, x); r = np.random.default_rng(seed); p = r.uniform(0, 6.28, 4); k = np.clip((waist - z) / max(1e-3, waist - hem), 0, 1) ** 0.8 * (np.abs(x) < 0.42)
+    f = 0.55 * np.sin(11 * a + p[0] + 0.9 * np.sin(2 * a + p[1])) + 0.35 * np.sin(17 * a + p[2] + 0.7 * np.sin(3 * a + p[3])); f = np.sign(f) * np.abs(f) ** 0.8
+    co[:, 0] += np.cos(a) * f * k * amp; co[:, 1] += np.sin(a) * f * k * amp; ob.data.vertices.foreach_set("co", co.ravel()); ob.data.update()
+
+
+def band_collar(ob, at, d, h=0.040):
+    """The standing collar of a Saudi thobe: a stiff band around the neck, meeting over the top button."""
+    c = np.array([v.co[:] for v in ob.data.vertices]); q = c - np.array(at); s = q @ np.array(d); ring = c[(np.abs(s) < 0.02) & (np.linalg.norm(q, axis=1) < 0.16)]; m = (ring.max(0) + ring.min(0)) / 2; r = (ring.max(0) - ring.min(0)) / 2
+    bm = bmesh.new(); bm.from_mesh(ob.data); rows = []; seg = 56; at, d = Vector(at), Vector(d); m = Vector((m[0], m[1], at.z)); tilt = Vector((0, 0, 1)).rotation_difference(d)
+    prof = [(-0.016, 0.006), (0.0, 0.004), (0.35, 0.002), (0.8, -0.002), (1.0, -0.003), (1.0, -0.0065), (0.6, -0.006), (0.1, -0.003)]
+    for u, off in prof:
+        z = u * h if u >= 0 else u; row = []
+        for i in range(seg + 1):
+            a = -math.pi / 2 + 0.035 + (2 * math.pi - 0.07) * i / seg; drop = 0.010 * math.exp(-((a + math.pi / 2) / 0.35) ** 2) + 0.010 * math.exp(-((a - 1.5 * math.pi) / 0.35) ** 2)
+            row.append(bm.verts.new(m + tilt @ Vector((math.cos(a) * (r[0] + off), math.sin(a) * (r[1] + off), z - (drop if u > 0.3 else 0)))))
+        rows.append(row)
+    for a, b in zip(rows, rows[1:]):
+        for i in range(seg):
+            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+    bm.to_mesh(ob.data); bm.free()
+
+
+def cut_lines(ob, neck, cy, hem, arms, front=0.0):
+    """Remembers where the tailor's lines run while the garment is still flat: UV maps the materials draw plackets, seams and trims from."""
+    me = ob.data; n = len(me.vertices); co = np.array([v.co[:] for v in me.vertices]); x, y, z = co.T; cuff = np.full(n, 9.0)
+    for s, (e, w) in arms.items():
+        d = np.array(w - e); L = np.linalg.norm(d); d /= L; q = co - np.array(e); t = q @ d; far = np.linalg.norm(q - t[:, None] * d, axis=1); k = (far < 0.20) & (t > 0) & (np.abs(x) > abs(e.x) * 0.9); cuff = np.where(k, np.minimum(cuff, t.max(initial=0, where=k) - t), cuff)
+    edge = np.abs(x) - front * (0.35 + 0.65 * np.maximum(0, 1 - z / neck.z)); li = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", li)
+    for name, u, v in (("CutA", x, neck.z - z), ("CutB", (y < cy).astype(float), cuff), ("CutC", z - hem, edge)):
+        l = me.uv_layers.new(name=name); l.data.foreach_set("uv", np.stack([u, v], 1)[li].astype(np.float32).ravel())
 
 
 def pin_group(ob, fn, name="pin"):

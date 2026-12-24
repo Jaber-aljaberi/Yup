@@ -77,6 +77,16 @@ bash tools/blender/fetch_assets.sh ~/voicehorror-art
 
 حركات الشخصيات كلها من `clips.py`: القدم تثبت على الأرض وتدور من الكعب للأصابع، واليد والكم يتأخرون شوي ورا الجسم. لتغيير حركة بدون نحت الشخصية من جديد: `python clips.py <ملف الشخصية.blend> <الاسم> <مجلد>`.
 
+الملابس من `wardrobe.py`: الشماغ والغترة مربع قماش حقيقي (1.30 م) ينطوي مثلث وينحط على الطاقية تحت العقال، والعباية نص دايرة على الراس. ينزلون بمحاكاة قماش، فالثنيات تطلع لحالها. نقشة الشماغ وحاشيته، وجبزور الثوب وأزراره، وزري البشت كلها من `mats.py`. وداخل اللعبة أطراف القماش تتأرجح مع الحركة من `ClothSway.cs`. لبناء شخصية وتصديرها (الراكع `RadeedKneel` قبل `Radeed`):
+
+```bash
+python tools/blender/characters.py radeed_stand <مجلد>
+```
+
+```bash
+python tools/blender/export_chars.py <مجلد>/radeed_stand.blend Radeed <مجلد التصدير>
+```
+
 يدين نايف من `hands.py`: `python hands.py preview <مجلد>` يصوّرها من عين اللاعب، و`python hands.py export Assets/_Project/Art/Characters` يصدّرها. الفانوس والمشعاب والطار من `props.py` بنفس الطريقة (`export <المجلد> Stick` يصدّر واحد بس). القليب من `well.py` (`python well.py preview <مجلد>` يصوّره)، ويدخل مع تصدير النخل والهجرة، ودلوه `Bucket` من `props.py`. النخل من `palm.py` (`python palm.py preview <مجلد>`)، ويدخل مع تصدير عالم النخل. حركة الريح تشتغل مع Built-in، ومع URP يوقف السعف ثابت. بيوت الهجرة من `najdi.py` (`python najdi.py <بداية اسم الصورة>` يرسم شارع من أربع بيوت للمعاينة، ومع `45` يرسم المرقب)، وتدخل مع تصدير عالم الهجرة. الأثاث من `household.py` (`python household.py <صورة> home|yard|station`).
 
 **المصادر:** شبكة الجسم الأساسية من MakeHuman (رخصة CC0)، وخط لوحة البقالة Lalezar وخط الكرتونة Aref Ruqaa (رخصة OFL). الباقي كله (الملابس، الوجوه، المباني، الخامات) مصنوع للمشروع.

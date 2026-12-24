@@ -52,6 +52,8 @@ namespace VoiceHorror.Gameplay.Creatures
             _stand = new ClipPlayer(model, 0.25f);
             if (model != null) _modelRest = model.localRotation;
             _kneel = new ClipPlayer(kneelModel);
+            ClothSway.On(model);
+            ClothSway.On(kneelModel);
             _lastPos = transform.position;
             _visYaw = transform.eulerAngles.y;
             _steps = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Step, false, footstepVolume, 1f, 18f);

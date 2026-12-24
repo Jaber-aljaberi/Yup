@@ -7,8 +7,8 @@ import characters as K, garments as C, human as H, clips as A
 from mathutils import Vector, Matrix
 
 SKIRTED = ("Thobe", "Dress", "Farwa", "Abaya", "Bisht")
-RATIO = {"Thobe": 0.42, "Dress": 0.40, "Farwa": 0.40, "Abaya": 1.0, "Bisht": 1.0, "Shemagh": 1.0, "Agal": 0.45, "Teeth": 0.40, "Hair": 0.75, "Beard": 0.8, "Body": 0.8, "Eyes": 0.5, "Threads": 0.5}
-SIZE = {"Body": 1.0, "Thobe": 1.0, "Dress": 1.0, "Farwa": 1.0, "Abaya": 0.5, "Bisht": 0.5, "Shemagh": 1.0, "Hair": 0.25, "Beard": 0.25, "Moustache": 0.25, "Eyes": 0.25, "Teeth": 0.25, "Cardboard": 0.25}
+RATIO = {"Thobe": 0.55, "Dress": 0.45, "Farwa": 0.45, "Abaya": 1.0, "Bisht": 0.6, "Shemagh": 1.0, "Agal": 0.45, "Teeth": 0.40, "Hair": 0.75, "Beard": 0.8, "Body": 0.8, "Eyes": 0.5, "Threads": 0.5}
+SIZE = {"Body": 1.0, "Thobe": 1.0, "Dress": 1.0, "Farwa": 1.0, "Abaya": 1.0, "Bisht": 1.0, "Agal": 0.25, "Shemagh": 1.0, "Hair": 0.25, "Beard": 0.25, "Moustache": 0.25, "Eyes": 0.25, "Teeth": 0.25, "Cardboard": 0.25}
 
 
 def kind(o):
@@ -49,6 +49,8 @@ def finalize(arm, kneel):
         k = kind(o)
         if k in SKIRTED or k == "Shemagh":
             C.transfer_weights(torso if k == "Shemagh" else handless, o, arm=arm if (k in SKIRTED and not kneel) else None); o.modifiers.clear(); o.parent = None
+            if k in ("Thobe", "Dress", "Farwa") and not kneel:
+                own_sleeves(arm, o)
         elif k in ("Agal", "Beard", "Moustache"):
             K.parent_to_bone(o, arm, "head" if k != "Beard" else "jaw")
         elif k == "Hair":
@@ -67,7 +69,68 @@ def finalize(arm, kneel):
         bpy.data.objects.remove(o)
     if any(kind(o) == "Dress" for o in ms):
         hang_sleeves(arm, [o for o in ms if kind(o) in ("Abaya", "Dress")])
+    for o in ms:
+        if kind(o) in SWAY:
+            sway(arm, o, *SWAY[kind(o)][int(kneel)])
     return ms
+
+
+def own_sleeves(arm, o, reach=0.24):
+    """A cuff that rests against the thigh in the built pose picks up the leg's weights, and stays behind as a blade when the hand
+    rises. Walking up the cloth from the cuff tells the sleeve from the skirt; the sleeve belongs to the arm alone."""
+    import heapq
+    me = o.data; co = [v.co.copy() for v in me.vertices]; nb = [[] for _ in co]; use = {}
+    for f in me.polygons:
+        for e in f.edge_keys:
+            use[e] = use.get(e, 0) + 1
+    for a, b in use:
+        l = (co[a] - co[b]).length; nb[a].append((b, l)); nb[b].append((a, l))
+    rim = {v for e, n in use.items() if n == 1 for v in e}; names = {g.index: g.name for g in o.vertex_groups}
+    for s in "LR":
+        w = arm.data.bones[f"wrist.{s}"].head_local; e = arm.data.bones[f"lowerarm01.{s}"].head_local; seed = [i for i in rim if (co[i] - w).length < 0.14] or [i for i, c in enumerate(co) if (c - w).length < 0.09 and (c - w).dot(w - e) > -0.02]
+        D = {i: 0.0 for i in seed}; q = [(0.0, i) for i in seed]; heapq.heapify(q)
+        while q:
+            d, i = heapq.heappop(q)
+            if d > D[i]:
+                continue
+            for j, l in nb[i]:
+                if d + l < min(reach, D.get(j, 9)):
+                    D[j] = d + l; heapq.heappush(q, (d + l, j))
+        G = o.vertex_groups.get(f"lowerarm01.{s}") or o.vertex_groups.new(name=f"lowerarm01.{s}")
+        for i, d in D.items():
+            k = min(1, (reach - d) / (0.35 * reach)); lost = 0.0; mine = 0.0
+            for g in me.vertices[i].groups:
+                if g.group == G.index:
+                    mine = g.weight
+                elif not names[g.group].startswith(("lowerarm", "upperarm", "wrist", "finger", "metacarpal")) or not names[g.group].endswith(s):
+                    lost += g.weight * k; g.weight *= 1 - k
+            if lost > 0:
+                G.add([i], mine + lost, "REPLACE")
+        print("sleeve", o.name, s, len(seed), len(D), flush=True)
+
+
+# kind: (standing, kneeling) = pendulum length, where the free cloth starts (share of the way from hem to neck), panels as degrees from the front
+SWAY = {"Shemagh": ((0.36, 0.80, (-38, 38, 180)), (0.30, 0.80, (-38, 38, 180))), "Abaya": ((0.75, 0.80, (-40, 40, -115, 115, 180)),) * 2, "Bisht": ((0.90, 0.72, (-35, 35, 180)),) * 2, "Farwa": ((0.60, 0.62, (-35, 35, 180)),) * 2}
+
+
+def sway(arm, o, length, start, panels):
+    """Free-hanging panels get a bone each; Assets/.../ClothSway.cs swings them like pendulums in the game."""
+    co = np.array([v.co[:] for v in o.data.vertices]); nk = arm.data.bones["neck01"].head_local.copy(); hd = arm.data.bones["head"].head_local.copy(); cx, cy = nk.x, nk.y; lo = np.percentile(co[:, 2], 1); hi = (hd if kind(o) == "Shemagh" else nk).z; z0 = lo + (hi - lo) * start
+    ang = np.degrees(np.arctan2(co[:, 0] - cx, -(co[:, 1] - cy))); P = np.array(panels, float); D = np.abs((ang[:, None] - P[None] + 180) % 360 - 180); K = np.exp(-(D / 42.0) ** 2); K /= K.sum(1, keepdims=True)
+    t = np.clip((z0 - co[:, 2]) / max(0.05, z0 - lo), 0, 1); w = t * t * (3 - 2 * t) * 0.92
+    limb = C.group_weights(o, [g.name for g in o.vertex_groups if g.name.startswith(("upperarm", "lowerarm", "wrist", "finger", "hang", "upperleg", "lowerleg"))]) if kind(o) != "Shemagh" else 0; w = w * (1 - np.clip(limb, 0, 1) * 0.85)
+    C.activate(arm); bpy.ops.object.mode_set(mode="EDIT"); names = []
+    for i, p in enumerate(panels):
+        near = (D[:, i] < 30) & (np.abs(co[:, 2] - z0) < 0.10); c = co[near].mean(0) if near.any() else np.array((cx, cy, z0)); e = arm.data.edit_bones.new(f"sway.{int(length * 100)}.{kind(o)}{i}"); e.head = Vector((c[0], c[1], z0)); e.tail = e.head + Vector((0, 0, -length)); e.parent = arm.data.edit_bones["spine01"]; names.append(e.name)
+    bpy.ops.object.mode_set(mode="OBJECT"); G = [o.vertex_groups.new(name=n) for n in names]
+    for v in o.data.vertices:
+        if w[v.index] < 0.01:
+            continue
+        for g in v.groups:
+            g.weight *= 1 - w[v.index]
+        for g, k in zip(G, K[v.index]):
+            if k > 0.02:
+                g.add([v.index], w[v.index] * k, "REPLACE")
 
 
 def segs(arm, s):
@@ -116,7 +179,7 @@ def bake(ms, name, out, size):
         k = kind(o)
         if not o.data.materials:
             continue
-        if k in ("Thobe", "Dress", "Farwa", "Abaya", "Bisht", "Agal", "Cardboard", "Threads") or not o.data.uv_layers or k == "Shemagh":
+        if k in ("Thobe", "Dress", "Farwa", "Bisht", "Cardboard", "Threads") or not o.data.uv_layers:      # head cloths and abayas are already flat cuts
             base = o.data.uv_layers[0].name if o.data.uv_layers else None
             uv = o.data.uv_layers.new(name="Bake"); o.data.uv_layers.active = uv
             C.activate(o); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0.002); bpy.ops.object.mode_set(mode="OBJECT")
@@ -131,6 +194,7 @@ def bake(ms, name, out, size):
         else:
             got = {}
             for key, (typ, col) in maps.items():
+                full = px; px = full // 2 if key == "R" else full; sc.cycles.samples = 2 if key == "N" else 4      # the roughness is saved at half size
                 im = bpy.data.images.new(tag + key, px, px, float_buffer=False); im.colorspace_settings.name = "sRGB" if col else "Non-Color"
                 for m in mats:
                     n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = im; n.name = "BAKE"; m.node_tree.nodes.active = n
@@ -143,10 +207,11 @@ def bake(ms, name, out, size):
                     raise RuntimeError(f"blank bake: {tag} {typ}")
                 for m in mats:
                     m.node_tree.nodes.remove(m.node_tree.nodes["BAKE"])
+                px = full
             save(got["A"], os.path.join(out, tag + "_A.jpg"))
             if k not in ("Socket_L", "Socket_R", "Eyes", "Threads", "Tongue"):
                 save(got["N"], os.path.join(out, tag + "_N.jpg"))
-            a = np.empty(px * px * 4, np.float32); got["R"].pixels.foreach_get(a); a = a.reshape(px, px, 4); q = np.zeros((px // 2, px // 2, 4), np.float32); q[..., 3] = 1 - a[::2, ::2, 0]
+            a = np.empty((px // 2) ** 2 * 4, np.float32); got["R"].pixels.foreach_get(a); a = a.reshape(px // 2, px // 2, 4); q = np.zeros((px // 2, px // 2, 4), np.float32); q[..., 3] = 1 - a[..., 0]
             im = bpy.data.images.new(tag + "S", px // 2, px // 2, alpha=True); im.colorspace_settings.name = "Non-Color"; im.alpha_mode = "CHANNEL_PACKED"; im.pixels.foreach_set(q.ravel()); save(im, os.path.join(out, tag + "_S.png"))
             report[k] = {"alpha": False}
         nm = bpy.data.materials.new(tag); nm.use_nodes = True

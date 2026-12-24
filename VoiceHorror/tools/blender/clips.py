@@ -356,17 +356,55 @@ def stand_clips(arm, who):
         c.plant()
     c.clip("Stagger", 36, stagger, False)
 
-    def death(t):
-        # The knees go, a moment upright on them, then he goes over like a felled palm.
-        fall = lambda x: (x * x if x < 1 else 1.0); a = min(1.0, fall(max(0, t) / .26)); settle = ring(t, .26, 3.2, 7, 1.8); b = min(1.0, fall(max(0, (t - .36) / .30))) ; bump = ring(t, .66, 3.0, 8, 1.8); late = lambda d: min(1.0, fall(max(0, (t - .36 - d) / .30)))
-        hip = g.rest["upperleg01.L"].translation.z; kn = g.rest["lowerleg01.L"].translation.z - 0.03 * big
-        loose(); g.move(0, -0.12 * big * a - 0.55 * big * b, -(hip - 0.52 * big) * a - 0.33 * big * b + (.018 * settle * (1 - b) + .022 * bump) * big); g.r("root", x=66 * b, z=5 * E_(t / .5))
-        g.r("spine05", x=8 * a + 2 * settle); g.r("spine03", x=11 * a + 3 * settle - 6 * b); g.r("spine01", x=6 * a * (1 - b) + 3 * settle); g.r("neck01", x=10 * a * (1 - b) + 5 * settle - 4 * bump); g.r("head", x=18 * a * (1 - b) + 6 * settle - 8 * b - 5 * bump, y=22 * E_((t - .5) / .25)); g.r("jaw", x=12 * a)
+    def buckle(a, settle=0.0):
+        hip = g.rest["upperleg01.L"].translation.z; loose(); g.move(0, -0.12 * big * a, -(hip - 0.52 * big) * a + .018 * settle * big)
+        g.r("root", x=6 * a, y=-3 * a); g.r("spine05", x=8 * a + 2 * settle, y=-4 * a); g.r("spine03", x=11 * a + 3 * settle, y=-4 * a); g.r("spine01", x=8 * a + 3 * settle); g.r("neck01", x=12 * a + 5 * settle); g.r("head", x=20 * a + 6 * settle, y=-6 * a); g.r("jaw", x=12 * a)
         for s, sg in SIDES:
-            g.aim(f"upperleg01.{s}", Vector((0.12 * sg, -0.05 - 0.72 * a * (1 - b), -1 + 0.35 * a + 0.9 * b * 0.55)).lerp(Vector((0.12 * sg, 0.9, -0.28)), b)); g.aim(f"lowerleg01.{s}", Vector((0, 0.1, -1)).lerp(Vector((0.05 * sg, 1, -0.12)), a)); g.aim(f"foot.{s}", c.foot_v[s].normalized().lerp(Vector((0, 0.8, -0.5)), a)); g.aim(f"toe1-1.{s}", c.toe_v[s].normalized().lerp(Vector((0, 0.9, -0.3)), a))
-            if not mu:
-                g.r(f"upperarm01.{s}", x=-16 * a * (1 - b) - 34 * late(.03), y=-10 * a * sg - 14 * late(.05) * sg + 4 * settle * sg); g.r(f"lowerarm01.{s}", x=-14 * a * (1 - b) - 10 * late(.05)); g.r(f"wrist.{s}", x=14 * a * (1 - b) + 6 * bump); g.curl(s, .14 * a - .2 * late(.08), 0)
-    c.clip("Death", 54, death, False)
+            g.aim(f"upperleg01.{s}", (0.12 * sg, -0.05 - 0.72 * a, -1 + 0.35 * a)); g.aim(f"lowerleg01.{s}", Vector((0, 0.1, -1)).lerp(Vector((0.05 * sg, 1, -0.12)), a)); g.aim(f"foot.{s}", c.foot_v[s].normalized().lerp(Vector((0, 0.8, -0.5)), a)); g.aim(f"toe1-1.{s}", c.toe_v[s].normalized().lerp(Vector((0, 0.9, -0.3)), a))
+            if not mu:           # dead arms: they hang from the shoulders and swing in when he stops on his knees
+                k = E_(a * 1.1); g.aim(f"upperarm01.{s}", (g.tail(f"upperarm01.{s}") - g.head(f"upperarm01.{s}")).normalized().lerp(Vector((0.20 * sg, -0.10 - .10 * settle, -1)), k)); g.aim(f"lowerarm01.{s}", (g.tail(f"lowerarm01.{s}") - g.head(f"lowerarm01.{s}")).normalized().lerp(Vector((0.04 * sg, -0.24 - .22 * settle, -1)), k)); g.r(f"wrist.{s}", x=10 * a + 8 * settle)
+
+    def lay(b, d, z):
+        """Points a limb along the ground so that its far end comes to rest at height z."""
+        l = (g.tail(b) - g.head(b)).length; dz = max(-.95, min(.95, (z * big - g.head(b).z) / l)); h = Vector((d[0], d[1])).normalized() * math.sqrt(1 - dz * dz); g.aim(b, (h.x, h.y, dz))
+
+    SOLID = [(b, r) for b, r in (("root", .10), ("spine05", .11), ("spine03", .12), ("spine01", .12), ("clavicle.L", .05), ("clavicle.R", .05), ("upperarm01.L", .055), ("upperarm01.R", .055), ("upperleg01.L", .085), ("upperleg01.R", .085), ("lowerleg01.L", .06), ("lowerleg01.R", .06), ("neck01", .07)) if b in g.rest]
+    low = lambda: min(min(g.head(b).z - r * big for b, r in SOLID), g.head("head").z - .085 * big, g.tail("head").z - .10 * big, *(g.tail(f"lowerleg01.{s}").z - .045 * big for s in "LR"))
+
+    def heap():
+        """How he ends up: on his right shoulder and hip, knees fallen to one side, one arm out past his head."""
+        loose(); R0 = Matrix.Rotation(math.radians(14), 3, "Z") @ Matrix.Rotation(math.radians(-42), 3, "Y") @ Matrix.Rotation(math.radians(84), 3, "X")
+        g.turn("root", R0); own = lambda b, x=0.0, y=0.0, z=0.0: g.turn(b, R0 @ Matrix.Rotation(math.radians(z), 3, "Z") @ Matrix.Rotation(math.radians(y), 3, "Y") @ Matrix.Rotation(math.radians(x), 3, "X") @ R0.transposed())
+        own("spine05", x=-7, z=-5); own("spine03", x=-5, z=-7); own("spine01", x=-3, z=-6); own("neck01", y=-7); own("head", x=-4, y=-13, z=-14); g.r("jaw", x=12)
+        v = g.head("neck01") - g.head("root"); g.turn("root", v.rotation_difference(Vector((v.x, v.y, .075 * big))).to_matrix()); hips = g.head("root")
+        g.move(-.10 * big - hips.x, -.62 * big - hips.y, 0)
+        g.move(0, 0, -min(g.head("root").z - .10 * big, g.head("spine01").z - .12 * big, g.head("upperarm01.R").z - .055 * big, g.head("upperleg01.R").z - .085 * big, g.head("head").z - .085 * big, g.tail("head").z - .10 * big))
+        lay("upperleg01.R", (.34, .94), .07); lay("lowerleg01.R", (-.42, .90), .05); lay("upperleg01.L", (.86, .50), .10); lay("lowerleg01.L", (-.46, .89), .06)
+        for s, d in (("L", (-.25, .95, -.18)), ("R", (-.10, .97, -.12))):
+            g.aim(f"foot.{s}", d); g.aim(f"toe1-1.{s}", d)
+        if not mu:
+            lay("upperarm01.R", (-.42, -.90), .05); lay("lowerarm01.R", (.52, -.85), .035); lay("wrist.R", (.25, -.97), .025); lay("upperarm01.L", (.80, -.60), .10); lay("lowerarm01.L", (-.15, -.99), .035); lay("wrist.L", (-.35, -.94), .025); g.curl("R", -.10, 0); g.curl("L", .10, 0)
+    g.clear(); buckle(1.0); KN = {b: M.copy() for b, M in g.basis.items()}; g.clear(); heap(); HP = {b: M.copy() for b, M in g.basis.items()}; kR, hR = KN["root"].to_quaternion(), HP["root"].to_quaternion(); kL, hL = KN["root"].translation.copy(), HP["root"].translation.copy()
+
+    def late(b):             # the trunk leads; whatever is far from it arrives after it
+        return .07 if b.startswith(("lowerarm", "upperarm")) else .10 if b.startswith(("wrist", "finger", "metacarpal")) else .035 if b.startswith(("neck", "head")) else .05 if b.startswith(("lowerleg", "foot", "toe")) else 0.0
+
+    def death(t):
+        # The knees go, he stays on them for a breath, tips over his right shoulder and lies as he fell.
+        fall = lambda x: x * x * (1.6 - .6 * x) if x < 1 else 1.0
+        a = fall(max(0, t) / .24); settle = ring(t, .24, 2.6, 6, 2.0); b = lambda d=0.0: min(1.0, fall(max(0, (t - .37 - d) / .27))); bump = ring(t, .63, 2.6, 7, 2.0)
+        buckle(min(1, a), settle); g.move(0, 0, -low() * E_((a - .4) / .6))
+        if t <= .37:
+            return
+        now = {n: M.copy() for n, M in g.basis.items()}; u = b(); g.clear()
+        for n in g.names:
+            k = b(late(n)); p = now[n]; q = HP[n]; g.basis[n] = Matrix.Translation(p.translation.lerp(q.translation, k)) @ p.to_quaternion().slerp(q.to_quaternion(), k).to_matrix().to_4x4()
+        g._m = {}; g.r("spine01", x=2.5 * bump); g.r("head", x=-5 * bump, z=4 * bump); g.move(0, 0, -low())             # something always carries him
+        for s in () if mu else "LR":                 # hands and elbows stop at the ground
+            for n, h in ((f"upperarm01.{s}", .05), (f"lowerarm01.{s}", .035), (f"wrist.{s}", .02)):
+                if g.tail(n).z < h * big:
+                    d = g.tail(n) - g.head(n); lay(n, (d.x + 1e-4, d.y), h)
+    c.clip("Death", 60, death, False)
 
     def wail(t):
         sh = lambda d=0.0: S_(t, 11, d) * (.6 + .4 * S_(t, 2)); br = lambda d=0.0: .5 + .5 * S_(t, 1, d)
@@ -457,7 +495,7 @@ def kneel_clips(arm):
     return c
 
 
-CLOTH = {"Thobe": 10, "Dress": 14, "Farwa": 8, "Abaya": 40, "Bisht": 12, "Shemagh": 6}
+CLOTH = {"Thobe": 10, "Dress": 14, "Farwa": 8, "Abaya": 60, "Bisht": 14, "Shemagh": 12}
 
 
 def soften(names=CLOTH):
@@ -476,10 +514,33 @@ def soften(names=CLOTH):
         for _ in range(names[o.name.split("_")[-1]]):
             N = np.zeros_like(A); np.add.at(N, e[:, 0], A[e[:, 1]]); np.add.at(N, e[:, 1], A[e[:, 0]]); A = np.where(deg > 0, 0.5 * A + 0.5 * N / np.maximum(deg, 1), A)
         k = np.sort(A, axis=1)[:, -4][:, None]; A = np.where(A >= k, A, 0); A /= A.sum(1, keepdims=True); W = A[at]      # Unity keeps four bones a vertex
+        W = ride(np.stack([co.reshape(-1, 3)[:, 0], co.reshape(-1, 3)[:, 1], co.reshape(-1, 3)[:, 2]], 1), at, e, W)
         for g in o.vertex_groups:
             g.remove(range(n)); c = W[:, g.index]
             for i in np.nonzero(c > 1e-3)[0]:
                 g.add([int(i)], float(c[i]), "REPLACE")
+
+
+def ride(co, at, e, W, small=40):
+    """Loose bits (the fringe of a shemagh) move exactly like the cloth they hang from."""
+    import numpy as np
+    from mathutils.kdtree import KDTree
+    lab = np.arange(at.max() + 1)
+    while len(e):
+        m = np.minimum(lab[e[:, 0]], lab[e[:, 1]]); new = lab.copy(); np.minimum.at(new, e[:, 0], m); np.minimum.at(new, e[:, 1], m); new = new[new]
+        if (new == lab).all():
+            break
+        lab = new
+    c = lab[at]; size = np.bincount(c, minlength=len(lab)); loose = size[c] <= small
+    if not loose.any() or loose.all():
+        return W
+    big = np.nonzero(~loose)[0]; t = KDTree(len(big))
+    for k, i in enumerate(big):
+        t.insert(co[i], k)
+    t.balance(); W = W.copy()
+    for l in np.unique(c[loose]):
+        idx = np.nonzero(c == l)[0]; d = [(t.find(co[i]), i) for i in idx]; W[idx] = W[big[min(d, key=lambda q: q[0][2])[0][1]]]
+    return W
 
 
 def make(arm, name):
@@ -490,7 +551,10 @@ def make(arm, name):
 
 
 def export(path):
+    import bmesh
     for o in bpy.data.objects:
+        if o.type == "MESH":          # Unity drops a four-sided face that a decimation has folded over itself
+            bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.to_mesh(o.data); bm.free()
         for m in o.modifiers:
             m.show_viewport = True
     bpy.context.scene.render.fps = FPS; bpy.ops.object.select_all(action="DESELECT")

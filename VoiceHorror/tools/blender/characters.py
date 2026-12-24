@@ -1,9 +1,9 @@
-"""The cast of "الدحل" (AD-DAHL). Run:  python characters.py <name> <outdir> [--draft]"""
+"""The cast of "الدحل" (AD-DAHL). Run:  python characters.py <name> <outdir>     names: see BUILD at the end"""
 import os
 import bpy, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import human as H, garments as C, mats as M, scene as S
+import human as H, garments as C, mats as M, scene as S, wardrobe as W
 from mathutils import Vector, Matrix, Euler
 
 
@@ -192,22 +192,9 @@ def head_shape(arm, body):
     return co[w]
 
 
-def put_shemagh(arm, body, colliders, mat, agal_mat, frames=40, size=1.55, tilt=0.0, fwd=0.0, agal_on=True, slip=0.0, res=0.016):
-    head = head_shape(arm, body)
-    top = head[:, 2].max(); cy = (head[head[:, 2] > top - 0.10][:, 1].min() + head[head[:, 2] > top - 0.10][:, 1].max()) / 2
-    cx = head[head[:, 2] > top - 0.05][:, 0].mean()
-    front = head[head[:, 2] > top - 0.09][:, 1].min()
-    sh = C.shemagh(size, res)
-    sh.data.transform(Matrix.Translation((cx, front - 0.035 + fwd, top + 0.012)) @ Matrix.Rotation(tilt, 4, "X"))
-    # Hold the crown while the rest falls.
-    C.pin_group(sh, lambda p: 1.0 if (Vector((p.x - cx, p.y - cy)).length < 0.045) else 0)
-    C.drape(sh, colliders, frames, mass=0.2, bend=0.6, tension=14, pin="pin", quality=6, thick=0.005, damping=1.5)
-    sh.data.materials.append(mat)
-    ag = None
-    if agal_on:
-        band = head[(head[:, 2] < top - 0.045) & (head[:, 2] > top - 0.075)]
-        rx, ry = (band[:, 0].max() - band[:, 0].min()) / 2 + 0.011, (band[:, 1].max() - band[:, 1].min()) / 2 + 0.013
-        ag = C.agal((cx, (band[:, 1].max() + band[:, 1].min()) / 2, top - 0.055 - slip), rx, ry, math.radians(-9))
+def put_shemagh(arm, body, colliders, mat, agal_mat, agal_on=True, slip=0.0, **k):
+    sh, ag = W.head_cloth(arm, body, colliders, agal=agal_on, slip=slip, **k); sh.data.materials.append(mat)
+    if ag:
         ag.data.materials.append(agal_mat)
     return sh, ag
 
@@ -260,8 +247,8 @@ def make_radeed(kneel=True, seed=1, frames=60):
     arm, p, fl = person("Radeed", h, skin, eyes=None, tongue=False)
     dark_sockets(h, arm, fl)
     mouth_threads(p["body"], arm, h, fl, mat=skin)
-    th = C.thobe(p["body"], arm)
-    th.data.materials.append(M.fabric("ThobeOld", (0.62, 0.56, 0.45), dirty=0.95, hem=0.5, blood=0.0))
+    th = C.thobe(p["body"], arm, collar=True, voxel_size=0.014, pleats=0.010 if kneel else 0.030)
+    th.data.materials.append(M.fabric("ThobeOld", (0.62, 0.56, 0.45), dirty=0.95, hem=0.5, blood=0.0, tailor="thobe"))
     clear(arm); key(arm, 1)
     pose_kneel(arm, p["body"], seed) if kneel else pose_stand(arm, p["body"])
     key(arm, 32)
@@ -269,8 +256,8 @@ def make_radeed(kneel=True, seed=1, frames=60):
     # The collar follows the body while the rest is simulated through the motion.
     C.transfer_weights_collar(p["body"], th, pin, arm)
     ground = floor_plane()
-    C.drape(th, [p["body"], ground], frames, mass=0.3, bend=0.08, tension=10, pin=pin, quality=7, thick=0.005)
-    sh, ag = put_shemagh(arm, p["body"], [p["body"], th], SHEMAGH(), AGAL(), slip=0.004)
+    C.drape(th, [p["body"], ground], frames, mass=0.3, bend=0.08, tension=10, pin=pin, quality=7, thick=0.005); W.iron(th, arm, 6 if kneel else 2, 6)
+    sh, ag = put_shemagh(arm, p["body"], [p["body"], th], SHEMAGH(), AGAL(), slip=0.012, seed=seed, res=0.022 if kneel else 0.016, tassel=0.028 if kneel else 0.024)
     ground.hide_render = True
     return arm, p
 
@@ -280,7 +267,7 @@ _m = {}
 
 def SHEMAGH():
     if "s" not in _m or not _valid(_m["s"]):
-        _m["s"] = M.fabric("Shemagh", (1, 1, 1), dirty=0.75, hem=-5, image=M.shemagh_image(), uvscale=9.0)
+        _m["s"] = M.fabric("Shemagh", (1, 1, 1), dirty=0.55, hem=-5, image=M.shemagh_image())
     return _m["s"]
 
 
@@ -348,6 +335,7 @@ def tatter(ob, z0, depth, seed=0, freq=9.0):
             dead.append(f)
     bmesh.ops.delete(bm, geom=dead, context="FACES")
     bm.to_mesh(ob.data); bm.free(); C.largest_island(ob)
+    C.smooth_rim(ob, lambda c: c.z < z0 + depth * 1.7)
 
 
 def strand_image(color=(0.012, 0.010, 0.010), size=256, seed=2, density=46, tip=0.35):
@@ -469,8 +457,8 @@ def siluwa_human():
 
 def siluwa_hair(arm, body):
     top = max(v.co.z for v in body.data.vertices)
-    return hair_cards(arm, body, hair_material((0.006, 0.005, 0.006), 0.38, density=20, tip=0.7), n=800, length=1.0, width=0.02, seg=20, lift=0.010, jitter=0.55,
-                      where=lambda c, n, hc: c.z > top - 0.055 and c.y < hc.y + 0.10, steps=34, part=0.013, curl_amp=0.03)
+    return hair_cards(arm, body, hair_material((0.006, 0.005, 0.006), 0.38, density=20, tip=0.7), n=460, length=1.0, width=0.02, seg=20, lift=0.010, jitter=0.55,
+                      where=lambda c, n, hc: c.z > top - 0.085 and c.y < hc.y - 0.035, steps=34, part=0.024, curl_amp=0.03)
 
 
 def make_siluwa(frames=70):
@@ -486,14 +474,9 @@ def make_siluwa(frames=70):
     ground = floor_plane()
     C.drape(dress, [p["body"], ground], frames, mass=0.3, bend=0.06, pin=pin, thick=0.005)
     tatter(dress, 0.02, 0.55, 3)
-    hd = head_shape(arm, p["body"]); top = hd[:, 2].max(); cx, cy = hd[hd[:, 2] > top - 0.06][:, 0].mean(), hd[hd[:, 2] > top - 0.06][:, 1].mean()
     # The black abaya worn from the crown of the head, the old way.
-    ab = C.cloth_disc(1.55, 2.15, 0.036, "Abaya", half_front=-0.075)
-    ab.data.transform(Matrix.Translation((cx, cy, top + 0.015)))
-    C.pin_group(ab, lambda c: 1 if (Vector((c.x - cx, c.y - cy)).length < 0.07) else 0)
-    C.drape(ab, [p["body"], dress, ground], 60, mass=0.25, bend=0.25, tension=10, pin="pin", thick=0.008, quality=6)
-    ab.data.materials.append(M.fabric("AbayaBlack", (0.010, 0.009, 0.011), dirt=(0.05, 0.036, 0.026), dirty=0.5, hem=0.05, rough=0.62))
-    tatter(ab, 0.02, 0.5, 8)
+    ab = W.cloak(arm, p["body"], [p["body"], dress, ground], radius=1.85)
+    ab.data.materials.append(M.fabric("AbayaBlack", (0.010, 0.0095, 0.011), dirt=(0.05, 0.036, 0.026), dirty=0.4, hem=0.05, rough=0.93, sheen=0.12))
     siluwa_hair(arm, p["body"])
     ground.hide_render = True
     return arm, p
@@ -518,22 +501,19 @@ def make_munadi(frames=65):
     skin = M.dead_skin(H.img("skin_old_caucasian_male_bare.jpg"), pallor=0.95, clay=0.16, tint=(0.40, 0.33, 0.27))
     arm, p, fl = person("Munadi", h, skin, eyes=M.flat("DeadEye", (0.5, 0.48, 0.42), 0.1), tongue=False)
     mouth_threads(p["body"], arm, h, fl, n=4, mat=skin)
-    th = C.thobe(p["body"], arm); th.data.materials.append(M.fabric("ThobeGrey", (0.42, 0.38, 0.31), dirty=0.9, hem=0.6, blood=0.7))
+    th = C.thobe(p["body"], arm, collar=True, voxel_size=0.014); th.data.materials.append(M.fabric("ThobeGrey", (0.42, 0.38, 0.31), dirty=0.9, hem=0.6, blood=0.7, tailor="thobe"))
     clear(arm); key(arm, 1); pose_munadi(arm); drop_to_floor(arm, p["body"]); key(arm, 34)
     pin = C.pin_group(th, collar(arm)).name; C.transfer_weights_collar(p["body"], th, pin, arm)
     ground = floor_plane()
     C.drape(th, [p["body"], ground], frames, mass=0.3, bend=0.08, pin=pin, thick=0.005)
-    tatter(th, 0.10, 0.25, 5)
-    # A camel-hair bisht hanging from the shoulders.
-    sh = arm.pose.bones["spine01"].tail
-    b = C.cloth_disc(0.95, 1.55, 0.032, "Bisht", half_front=-0.02)
-    b.data.transform(Matrix.Translation((0, sh.y + 0.03, sh.z + 0.10)))
-    C.pin_group(b, lambda c: 1 if (abs(c.x) < 0.17 and c.y < sh.y + 0.10) else 0)
-    C.bisect(b, (0, sh.y + 0.03, 0), (0, -1, 0))
-    C.drape(b, [p["body"], th, ground], 55, mass=0.3, bend=0.3, pin="pin", thick=0.008, quality=6)
-    b.data.materials.append(M.fabric("Bisht", (0.10, 0.055, 0.028), dirty=0.6, hem=0.4, rough=0.8)); tatter(b, 0.05, 0.35, 9)
+    W.iron(th, arm, 2, 14); tatter(th, 0.10, 0.25, 5)
+    # A camel-hair bisht with worn gold thread down its open front, the sleeves fallen from the raised arms.
+    b = C.thobe(p["body"], arm, hem=0.12, offset=0.045, hem_r=(0.40, 0.31), cuff=0.13, open_front=0.12, name="Bisht", voxel_size=0.018)
+    pin2 = C.pin_group(b, collar(arm)).name; C.transfer_weights_collar(p["body"], b, pin2, arm); bpy.context.scene.frame_set(1)
+    C.drape(b, [p["body"]], frames, mass=0.3, bend=0.25, pin=pin2, thick=0.022); W.iron(b, arm, 3, 18); W.clear_of(b, th, 0.010)
+    b.data.materials.append(M.fabric("Bisht", (0.10, 0.055, 0.028), dirty=0.5, hem=0.4, rough=0.85, trim=((0.36, 0.22, 0.07), 0.030))); tatter(b, 0.12, 0.30, 9)
     g = M.fabric("GhutraWhite", (0.55, 0.51, 0.43), dirty=0.8, hem=-5)
-    put_shemagh(arm, p["body"], [p["body"], th, b], g, AGAL(), agal_on=False, tilt=0.0, frames=45)
+    put_shemagh(arm, p["body"], [p["body"], th, b], g, AGAL(), agal_on=False, tassel=0)
     ground.hide_render = True
     return arm, p
 
@@ -566,7 +546,7 @@ def make_jarallah(frames=65):
         "expr/eyebrows-left-inner-up": 0.7, "expr/eyebrows-right-inner-up": 0.7, "expr/mouth-compression": 0.4, "head/head-fat-decr": 0.4})
     skin = M.living_skin(H.img("skin_old_caucasian_male.jpg"), 0.75)
     arm, p, fl = person("Jarallah", h, skin, brows="eyebrow012", brow_color=(0.55, 0.52, 0.48))
-    th = C.thobe(p["body"], arm); th.data.materials.append(M.fabric("ThobeGrey2", (0.36, 0.34, 0.31), dirty=0.45, hem=0.35))
+    th = C.thobe(p["body"], arm, collar=True, voxel_size=0.014); th.data.materials.append(M.fabric("ThobeGrey2", (0.36, 0.34, 0.31), dirty=0.45, hem=0.35, tailor="thobe"))
     clear(arm); key(arm, 1); pose_jarallah(arm); drop_to_floor(arm, p["body"]); key(arm, 34)
     pin = C.pin_group(th, collar(arm)).name; C.transfer_weights_collar(p["body"], th, pin, arm)
     ground = floor_plane()
@@ -577,12 +557,13 @@ def make_jarallah(frames=65):
     C.drape(th, [p["body"], ground], frames, mass=0.3, bend=0.08, pin=pin, thick=0.005)
     sc.frame_set(1)
     # Simulate the coat against a snapshot of the clothed body.
-    C.drape(fw, [p["body"]], frames, mass=0.6, bend=3.0, tension=18, pin=pin2, thick=0.03)
-    m = fw.modifiers.new("Sol", "SOLIDIFY"); m.thickness = 0.012; m.offset = 1; m.material_offset = 1; C.apply_mods(fw)
+    C.drape(fw, [p["body"]], frames, mass=0.6, bend=3.0, tension=18, pin=pin2, thick=0.03); W.iron(th, arm, 2, 6); W.iron(fw, arm, 2, 6); W.clear_of(fw, th, 0.027, 4)
+    # The head cloth falls on the outer face, before the lining is added behind it.
+    sh, ag = put_shemagh(arm, p["body"], [p["body"], fw], SHEMAGH(), AGAL(), seed=3)
+    m = fw.modifiers.new("Sol", "SOLIDIFY"); m.thickness = 0.012; m.offset = -1; m.material_offset = 1; C.apply_mods(fw)
     fw.data.materials.clear()
     fw.data.materials.append(M.fabric("FarwaOuter", (0.050, 0.028, 0.017), dirt=(0.13, 0.10, 0.07), dirty=0.4, hem=0.45, rough=0.95, sheen=0.3))
     fw.data.materials.append(M.fabric("FarwaLining", (0.60, 0.53, 0.42), dirty=0.35, hem=0.1, rough=1.0))
-    sh, ag = put_shemagh(arm, p["body"], [p["body"], fw], SHEMAGH(), AGAL())
     P = lambda k: Vector(H.to_blender(h.joint(k))) - Vector((0, 0, fl))
     jarallah_beard(arm, p["body"], *sorted((P("oris03.L____tail"), P("oris07.L____tail")), key=lambda v: -v.z))
     sign(arm, ["ارجع"])
@@ -603,3 +584,8 @@ def sign(arm, text=None):
 
 
 BUILD = {"radeed_kneel": lambda: make_radeed(True), "radeed_stand": lambda: make_radeed(False), "siluwa": make_siluwa, "munadi": make_munadi, "jarallah": make_jarallah}
+
+
+if __name__ == "__main__":
+    which, out = sys.argv[1:3]; bpy.ops.wm.read_factory_settings(use_empty=True); BUILD[which](); os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, which + ".blend"), compress=True); print("built", which)

@@ -1,5 +1,5 @@
 """Procedural PBR materials (Cycles) that are later baked to textures for Unity."""
-import bpy, os
+import bpy, math, os
 import numpy as np
 
 
@@ -100,19 +100,21 @@ def np_image(name, a, srgb=True):
     return im
 
 
-def shemagh_image(size=512, red=(0.50, 0.03, 0.035), white=(0.80, 0.77, 0.70)):
-    """The classic red-and-white shemagh weave: interlocking hooked blocks."""
-    cell = 16
-    k = np.array([[int(c) for c in r] for r in (
-        "1111111100000000", "1111111100000000", "1111111100000000", "1111111100000000",
-        "1111000011110000", "1111000011110000", "1111000011110000", "1111000011110000",
-        "0000000011111111", "0000000011111111", "0000000011111111", "0000000011111111",
-        "1111000011110000", "1111000011110000", "1111000011110000", "1111000011110000")])
-    t = np.kron(np.tile(k, (4, 4)), np.ones((size // (cell * 4),) * 2))
-    y, x = np.mgrid[0:size, 0:size]
-    weave = 0.88 + 0.12 * ((x // 2 + y // 2) % 2)
-    a = t[..., None] * np.array(red) + (1 - t[..., None]) * np.array(white)
-    return np_image("shemagh", np.power(a, 1 / 2.2) * weave[..., None])
+def shemagh_image(size=2048, side=1.30, red=(0.36, 0.012, 0.018), white=(0.80, 0.78, 0.73), cell=0.0125):
+    """One whole shemagh, edge to edge: small hooked checks, a woven border, plain selvage. The unused half carries thread for the fringe."""
+    k = np.array([[int(c) for c in r] for r in ("11111100", "11111110", "11101111", "11000111", "10011111", "00111111", "11111011", "11110001")], np.float32)
+    ss = 2; N = size * ss; y, x = (np.mgrid[0:N, 0:N].astype(np.float32) + 0.5) / N * side      # metres from two of the edges
+    def tile(c):
+        return k[((y / c) % 1 * 8).astype(int), ((x / c) % 1 * 8).astype(int)]
+    t = tile(cell); d = np.minimum(np.minimum(x, side - x), np.minimum(y, side - y)); along = np.where(np.minimum(x, side - x) < np.minimum(y, side - y), y, x)
+    band = (d > 0.030) & (d < 0.082); u = (along / 0.052) % 1; v = (d - 0.030) / 0.052; r = np.abs(u - 0.5) + np.abs(v - 0.5)
+    motif = ((r < 0.13) | ((r > 0.24) & (r < 0.36)) | (r > 0.47) & (r < 0.60) & (np.sin(along / 0.052 * 6.2832 * 6) > -0.2) | (r > 0.78)).astype(np.float32)
+    t = np.where(band, motif, t); t = np.where(((d > 0.016) & (d < 0.022)) | ((d > 0.0255) & (d < 0.0285)) | ((d > 0.0835) & (d < 0.0875)), 1, t); t = np.where((d <= 0.016) | ((d >= 0.022) & (d <= 0.0255)), 0, t)
+    yarn = 0.90 + 0.10 * np.sin(x / side * N * math.pi / 3) * np.sin(y / side * N * math.pi / 3)
+    t = t.reshape(size, ss, size, ss).mean((1, 3)); yarn = yarn.reshape(size, ss, size, ss).mean((1, 3))
+    a = t[..., None] * np.array(red) + (1 - t[..., None]) * np.array(white); a = np.power(a, 1 / 2.2) * yarn[..., None]
+    a[: size // 4, : size // 4] = np.power(np.array(white), 1 / 2.2) * 0.96
+    return np_image("shemagh", a[::-1])       # rows run upward in UV space
 
 
 # ---------------------------------------------------------------- characters
@@ -159,9 +161,10 @@ def living_skin(tex, tan=0.35):
     return m
 
 
-def fabric(name, color, dirt=(0.16, 0.115, 0.075), dirty=0.5, hem=0.45, weave=900.0, image=None, uvscale=1.0, rough=0.9, blood=0.0, sheen=0.0):
+def fabric(name, color, dirt=(0.16, 0.115, 0.075), dirty=0.5, hem=0.45, weave=900.0, image=None, uvscale=1.0, rough=0.9, blood=0.0, sheen=0.0, tailor=None, trim=None):
+    """tailor="thobe" draws the placket, buttons, pocket and seams; trim=(colour, width) embroiders the front edges of a cloak."""
     g = G(name); v = g.coord()
-    c = color
+    c = color; raised = None
     if image is not None:
         uv = g.n("Mapping", i_Vector=g.n("TexCoord").outputs["UV"], i_Scale=(uvscale,) * 3).outputs[0]
         c = g.image(image, uv)
@@ -173,10 +176,28 @@ def fabric(name, color, dirt=(0.16, 0.115, 0.075), dirty=0.5, hem=0.45, weave=90
     if blood:
         b = g.ramp(g.noise(v, 5.0, 8, 0.7, 1.2), (0.60, 0.0), (0.66, 1.0))
         c = g.mix(g.math("MULTIPLY", b, blood), c, (0.045, 0.006, 0.004))
+    if tailor or trim:
+        cut = lambda k: g.n("SeparateXYZ", i_0=g.n("UVMap", uv_map="Cut" + k).outputs[0]).outputs
+        A, B, D = cut("A"), cut("B"), cut("C"); mul = lambda a, b: g.math("MULTIPLY", a, b); inv = lambda a: g.math("SUBTRACT", 1.0, a)
+        below = lambda q, e, s=0.0012: g.math("DIVIDE", g.math("SUBTRACT", e, q), s, True)          # 1 where q < e
+        line = lambda q, at, wd: below(g.math("ABSOLUTE", g.math("SUBTRACT", q, at)), wd, wd * 0.6); front = below(inv(B[0]), 0.5, 0.2); ax = g.math("ABSOLUTE", A[0]); top = lambda a, b: g.math("MAXIMUM", a, b)
+    if tailor:
+        long = mul(front, mul(below(A[1], 0.37), inv(below(A[1], -0.02)))); panel = mul(long, below(ax, 0.021)); seam = top(mul(long, top(line(ax, 0.0215, 0.0012), line(A[0], 0.0175, 0.0008))), mul(mul(front, below(ax, 0.0215)), line(A[1], 0.37, 0.0014)))
+        px, py = g.math("ABSOLUTE", g.math("SUBTRACT", A[0], 0.105)), g.math("ABSOLUTE", g.math("SUBTRACT", A[1], 0.225)); box = mul(front, mul(below(px, 0.052), below(py, 0.062)))
+        pocket = mul(box, top(top(line(px, 0.050, 0.0012), line(py, 0.060, 0.0012)), line(A[1], 0.182, 0.0010)))
+        seams = top(top(seam, pocket), top(line(D[0], 0.028, 0.0014), line(B[1], 0.055, 0.0014)))
+        by = g.math("SUBTRACT", g.math("PINGPONG", g.math("ADD", A[1], 0.012), 0.0375), 0.0); r = g.math("SQRT", g.math("ADD", mul(A[0], A[0]), mul(by, by))); button = mul(long, mul(below(r, 0.0062, 0.0008), inv(below(r, 0.0012, 0.0006))))
+        c = g.mix(mul(seams, 0.55), c, g.mix(1.0, c, (0.34, 0.28, 0.20), "MULTIPLY")); c = g.mix(mul(line(r, 0.0074, 0.0014), mul(long, 0.6)), c, (0.05, 0.035, 0.025)); c = g.mix(button, c, (0.62, 0.58, 0.48))
+        raised = g.math("ADD", g.math("SUBTRACT", mul(top(panel, box), 0.35), mul(seams, 0.45)), mul(button, 0.9))
+    if trim:
+        zari = mul(front, below(D[1], trim[1])); zig = g.math("PINGPONG", g.math("ADD", mul(A[1], 1.0), mul(D[1], 1.0)), 0.006); gold = mul(zari, g.ramp(g.math("DIVIDE", zig, 0.006), (0.25, 0.45), (0.55, 1.0)))
+        c = g.mix(mul(gold, g.ramp(g.noise(v, 9, 6, 0.7), (0.34, 0.25), (0.55, 1.0))), c, trim[0]); raised = mul(gold, 0.7)
     w = g.n("TexWave", wave_type="BANDS", bands_direction="X", i_Vector=v, i_Scale=weave / 20).outputs[1]
     w2 = g.n("TexWave", wave_type="BANDS", bands_direction="Z", i_Vector=v, i_Scale=weave / 20).outputs[1]
     n = g.bump(g.math("ADD", w, w2), 0.18, 0.0012)
     n = g.bump(g.noise(v, 16, 6, 0.6), 0.35, 0.012, n)
+    if raised is not None:
+        n = g.bump(raised, 0.8, 0.003, n)
     m = g.out(Base_Color=c, Roughness=rough, Normal=n)
     if sheen:
         g.b.inputs["Sheen Weight"].default_value = sheen
