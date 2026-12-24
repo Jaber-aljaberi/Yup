@@ -10,7 +10,7 @@ namespace VoiceHorror.Audio
     {
         const int Rate = NightAudio.Rate;
         const float Tau = Mathf.PI * 2f;
-        static AudioClip _thump, _hurt, _cloth, _latch, _paper, _splash, _chime, _drum, _tick, _exhale, _ash, _blow, _ready, _match;
+        static AudioClip _thump, _hurt, _cloth, _latch, _paper, _splash, _chime, _drum, _tick, _exhale, _ash, _blow, _ready, _match, _engine;
 
         delegate float Shape(float t, float noise);
 
@@ -22,6 +22,29 @@ namespace VoiceHorror.Audio
         }
 
         static float Decay(float t, float perSec) => t < 0f ? 0f : Mathf.Exp(-t * perSec);
+
+        /// <summary>A small four-cylinder engine at a steady pace, heard from inside, and the road under it. Loops.</summary>
+        public static AudioClip Engine
+        {
+            get
+            {
+                if (_engine) return _engine;
+                const float total = 6f, join = 0.6f;
+                var d = NightAudio.Buffer(total + join);
+                uint seed = 0x3E61u;
+                float phase = 0f, low = 0f, road = 0f;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)Rate, n = NightAudio.Noise(ref seed);
+                    low += (n - low) * 0.0006f;
+                    road += (n - road) * 0.035f;
+                    phase += Tau * (74f + 2.2f * Mathf.Sin(t * 1.7f) + low * 60f) / Rate;
+                    float beat = Mathf.Sin(phase) + 0.55f * Mathf.Sin(phase * 0.5f + 0.4f) + 0.34f * Mathf.Sin(phase * 1.5f) + 0.28f * Mathf.Sin(phase * 2f + 1f) + 0.12f * Mathf.Sin(phase * 3f);
+                    d[i] = beat * (0.30f + 0.05f * Mathf.Sin(phase * 0.25f)) + road * 1.5f;
+                }
+                return _engine = NightAudio.Finish("engine", d, 0.7f, join);
+            }
+        }
 
         /// <summary>Something heavy meets the ground.</summary>
         public static AudioClip Thump

@@ -58,6 +58,7 @@ namespace VoiceHorror.UI
 
         void OnGUI()
         {
+            if (Opening.Playing) return;
             GUI.depth = 20;
             Ui.Begin();
             var meter = VoiceLevelMeter.Instance;

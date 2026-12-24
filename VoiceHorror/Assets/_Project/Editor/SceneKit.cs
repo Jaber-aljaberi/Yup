@@ -206,7 +206,7 @@ namespace VoiceHorror.EditorTools
         }
 
         /// <summary>The film look is a Built-in pipeline effect; under URP the camera stays as it is.</summary>
-        static void Film(Camera cam)
+        internal static void Film(Camera cam)
         {
             if (GraphicsSettings.currentRenderPipeline != null) return;
             cam.gameObject.AddComponent<FilmLook>().shader = Shader.Find("Hidden/VoiceHorror/Film Look");

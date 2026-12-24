@@ -1,0 +1,320 @@
+{
+ "materials": [
+  {
+   "name": "Cab_DashVinyl",
+   "source": "DashVinyl",
+   "albedo": "Cab_DashVinyl_A.jpg",
+   "normal": "Cab_DashVinyl_N.jpg",
+   "smooth": "Cab_DashVinyl_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_CabBlack",
+   "source": "CabBlack",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.012000000104308128,
+    0.012000000104308128,
+    0.013000000268220901
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6200000047683716,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_CabDark",
+   "source": "CabDark",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.0020000000949949026,
+    0.0020000000949949026,
+    0.0020000000949949026
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.10000002384185791,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_GaugeGlow",
+   "source": "GaugeGlow",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.019999999552965164,
+    0.05000000074505806,
+    0.03999999910593033
+   ],
+   "emission": [
+    0.010000000298023226,
+    0.041999999314546566,
+    0.03000000163912775
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_CabChrome",
+   "source": "CabChrome",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.550000011920929,
+    0.5400000214576721,
+    0.5199999809265137
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 1.0,
+   "smoothness": 0.760000005364418,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_TickGlow",
+   "source": "TickGlow",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.4000000059604645,
+    0.5,
+    0.4000000059604645
+   ],
+   "emission": [
+    0.550000011920929,
+    1.0450000095367429,
+    0.7700000035762784
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_NeedleGlow",
+   "source": "NeedleGlow",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.5,
+    0.10000000149011612,
+    0.019999999552965164
+   ],
+   "emission": [
+    1.600000023841858,
+    0.4000000059604645,
+    0.08000000238418581
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_DoorVinyl",
+   "source": "DoorVinyl",
+   "albedo": "Cab_DoorVinyl_A.jpg",
+   "normal": "Cab_DoorVinyl_N.jpg",
+   "smooth": "Cab_DoorVinyl_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_CabPaint",
+   "source": "CabPaint",
+   "albedo": "Cab_CabPaint_A.jpg",
+   "normal": "Cab_CabPaint_N.jpg",
+   "smooth": "Cab_CabPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_DialGlow",
+   "source": "DialGlow",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.30000001192092896,
+    0.1599999964237213,
+    0.05000000074505806
+   ],
+   "emission": [
+    1.2999999523162842,
+    0.6499999761581421,
+    0.18199999409914014
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_TapeLabel",
+   "source": "TapeLabel",
+   "albedo": "Cab_TapeLabel_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_TapeShell",
+   "source": "TapeShell",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.019999999552965164,
+    0.01899999938905239,
+    0.017999999225139618
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6699999868869781,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_TapePaper",
+   "source": "TapePaper",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.5199999809265137,
+    0.44999998807907104,
+    0.3100000023841858
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1499999761581421,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_Bead",
+   "source": "Bead",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.25999999046325684,
+    0.054999999701976776,
+    0.012000000104308128
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.7800000011920929,
+   "opacity": 1.0
+  },
+  {
+   "name": "Cab_Tassel",
+   "source": "Tassel",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.10000000149011612,
+    0.00800000037997961,
+    0.00800000037997961
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.10000002384185791,
+   "opacity": 1.0
+  }
+ ],
+ "lights": []
+}

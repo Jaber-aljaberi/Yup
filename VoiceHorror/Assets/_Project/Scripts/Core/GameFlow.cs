@@ -24,19 +24,24 @@ namespace VoiceHorror.Core
     }
 
     /// <summary>
-    /// Scene controller: privacy notice → microphone → calibration → intro → weapon recording → play,
+    /// Scene controller: privacy notice → microphone → calibration → opening → weapon recording → play,
     /// then death / victory. Each test scene uses the same flow with a different <see cref="mode"/>.
+    /// In the story the first word is recorded only after Jar Allah's warning, so that nothing stands between the opening and the station.
     /// </summary>
     [DefaultExecutionOrder(-50)] // restores the night before anything else asks what has happened
     public sealed class GameFlow : MonoBehaviour
     {
         public SceneMode mode = SceneMode.VerticalSlice;
-        public string introKey = "";
         public string startObjectiveKey = "";
         public string startRadioKey = "";
+        [Tooltip("Said instead of startRadioKey when the opening has just been watched.")]
+        public string afterOpeningKey = "";
+        public Opening opening;
         public bool requireRecording = true;
 
         public static bool RestartFromCheckpoint;
+        /// <summary>Set when a night is begun again from inside it: the opening is not shown twice.</summary>
+        public static bool SkipOpening;
         static readonly HashSet<string> SessionUnlocked = new HashSet<string>();
 
         /// <summary>Loads the saved night (title screen: "continue").</summary>
@@ -77,7 +82,7 @@ namespace VoiceHorror.Core
         PauseMenuView _pause;
         WeaponController _weapons;
         PlayerHealth _health;
-        bool _ended, _restoring;
+        bool _ended, _restoring, _wordDue;
         Gameplay.Feel.SamriRow _row;
 
         void Awake()
@@ -199,14 +204,21 @@ namespace VoiceHorror.Core
                 while (!done) yield return null;
             }
 
-            if (!fromCheckpoint && !string.IsNullOrEmpty(introKey))
+            bool begin = !fromCheckpoint && opening != null && !SkipOpening, watched = false;
+            SkipOpening = false;
+            if (begin)
             {
-                bool done = false;
-                MessageView.Show(Loc.T("game.title"), Loc.T(introKey), Loc.T("btn.continue"), () => done = true, pause: false, subtitle: Loc.T("game.tagline"));
-                while (!done) yield return null;
+                yield return opening.Run();
+                watched = !opening.Skipped;
             }
 
-            if (requireRecording && _weapons != null && _recording != null && !_weapons.AllUnlockedHaveReferences())
+            var keeper = fromCheckpoint || mode != SceneMode.VerticalSlice ? null : FindFirstObjectByType<SignKeeper>();
+            if (keeper != null)
+            {
+                _wordDue = requireRecording && _weapons != null && !_weapons.AllUnlockedHaveReferences();
+                keeper.Warned += () => StartCoroutine(RecordAfterWarning());
+            }
+            else if (requireRecording && _weapons != null && _recording != null && !_weapons.AllUnlockedHaveReferences())
             {
                 bool done = false;
                 var missing = new List<WeaponDefinition>();
@@ -218,11 +230,31 @@ namespace VoiceHorror.Core
             GameState.Block(this, false);
             GameState.Pause(this, false);
             Playing = true;
+            if (begin) StartCoroutine(ScreenFade.To(0f, 2.2f));
             if (!fromCheckpoint)
             {
                 if (!string.IsNullOrEmpty(startObjectiveKey)) Objectives.Set(startObjectiveKey);
-                if (!string.IsNullOrEmpty(startRadioKey)) RadioView.Say(startRadioKey);
+                string first = watched ? afterOpeningKey : startRadioKey;
+                if (!string.IsNullOrEmpty(first)) RadioView.Say(first);
             }
+        }
+
+        /// <summary>He has said what there is to say; now the word that will be needed.</summary>
+        IEnumerator RecordAfterWarning()
+        {
+            yield return null; // the sign is queued this frame and shown the next
+            yield return null;
+            while (RadioView.IsSpeaking || GameState.InputBlocked) yield return null;
+            RecordFirstWord();
+        }
+
+        void RecordFirstWord()
+        {
+            if (!_wordDue || _ended) return;
+            _wordDue = false;
+            var missing = new List<WeaponDefinition>();
+            foreach (var s in _weapons.Slots) if (s.unlocked && !s.HasReference) missing.Add(s.def);
+            OpenRecording(missing, null, false);
         }
 
         IEnumerator Recalibrate()
@@ -250,7 +282,8 @@ namespace VoiceHorror.Core
 
         void OnNeedsRecording(WeaponDefinition def)
         {
-            if (CanRecordHere) OpenRecording(new List<WeaponDefinition> { def }, null, false);
+            if (_wordDue) RecordFirstWord();
+            else if (CanRecordHere) OpenRecording(new List<WeaponDefinition> { def }, null, false);
             else RadioView.Say("rec.need_safe");
         }
 
@@ -264,6 +297,12 @@ namespace VoiceHorror.Core
 
         void Update()
         {
+            // Whoever walks past the old man without a word is asked on the way in.
+            if (_wordDue && Playing && !GameState.InputBlocked && PlayerController.Instance != null)
+            {
+                var zone = ZoneMood.At(PlayerController.Instance.transform.position);
+                if (zone != null && zone.place != ZoneMood.Place.Station) RecordFirstWord();
+            }
             if (ThreatMeter.Instance != null) PeakThreat = Mathf.Max(PeakThreat, ThreatMeter.Instance.threat);
         }
 
@@ -348,6 +387,7 @@ namespace VoiceHorror.Core
         void Reload(bool fromCheckpoint)
         {
             RestartFromCheckpoint = fromCheckpoint;
+            SkipOpening = !fromCheckpoint;
             GameState.Reset();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : SceneManager.GetActiveScene().path);
         }

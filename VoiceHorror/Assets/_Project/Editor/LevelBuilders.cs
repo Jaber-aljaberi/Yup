@@ -696,9 +696,10 @@ namespace VoiceHorror.EditorTools
             guide.palms = nakhl.root;
             guide.fatherHouse = hijra["SAFE_house"];
             var flow = sys.GetComponent<GameFlow>();
-            flow.introKey = "intro.card";
+            flow.opening = OpeningSet.Build(k, station, hijra);
             flow.startObjectiveKey = "obj.ask_keeper";
             flow.startRadioKey = "radio.arrive";
+            flow.afterOpeningKey = "radio.outside";
             var director = sys.AddComponent<CreatureDirector>();
             director.stalkerTemplate = radeedT.gameObject;
             director.hunterTemplate = siluwaT.gameObject;

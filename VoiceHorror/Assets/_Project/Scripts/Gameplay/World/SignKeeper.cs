@@ -11,6 +11,9 @@ namespace VoiceHorror.Gameplay.World
     {
         public string[] lineKeys = { "sign.1", "sign.2", "sign.3" };
         public Transform model;
+        [Tooltip("After this many signs the player knows what he came to say.")]
+        public int warning = 2;
+        public event System.Action Warned;
         int _index;
         float _busy;
         ClipPlayer _clips;
@@ -32,6 +35,7 @@ namespace VoiceHorror.Gameplay.World
             _clips.Play(_index == 0 ? "Refuse" : "Nod", 0.2f, 1f, 0f, true);
             _index++;
             _busy = 2.4f;
+            if (_index == warning) Warned?.Invoke();
         }
 
         void Update()

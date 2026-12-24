@@ -9,7 +9,7 @@ Object name prefixes read by the Unity scene builder:
 import bpy, bmesh, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import garments as C, human as H, scene as S, worlds as W, places, cave
+import garments as C, human as H, scene as S, worlds as W, places, cave, cab
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")

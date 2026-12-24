@@ -37,7 +37,7 @@ namespace VoiceHorror.Audio
             S('i', 5f, 2), S('i', 7f, 2), S('a', 5f, 1), S('a', 3f, 3), S('e', 5f, 2), S('i', 3f, 2), S('i', 1.5f, 1), S('a', 3f, 3), S('i', 1.5f, 3), S('a', 0f, 5),
         };
 
-        static AudioClip _rows, _lullaby, _radioSong, _announcer;
+        static AudioClip _rows, _lullaby, _radioSong, _announcer, _murmur, _fatherCall, _child;
 
         /// <summary>The two rows, very low: men's voices together, the big drum and the palms. Loops.</summary>
         public static AudioClip Rows => _rows ? _rows : _rows = Sing("samri_rows", Saqa, 98f, 0.30f, 5, false, 0.55f, false);
@@ -152,45 +152,61 @@ namespace VoiceHorror.Audio
         /// A man reading the news: the rise and fall of speech and nothing that can be made out, because the
         /// words are in the subtitle. Loops.
         /// </summary>
-        public static AudioClip Announcer
+        public static AudioClip Announcer => _announcer ? _announcer : _announcer = Speech("announcer", 98f, 142f, 0.11f, true);
+
+        /// <summary>A man talking low, close by, with your ear against his back: no words, only the voice. Loops.</summary>
+        public static AudioClip Murmur => _murmur ? _murmur : _murmur = Speech("murmur", 82f, 112f, 0.13f, false);
+
+        static readonly Syllable[] Nayef = { S('a', 0f, 3), S('a', 3f, 5), S('a', 5f, 4), S('e', 3f, 3), S('e', 1.5f, 5) };
+        static readonly Syllable[] Yubah = { S('u', 0f, 1), S('a', 3f, 2), S('a', 4.5f, 3) };
+
+        /// <summary>«يا نايف»: called across open ground, the way herdsmen call, long and falling.</summary>
+        public static AudioClip FatherCall => _fatherCall ? _fatherCall : _fatherCall = Sing("father_call", Nayef, 138f, 0.13f, 1, false, 0f, false);
+        /// <summary>«يبه؟»: a boy of seven, asking.</summary>
+        public static AudioClip Child => _child ? _child : _child = Sing("child", Yubah, 262f, 0.13f, 1, true, 0f, true);
+
+        static AudioClip Speech(string name, float low, float high, float shortest, bool loudspeaker)
         {
-            get
+            const float total = 12f, tail = 0.5f;
+            var d = NightAudio.Buffer(total + tail);
+            uint pick = 0x9E11u, noise = 0x1F35u;
+            var throat = new Throat();
+            const string vowels = "aaaiiueaaio";
+            float t0 = 0f, loud = 0f, len = 0.18f, phrase = 0f, phraseLen = 2.7f, hz = high * 0.9f, stress = 1f, hiss = 0f;
+            char vowel = 'a';
+            bool pause = false;
+            for (int i = 0; i < d.Length; i++)
             {
-                if (_announcer) return _announcer;
-                const float total = 12f, tail = 0.5f;
-                var d = NightAudio.Buffer(total + tail);
-                uint pick = 0x9E11u, noise = 0x1F35u;
-                var throat = new Throat();
-                const string vowels = "aaaiiueaaio";
-                float t0 = 0f, loud = 0f, len = 0.18f, phrase = 0f, phraseLen = 2.7f, hz = 128f, stress = 1f, hiss = 0f;
-                char vowel = 'a';
-                bool pause = false;
-                for (int i = 0; i < d.Length; i++)
+                float t = i / (float)Rate;
+                if (t - t0 >= len)
                 {
-                    float t = i / (float)Rate;
-                    if (t - t0 >= len)
-                    {
-                        t0 = t;
-                        if (pause) { pause = false; phrase = t; phraseLen = 1.9f + 1.2f * Next(ref pick); }
-                        else pause = t - phrase > phraseLen;
-                        len = pause ? 0.34f : 0.11f + 0.12f * Next(ref pick);
-                        vowel = vowels[Mathf.Min(vowels.Length - 1, (int)(Next(ref pick) * vowels.Length))];
-                        stress = 0.6f + 0.4f * Next(ref pick);
-                        hiss = Next(ref pick) > 0.68f ? 1f : 0f;
-                    }
-                    float u = (t - t0) / len, along = Mathf.Clamp01((t - phrase) / phraseLen);
-                    float want = Mathf.Lerp(142f, 98f, along) * (0.94f + 0.16f * stress);              // every sentence comes down to its end
-                    hz += (want - hz) * 0.0009f;
-                    if (i % 32 == 0) throat.Shape(vowel, false, 0.10f);
-                    float n = NightAudio.Noise(ref noise);
-                    float env = pause ? 0f : stress * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 0.92f + 0.04f)), 0.6f);
-                    loud += (env - loud) * 0.012f;
-                    d[i] = throat.Run(hz, n * 0.03f) * loud + (pause ? 0f : hiss * n * 0.10f * Mathf.Exp(-u * 9f));
+                    t0 = t;
+                    if (pause) { pause = false; phrase = t; phraseLen = 1.9f + 1.2f * Next(ref pick); }
+                    else pause = t - phrase > phraseLen;
+                    len = pause ? 0.34f : shortest + 0.12f * Next(ref pick);
+                    vowel = vowels[Mathf.Min(vowels.Length - 1, (int)(Next(ref pick) * vowels.Length))];
+                    stress = 0.6f + 0.4f * Next(ref pick);
+                    hiss = Next(ref pick) > 0.68f ? 1f : 0f;
                 }
-                Normalize(d, 1f);
-                Loudspeaker(d);
-                return _announcer = NightAudio.Finish("announcer", d, 0.6f, tail);
+                float u = (t - t0) / len, along = Mathf.Clamp01((t - phrase) / phraseLen);
+                float want = Mathf.Lerp(high, low, along) * (0.94f + 0.16f * stress);              // every sentence comes down to its end
+                hz += (want - hz) * 0.0009f;
+                if (i % 32 == 0) throat.Shape(vowel, false, 0.10f);
+                float n = NightAudio.Noise(ref noise);
+                float env = pause ? 0f : stress * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 0.92f + 0.04f)), 0.6f);
+                loud += (env - loud) * 0.012f;
+                d[i] = throat.Run(hz, n * 0.03f) * loud + (pause ? 0f : hiss * n * 0.10f * Mathf.Exp(-u * 9f));
             }
+            Normalize(d, 1f);
+            if (loudspeaker) Loudspeaker(d); else Through(d);
+            return NightAudio.Finish(name, d, 0.6f, tail);
+        }
+
+        /// <summary>Cloth and a rib cage in the way: the top of the voice is gone.</summary>
+        static void Through(float[] d)
+        {
+            float a = 0f, b = 0f;
+            for (int i = 0; i < d.Length; i++) { a += (d[i] - a) * 0.16f; b += (a - b) * 0.16f; d[i] = b; }
         }
 
         static float Next(ref uint s) => 0.5f + 0.5f * NightAudio.Noise(ref s);

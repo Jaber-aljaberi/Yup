@@ -25,6 +25,7 @@ namespace VoiceHorror.Core
             Fire,
             Cancel,
             Journal,
+            Skip,
         }
 
         public static Vector2 Move
@@ -107,6 +108,7 @@ namespace VoiceHorror.Core
                 case Action.Weapon2: return Key.Digit2;
                 case Action.Weapon3: return Key.Digit3;
                 case Action.Journal: return Key.Tab;
+                case Action.Skip: return Key.Space;
                 default: return Key.None;
             }
         }
@@ -157,6 +159,7 @@ namespace VoiceHorror.Core
                 case Action.Weapon2: return KeyCode.Alpha2;
                 case Action.Weapon3: return KeyCode.Alpha3;
                 case Action.Journal: return KeyCode.Tab;
+                case Action.Skip: return KeyCode.Space;
                 default: return KeyCode.None;
             }
         }
