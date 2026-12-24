@@ -495,7 +495,7 @@ def station():
     for i in range(8):        # telephone poles walking off into the dark
         x = -48 + i * 14; cyl("Pole", (x, -18.5, 0), 0.10, 6.4, WOOD(), 10, 0.07); box("Arm", (x, -18.5, 5.9), (0.09, 1.3, 0.09), WOOD(), 0, 0, 0.01)
     athel((-10, 9, 0), 4.6, 3); athel((13, 10, 0), 4.0, 8)
-    marker("SPAWN_player", (0, -9.5, 0.1), math.pi); marker("CREATURE_jarallah", (-1.4, 4.0, 0.06), 0); marker("TAPE_01", (0.95, 4.3, 0.55)); marker("EXIT_hijra", (-19, -13, 0)); marker("ECHO_pickup", (9.5, 1.5, 1)); marker("TRIG_shop", (-1.5, 3.2, 0)); bound((-22, -17), (14.5, -17), (14.5, 12.8), (-9, 12.8), (-9, -8), (-22, -8), (-22, -17))
+    marker("SPAWN_player", (0, -9.5, 0.1), math.pi); marker("CREATURE_jarallah", (-1.4, 4.0, 0.06), 0); marker("TAPE_01", (0.95, 4.3, 0.55)); marker("EXIT_hijra", (-19, -13, 0)); marker("ECHO_pickup", (9.5, 1.5, 1)); marker("TRIG_shop", (-1.5, 3.2, 0)); bound((-22, -17), (14.5, -17), (14.5, 12.8), (-9, 12.8), (-9, -8), (-22, -8), (-22, -17)); import edges; edges.station(h)
     night(0.055, 0.6)
 
 
@@ -621,7 +621,7 @@ def hijra(rows=None):
     for n, x, y in (("PATROL_a0", 0, 4), ("PATROL_a1", 0, 22), ("PATROL_b0", -7, 28), ("PATROL_b1", 8.5, 28), ("PATROL_b2", 5, 45.5), ("PATROL_b3", -8, 45), ("PATROL_c0", 0, 49), ("PATROL_c1", 0, 62), ("DIRECTOR_0", 0, 21.5), ("DIRECTOR_1", -9.5, 36), ("DIRECTOR_2", 9.5, 30), ("DIRECTOR_3", 0, 5), ("DIRECTOR_4", -5, 66), ("DIRECTOR_5", 5, 66),
                     ("TRIG_gate", 0, 1.0), ("TRIG_house", -0.6, 17.2), ("TRIG_square", 0, 26), ("TRIG_mid", 0, 35.4), ("TRIG_alley", 0, 48.5), ("TRIG_pit", 0, 64), ("KNOCK_door", -1.5, 17.2), ("EXIT_nakhl", -7.0, 69), ("SPAWN_pit", -5.2, 69.5), ("TAPE_04", 9.5, 36.5), ("TAPE_05", 3.2, 66)):
         marker(n, (x, y, dune(x, y) + 0.05), math.pi)
-    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9)); P.drag_marks(dune); Q.village(dune)
+    bound((-3.5, 2), (-3.5, -9), (3.5, -9), (3.5, 2)); bound((-9.8, 10.9), (-9.8, 12.3)); bound((9.4, 9.4), (9.4, 10.7)); bound((-10.9, 22.4), (-10.9, 23.7)); bound((-11, 44.9), (-11, 47.1)); bound((12, 37.9), (12, 47.1)); bound((-9, 60.9), (-9, 85), (9, 85), (9, 59.9)); P.drag_marks(dune); Q.village(dune); import edges; edges.hijra(dune); edges.items()
     for i, p in enumerate(((-1.0, 24.5), (9.5, 26), (-10.2, 44), (0.6, 62))):
         marker(f"HIDE_{i}", (*p, 0))
     Q.screens([(*p, dune(*p) - 0.02, -i * math.pi / 2) for i, p in enumerate(((-1.0, 24.5), (9.5, 26), (-10.2, 44), (0.6, 62)))] + [(-17.9, 36.4, 0.07, math.pi)])

@@ -11,6 +11,10 @@ namespace VoiceHorror.Persistence
         public const string Saud = "house_saud", Muznah = "house_muznah", Fahd = "house_fahd", Emir = "house_emir";
         public const string Caller = "caller_silent", EmirKey = "key_emir", AlleyKey = "key_alley";
         public const string Drum = "drum_raised", WadhaCalm = "wadha_calm", FallenPalm = "palm_fell";
+        /// <summary>Things carried from one house to another: "item_x" once picked up, "placed_x" once it is home.</summary>
+        public const string ItemPrefix = "item_", PlacedPrefix = "placed_";
+        public const string Pestle = "pestle", Swaddle = "swaddle", Camel = "camel", AskedPestle = "asked_pestle";
+        public static readonly string[] Items = { Pestle, Swaddle, Camel };
         public const string EvidencePrefix = "ev_";
         public const int EvidenceTotal = 6;
 
@@ -19,6 +23,10 @@ namespace VoiceHorror.Persistence
         public static IReadOnlyCollection<string> All => Flags;
 
         public static bool Has(string flag) => Flags.Contains(flag);
+
+        /// <summary>In Nayef's bag right now.</summary>
+        public static bool Carries(string item) => Has(ItemPrefix + item) && !Has(PlacedPrefix + item);
+        public static bool Placed(string item) => Has(PlacedPrefix + item);
 
         public static void Set(string flag)
         {

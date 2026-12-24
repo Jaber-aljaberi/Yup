@@ -38,6 +38,11 @@ namespace VoiceHorror.Gameplay.World
             if (!Owns("w_sadafa")) return fatherHouse != null && Vector3.Distance(p, fatherHouse.position) < 7f ? "obj.take_mishaab" : "obj.find_house";
             if (Owns("w_tar")) return "obj.reach_dahl";
             int n = StoryProgress.HousesAtRest;
+            if (n < 3 && !StoryProgress.Has(StoryProgress.Saud))
+            {
+                if (StoryProgress.Carries(StoryProgress.Pestle)) return "obj.return_pestle";
+                if (StoryProgress.Has(StoryProgress.AskedPestle) && !StoryProgress.Placed(StoryProgress.Pestle)) return "obj.find_pestle";
+            }
             if (n < 3) return "obj.houses_" + n;
             if (!StoryProgress.Has(StoryProgress.Caller)) return "obj.climb_tower";
             if (!StoryProgress.Has(StoryProgress.EmirKey)) return "obj.take_emir_key";

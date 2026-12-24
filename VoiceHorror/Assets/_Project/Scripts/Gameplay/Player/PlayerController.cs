@@ -102,6 +102,8 @@ namespace VoiceHorror.Gameplay.Player
                    || _cc.height >= standHeight - 0.01f;
         }
 
+        /// <summary>Muznah's wool round the sandals: how far a step carries, against the bare ones.</summary>
+        public const float WoolSoles = 0.6f;
         /// <summary>One footstep was just taken.</summary>
         public event System.Action Stepped;
         /// <summary>Rock underfoot (no moon reaches here); everywhere else is sand.</summary>
@@ -120,6 +122,7 @@ namespace VoiceHorror.Gameplay.Player
             _stepSource.Play();
             Stepped?.Invoke();
             float heard = IsSprinting ? Mathf.Max(GameConfig.Balance.sprintFootstepRadius, WadeSprintRadius) : IsCrouching ? 0f : WadeWalkRadius;
+            if (Persistence.StoryProgress.Placed(Persistence.StoryProgress.Swaddle)) { heard *= WoolSoles; _stepSource.volume *= 0.7f; }
             if (heard > 0f)
             {
                 NoiseSystem.Emit(new NoiseEvent

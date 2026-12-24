@@ -232,6 +232,48 @@
    "opacity": 1.0
   },
   {
+   "name": "Station_Drum",
+   "source": "Drum",
+   "albedo": "Station_Drum_A.jpg",
+   "normal": "Station_Drum_N.jpg",
+   "smooth": "Station_Drum_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_FencePost",
+   "source": "FencePost",
+   "albedo": "Station_FencePost_A.jpg",
+   "normal": "Station_FencePost_N.jpg",
+   "smooth": "Station_FencePost_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Station_Wood",
    "source": "Wood",
    "albedo": "Station_Wood_A.jpg",
@@ -694,6 +736,27 @@
    "opacity": 1.0
   },
   {
+   "name": "Station_SignPaint5780",
+   "source": "SignPaint5780",
+   "albedo": "Station_SignPaint5780_A.png",
+   "normal": "",
+   "smooth": "",
+   "alpha": true,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
    "name": "Station_CratePaint",
    "source": "CratePaint",
    "albedo": "Station_CratePaint_A.jpg",
@@ -741,6 +804,90 @@
    "albedo": "Station_GasPaint_A.jpg",
    "normal": "Station_GasPaint_N.jpg",
    "smooth": "Station_GasPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Sand",
+   "source": "Sand",
+   "albedo": "Station_Sand_A.jpg",
+   "normal": "Station_Sand_N.jpg",
+   "smooth": "Station_Sand_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_BedPaint",
+   "source": "BedPaint",
+   "albedo": "Station_BedPaint_A.jpg",
+   "normal": "Station_BedPaint_N.jpg",
+   "smooth": "Station_BedPaint_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Quilt1",
+   "source": "Quilt1",
+   "albedo": "Station_Quilt1_A.jpg",
+   "normal": "Station_Quilt1_N.jpg",
+   "smooth": "Station_Quilt1_S.png",
+   "alpha": false,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_Sadu0",
+   "source": "Sadu0",
+   "albedo": "Station_Sadu0_A.jpg",
+   "normal": "Station_Sadu0_N.jpg",
+   "smooth": "Station_Sadu0_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -841,111 +988,6 @@
    "opacity": 1.0
   },
   {
-   "name": "Station_BedPaint",
-   "source": "BedPaint",
-   "albedo": "Station_BedPaint_A.jpg",
-   "normal": "Station_BedPaint_N.jpg",
-   "smooth": "Station_BedPaint_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_Quilt1",
-   "source": "Quilt1",
-   "albedo": "Station_Quilt1_A.jpg",
-   "normal": "Station_Quilt1_N.jpg",
-   "smooth": "Station_Quilt1_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_Sadu0",
-   "source": "Sadu0",
-   "albedo": "Station_Sadu0_A.jpg",
-   "normal": "Station_Sadu0_N.jpg",
-   "smooth": "Station_Sadu0_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_Drum",
-   "source": "Drum",
-   "albedo": "Station_Drum_A.jpg",
-   "normal": "Station_Drum_N.jpg",
-   "smooth": "Station_Drum_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
-   "name": "Station_Sand",
-   "source": "Sand",
-   "albedo": "Station_Sand_A.jpg",
-   "normal": "Station_Sand_N.jpg",
-   "smooth": "Station_Sand_S.png",
-   "alpha": false,
-   "color": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "metallic": 0.0,
-   "smoothness": 0.1,
-   "opacity": 1.0
-  },
-  {
    "name": "Station_NeonOn",
    "source": "NeonOn",
    "albedo": "",
@@ -985,6 +1027,27 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.5999999940395355,
+   "opacity": 1.0
+  },
+  {
+   "name": "Station_FenceWire",
+   "source": "FenceWire",
+   "albedo": "",
+   "normal": "",
+   "smooth": "",
+   "alpha": false,
+   "color": [
+    0.11500000208616257,
+    0.10499999672174454,
+    0.0949999988079071
+   ],
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "metallic": 0.6000000238418579,
+   "smoothness": 0.44999998807907104,
    "opacity": 1.0
   },
   {

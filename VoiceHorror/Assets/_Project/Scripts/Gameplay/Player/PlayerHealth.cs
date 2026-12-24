@@ -7,7 +7,8 @@ namespace VoiceHorror.Gameplay.Player
     public sealed class PlayerHealth : MonoBehaviour, IDamageable
     {
         public float Current { get; private set; }
-        public float Max => GameConfig.Balance.maxHealth;
+        /// <summary>The dates Fahd shares are worth one more blow.</summary>
+        public float Max => GameConfig.Balance.maxHealth * (Persistence.StoryProgress.Placed(Persistence.StoryProgress.Camel) ? 1.35f : 1f);
         public bool IsAlive => Current > 0f;
         public float Health01 => Max > 0 ? Current / Max : 0f;
         /// <summary>0..1 flash intensity after taking damage, for the HUD vignette.</summary>
@@ -18,7 +19,7 @@ namespace VoiceHorror.Gameplay.Player
 
         float _sinceHit;
 
-        void Awake() => Current = GameConfig.Balance.maxHealth;
+        void Awake() => Current = Max;
 
         public void TakeDamage(float amount, Vector3 from, int tier, float staggerSec)
         {

@@ -94,7 +94,7 @@ def house_fahd(x0, y0, x1, y1):
     for sx in (-1, 1):
         for sy in (-1, 1):
             k.append(cyl("Toy", (cx + 1.2 + sx * 0.13, cy + sy * 0.05, 0.08), 0.018, 0.25, WOOD(), 7))
-    join(k, "ToyCamel"); tin = _get("tin", lambda: W.paint("Tin", (0.055, 0.075, 0.06), 0.7)); t = [box("Toy", (cx + 0.6, cy - 1.0, 0.14), (0.44, 0.18, 0.05), tin, 0, 0, 0.005), box("Toy", (cx + 0.45, cy - 1.0, 0.19), (0.13, 0.17, 0.12), tin, 0, 0, 0.005)]
+    k = join(k, "ToyCamel"); k.name = "KEEP_NC_CAMEL"; tin = _get("tin", lambda: W.paint("Tin", (0.055, 0.075, 0.06), 0.7)); t = [box("Toy", (cx + 0.6, cy - 1.0, 0.14), (0.44, 0.18, 0.05), tin, 0, 0, 0.005), box("Toy", (cx + 0.45, cy - 1.0, 0.19), (0.13, 0.17, 0.12), tin, 0, 0, 0.005)]
     for sx in (-0.15, 0.15):
         for sy in (-0.11, 0.09):
             t.append(cyl("Toy", (cx + 0.6 + sx, cy - 1.0 + sy, 0.12), 0.045, 0.02, IRON(), 14, axis=(0, 1, 0)))

@@ -301,6 +301,42 @@ namespace VoiceHorror.EditorTools
             return d;
         }
 
+        /// <summary>Something to take to another house: a copy of the thing itself, lying where it was left, with a small glint.</summary>
+        static StoryPickup Carry(SceneKit k, ArtKit.World w, string item, Transform model, Vector3 turn, Vector3 lift)
+        {
+            var p = Spot<StoryPickup>(k, "Carry " + item, w.Pos("ITEM_" + item), 0.4f);
+            p.flag = StoryProgress.ItemPrefix + item;
+            p.lineKey = "self.got_" + item;
+            var m = Object.Instantiate(model.gameObject, p.transform);
+            m.name = item;
+            foreach (var t in m.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = false;
+            m.transform.localPosition = lift;
+            m.transform.rotation = Quaternion.Euler(turn) * model.rotation;
+            Glint(p.transform);
+            return p;
+        }
+
+        static ItemSpot Home(SceneKit k, Vector3 at, string item, Transform model, string missing, params string[] lines)
+        {
+            var s = Spot<ItemSpot>(k, "Home of " + item, at, 0.45f);
+            s.item = item;
+            s.model = model.gameObject;
+            s.missingLine = missing;
+            s.placedLines = lines;
+            return s;
+        }
+
+        static void Glint(Transform on)
+        {
+            var l = new GameObject("Glint").AddComponent<Light>();
+            l.transform.SetParent(on, false);
+            l.transform.localPosition = Vector3.up * 0.25f;
+            l.type = LightType.Point;
+            l.range = 1.6f;
+            l.intensity = 0.9f;
+            l.color = new Color(1f, 0.85f, 0.55f);
+        }
+
         /// <summary>A Najdi wooden key: a flat bar with pegs, and a small glint so it can be found.</summary>
         static StoryPickup Key(SceneKit k, string name, Vector3 at, string flag, string line)
         {
@@ -316,13 +352,7 @@ namespace VoiceHorror.EditorTools
             }
             Part(Vector3.zero, new Vector3(0.26f, 0.025f, 0.035f));
             for (int i = 0; i < 3; i++) Part(new Vector3(0.05f + i * 0.03f, 0.025f, 0f), new Vector3(0.01f, 0.03f, 0.01f));
-            var l = new GameObject("Glint").AddComponent<Light>();
-            l.transform.SetParent(p.transform, false);
-            l.transform.localPosition = Vector3.up * 0.25f;
-            l.type = LightType.Point;
-            l.range = 1.6f;
-            l.intensity = 0.9f;
-            l.color = new Color(1f, 0.85f, 0.55f);
+            Glint(p.transform);
             return p;
         }
 
@@ -397,6 +427,17 @@ namespace VoiceHorror.EditorTools
             k.HideAt(hijra.Pos("HIDE_fahd"), hijra.Yaw("HIDE_fahd"));
             k.Cassette("tape_07", hijra.Pos("TAPE_07"));
             Paper(k, hijra, 1); Paper(k, hijra, 2); Paper(k, hijra, 3);
+
+            // What one house is missing lies in another. Only Saud's pestle has to be carried; the other two are kindnesses.
+            rhythm.needsItem = StoryProgress.Pestle;
+            rhythm.missingLine = "saud.no_pestle";
+            rhythm.missingFlag = StoryProgress.AskedPestle;
+            rhythm.itemModel = hijra["NC_PESTLE"].gameObject;
+            Carry(k, hijra, StoryProgress.Pestle, hijra["NC_PESTLE"], new Vector3(90f, 34f, 0f), new Vector3(0f, 0.02f, 0f));
+            Carry(k, hijra, StoryProgress.Swaddle, hijra["NC_SWADDLE"], new Vector3(0f, 78f, 0f), Vector3.zero);
+            Carry(k, hijra, StoryProgress.Camel, hijra["NC_CAMEL"], new Vector3(0f, 130f, 0f), Vector3.zero);
+            Home(k, hijra["NC_CRADLE"].GetComponent<Renderer>().bounds.min + new Vector3(0.28f, 0.25f, 0.5f), StoryProgress.Swaddle, hijra["NC_SWADDLE"], "muznah.no_quilt", "muznah.quilt", "self.wool").rideOn = hijra["NC_CRADLE"];
+            Home(k, hijra.Pos("NC_CAMEL") + Vector3.up * 0.2f, StoryProgress.Camel, hijra["NC_CAMEL"], "fahd.no_camel", "fahd.camel", "self.dates");
 
             // With all three asleep the mud falls from the watchtower's stair.
             var tower = Sealed(k, hijra, "tower", "");

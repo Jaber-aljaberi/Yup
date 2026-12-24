@@ -192,6 +192,10 @@ namespace VoiceHorror.UI
             var r = new Rect(Ui.Rtl ? Ui.W - 560f : 30f, 70f, 530f, 80f);
             Ui.Text(new Rect(r.x, r.y, r.width, 24), Loc.T("hud.objective"), 18, TextAnchor.UpperLeft, Color.Lerp(Ui.InkDim, Ui.Gold, fresh));
             Ui.Text(new Rect(r.x, r.y + 26, r.width, 54), Loc.T(Objectives.CurrentKey), 24, TextAnchor.UpperLeft, Ui.Ink);
+            string bag = "";
+            foreach (var i in Persistence.StoryProgress.Items)
+                if (Persistence.StoryProgress.Carries(i)) bag += (bag.Length > 0 ? Loc.T("hud.bag_and") : "") + Loc.T("item." + i);
+            if (bag.Length > 0) Ui.Text(new Rect(r.x, r.y + 84, r.width, 26), Loc.F("hud.bag", bag), 18, TextAnchor.UpperLeft, Ui.InkDim);
         }
 
         // ------------------------------------------------------------ Voice puzzle / the cave's breath / the last samri (top centre, under the threat bar)

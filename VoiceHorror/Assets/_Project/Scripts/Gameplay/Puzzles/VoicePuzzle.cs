@@ -23,6 +23,11 @@ namespace VoiceHorror.Gameplay.Puzzles
         [Tooltip("Subtitle lines, one after the other, when it begins and when it is solved.")]
         public string[] beginLines = new string[0];
         public string[] solvedLines = new string[0];
+        [Tooltip("Item this place is missing (StoryProgress.Items). Without it the puzzle only says so.")]
+        public string needsItem = "";
+        public string missingLine = "", missingFlag = "";
+        [Tooltip("Shown once the item is back where it belongs.")]
+        public GameObject itemModel;
         [Tooltip("Where the voice of this place comes from (defaults to this object).")]
         public Transform voice;
         [Tooltip("The puzzle ends when the player goes farther than this.")]
@@ -36,7 +41,8 @@ namespace VoiceHorror.Gameplay.Puzzles
         public virtual int StepsDone => 0;
         public virtual int StepsTotal => 0;
 
-        public string Prompt => Loc.T(promptKey);
+        bool Incomplete => !string.IsNullOrEmpty(needsItem) && !Solved && !StoryProgress.Placed(needsItem);
+        public string Prompt => Incomplete && StoryProgress.Carries(needsItem) ? Loc.F("prompt.place", Loc.T("item." + needsItem)) : Loc.T(promptKey);
         public virtual bool CanInteract => !Solved && Active != this;
 
         protected static VoiceLevelMeter Meter => VoiceLevelMeter.Instance;
@@ -47,6 +53,7 @@ namespace VoiceHorror.Gameplay.Puzzles
             // The meter may have been created after our OnEnable.
             if (Meter != null) { Meter.ChunkLevel -= OnChunk; Meter.ChunkLevel += OnChunk; }
             if (!string.IsNullOrEmpty(flag) && StoryProgress.Has(flag)) { Solved = true; OnAlreadySolved(); }
+            if (itemModel != null) itemModel.SetActive(!Incomplete);
         }
 
         protected virtual void OnEnable()
@@ -63,6 +70,18 @@ namespace VoiceHorror.Gameplay.Puzzles
         public void Interact(GameObject player)
         {
             if (!CanInteract) return;
+            if (Incomplete)
+            {
+                if (!StoryProgress.Carries(needsItem))
+                {
+                    RadioView.Say(missingLine);
+                    StoryProgress.Set(missingFlag);
+                    return;
+                }
+                StoryProgress.Set(StoryProgress.PlacedPrefix + needsItem);
+                AudioSource.PlayClipAtPoint(ProceduralAudio.Pickup, transform.position, 0.6f);
+                if (itemModel != null) itemModel.SetActive(true);
+            }
             if (Active != null) Active.End();
             Active = this;
             foreach (var l in beginLines) RadioView.Say(l);
