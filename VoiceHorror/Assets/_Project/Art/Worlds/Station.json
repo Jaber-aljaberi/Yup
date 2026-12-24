@@ -3,9 +3,9 @@
   {
    "name": "Station_Concrete",
    "source": "Concrete",
-   "albedo": "Station_Concrete_A.jpg",
-   "normal": "Station_Concrete_N.jpg",
-   "smooth": "Station_Concrete_S.png",
+   "albedo": "Common_Concrete_A.jpg",
+   "normal": "Common_Concrete_N.jpg",
+   "smooth": "Common_Concrete_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -19,14 +19,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 5.0,
+   "depth": 0.01675963448593393,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_Stripe",
    "source": "Stripe",
-   "albedo": "Station_Stripe_A.jpg",
-   "normal": "Station_Stripe_N.jpg",
-   "smooth": "Station_Stripe_S.png",
+   "albedo": "Common_Stripe_A.jpg",
+   "normal": "Common_Stripe_N.jpg",
+   "smooth": "Common_Stripe_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -40,14 +43,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.0,
+   "depth": 0.008547469775658102,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_PumpRed",
    "source": "PumpRed",
-   "albedo": "Station_PumpRed_A.jpg",
-   "normal": "Station_PumpRed_N.jpg",
-   "smooth": "Station_PumpRed_S.png",
+   "albedo": "Common_PumpRed_A.jpg",
+   "normal": "Common_PumpRed_N.jpg",
+   "smooth": "Common_PumpRed_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -61,14 +67,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.009249893215019258,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Station_Cream",
    "source": "Cream",
-   "albedo": "Station_Cream_A.jpg",
-   "normal": "Station_Cream_N.jpg",
-   "smooth": "Station_Cream_S.png",
+   "albedo": "Common_Cream_A.jpg",
+   "normal": "Common_Cream_N.jpg",
+   "smooth": "Common_Cream_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -82,6 +91,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.008675632876111197,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -108,9 +120,9 @@
   {
    "name": "Station_Kerb.001",
    "source": "Kerb.001",
-   "albedo": "Station_Kerb.001_A.jpg",
-   "normal": "Station_Kerb.001_N.jpg",
-   "smooth": "Station_Kerb.001_S.png",
+   "albedo": "Common_Kerb_A.jpg",
+   "normal": "Common_Kerb_N.jpg",
+   "smooth": "Common_Kerb_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -124,6 +136,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.0,
+   "depth": 0.014585452969186018,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -150,9 +165,9 @@
   {
    "name": "Station_Iron",
    "source": "Iron",
-   "albedo": "Station_Iron_A.jpg",
-   "normal": "Station_Iron_N.jpg",
-   "smooth": "Station_Iron_S.png",
+   "albedo": "Common_Iron_A.jpg",
+   "normal": "Common_Iron_N.jpg",
+   "smooth": "Common_Iron_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -166,14 +181,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.8,
+   "depth": 0.008193502852693197,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_CarPaint",
    "source": "CarPaint",
-   "albedo": "Station_CarPaint_A.jpg",
-   "normal": "Station_CarPaint_N.jpg",
-   "smooth": "Station_CarPaint_S.png",
+   "albedo": "Common_CarPaint_A.jpg",
+   "normal": "Common_CarPaint_N.jpg",
+   "smooth": "Common_CarPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -187,6 +205,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.6,
+   "depth": 0.00861051843967289,
+   "upright": true,
    "opacity": 1.0
   },
   {
@@ -234,9 +255,9 @@
   {
    "name": "Station_Drum",
    "source": "Drum",
-   "albedo": "Station_Drum_A.jpg",
-   "normal": "Station_Drum_N.jpg",
-   "smooth": "Station_Drum_S.png",
+   "albedo": "Common_Drum_A.jpg",
+   "normal": "Common_Drum_N.jpg",
+   "smooth": "Common_Drum_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -250,14 +271,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.8,
+   "depth": 0.00856121815158986,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Station_FencePost",
    "source": "FencePost",
-   "albedo": "Station_FencePost_A.jpg",
-   "normal": "Station_FencePost_N.jpg",
-   "smooth": "Station_FencePost_S.png",
+   "albedo": "Common_FencePost_A.jpg",
+   "normal": "Common_FencePost_N.jpg",
+   "smooth": "Common_FencePost_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -271,14 +295,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.0,
+   "depth": 0.008893522275146087,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_Wood",
    "source": "Wood",
-   "albedo": "Station_Wood_A.jpg",
-   "normal": "Station_Wood_N.jpg",
-   "smooth": "Station_Wood_S.png",
+   "albedo": "Common_Wood_A.jpg",
+   "normal": "Common_Wood_N.jpg",
+   "smooth": "Common_Wood_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -292,6 +319,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.012520294147844578,
+   "upright": true,
    "opacity": 1.0
   },
   {
@@ -313,6 +343,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.6,
+   "depth": 0.002446289919898845,
    "opacity": 1.0
   },
   {
@@ -355,6 +387,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.6,
+   "depth": 0.0029546215833397547,
    "opacity": 1.0
   },
   {
@@ -376,6 +410,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.9,
+   "depth": 0.0018217845281469636,
    "opacity": 1.0
   },
   {
@@ -397,14 +433,16 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.6,
+   "depth": 0.0022213286696933197,
    "opacity": 1.0
   },
   {
    "name": "Station_ThobCloth",
    "source": "ThobCloth",
-   "albedo": "Station_ThobCloth_A.jpg",
-   "normal": "Station_ThobCloth_N.jpg",
-   "smooth": "Station_ThobCloth_S.png",
+   "albedo": "Common_ThobCloth_A.jpg",
+   "normal": "Common_ThobCloth_N.jpg",
+   "smooth": "Common_ThobCloth_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -418,6 +456,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.0,
+   "depth": 0.008479570585768679,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -439,6 +480,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.6,
+   "depth": 0.0022160644191899287,
    "opacity": 1.0
   },
   {
@@ -460,6 +503,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.6,
+   "depth": 0.002231153002358041,
    "opacity": 1.0
   },
   {
@@ -481,6 +526,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.8,
+   "depth": 0.012756050940603017,
    "opacity": 1.0
   },
   {
@@ -544,6 +591,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.0,
+   "depth": 0.011108405294828115,
    "opacity": 1.0
   },
   {
@@ -670,6 +719,8 @@
    ],
    "metallic": 1.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.0,
    "opacity": 1.0
   },
   {
@@ -696,9 +747,9 @@
   {
    "name": "Station_RoadLine",
    "source": "RoadLine",
-   "albedo": "Station_RoadLine_A.jpg",
-   "normal": "Station_RoadLine_N.jpg",
-   "smooth": "Station_RoadLine_S.png",
+   "albedo": "Common_RoadLine_A.jpg",
+   "normal": "Common_RoadLine_N.jpg",
+   "smooth": "Common_RoadLine_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -712,6 +763,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.0,
+   "depth": 0.00916607298934832,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -864,9 +918,9 @@
   {
    "name": "Station_CratePaint",
    "source": "CratePaint",
-   "albedo": "Station_CratePaint_A.jpg",
-   "normal": "Station_CratePaint_N.jpg",
-   "smooth": "Station_CratePaint_S.png",
+   "albedo": "Common_CratePaint_A.jpg",
+   "normal": "Common_CratePaint_N.jpg",
+   "smooth": "Common_CratePaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -880,14 +934,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.2,
+   "depth": 0.008252640091581269,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_CoolerPaint",
    "source": "CoolerPaint",
-   "albedo": "Station_CoolerPaint_A.jpg",
-   "normal": "Station_CoolerPaint_N.jpg",
-   "smooth": "Station_CoolerPaint_S.png",
+   "albedo": "Common_CoolerPaint_A.jpg",
+   "normal": "Common_CoolerPaint_N.jpg",
+   "smooth": "Common_CoolerPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -901,14 +958,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.008960955141112205,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_GasPaint",
    "source": "GasPaint",
-   "albedo": "Station_GasPaint_A.jpg",
-   "normal": "Station_GasPaint_N.jpg",
-   "smooth": "Station_GasPaint_S.png",
+   "albedo": "Common_GasPaint_A.jpg",
+   "normal": "Common_GasPaint_N.jpg",
+   "smooth": "Common_GasPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -922,14 +982,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.2,
+   "depth": 0.009593617853708564,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_Sand",
    "source": "Sand",
-   "albedo": "Station_Sand_A.jpg",
-   "normal": "Station_Sand_N.jpg",
-   "smooth": "Station_Sand_S.png",
+   "albedo": "Common_Sand_A.jpg",
+   "normal": "Common_Sand_N.jpg",
+   "smooth": "Common_Sand_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -943,14 +1006,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 5.0,
+   "depth": 0.05849439929053188,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Station_BedPaint",
    "source": "BedPaint",
-   "albedo": "Station_BedPaint_A.jpg",
-   "normal": "Station_BedPaint_N.jpg",
-   "smooth": "Station_BedPaint_S.png",
+   "albedo": "Common_BedPaint_A.jpg",
+   "normal": "Common_BedPaint_N.jpg",
+   "smooth": "Common_BedPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -964,6 +1030,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.2,
+   "depth": 0.008410205631749702,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -985,6 +1054,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.0,
+   "depth": 0.014802791175432503,
    "opacity": 1.0
   },
   {
@@ -1006,6 +1077,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.2,
+   "depth": 0.008454045886173845,
    "opacity": 1.0
   },
   {
@@ -1032,9 +1105,9 @@
   {
    "name": "Station_Canopy",
    "source": "Canopy",
-   "albedo": "Station_Canopy_A.jpg",
-   "normal": "Station_Canopy_N.jpg",
-   "smooth": "Station_Canopy_S.png",
+   "albedo": "Common_Canopy_A.jpg",
+   "normal": "Common_Canopy_N.jpg",
+   "smooth": "Common_Canopy_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -1048,14 +1121,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 4.0,
+   "depth": 0.017229311018250884,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Station_StationWall",
    "source": "StationWall",
-   "albedo": "Station_StationWall_A.jpg",
-   "normal": "Station_StationWall_N.jpg",
-   "smooth": "Station_StationWall_S.png",
+   "albedo": "Common_StationWall_A.jpg",
+   "normal": "Common_StationWall_N.jpg",
+   "smooth": "Common_StationWall_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -1069,14 +1145,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 4.0,
+   "depth": 0.016924190210644157,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Station_ShopFloor",
    "source": "ShopFloor",
-   "albedo": "Station_ShopFloor_A.jpg",
-   "normal": "Station_ShopFloor_N.jpg",
-   "smooth": "Station_ShopFloor_S.png",
+   "albedo": "Common_ShopFloor_A.jpg",
+   "normal": "Common_ShopFloor_N.jpg",
+   "smooth": "Common_ShopFloor_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -1090,6 +1169,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 4.0,
+   "depth": 0.018936350825242698,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -1179,9 +1261,9 @@
   {
    "name": "Station_Kerb",
    "source": "Kerb",
-   "albedo": "Station_Kerb_A.jpg",
-   "normal": "Station_Kerb_N.jpg",
-   "smooth": "Station_Kerb_S.png",
+   "albedo": "Common_Kerb_A.jpg",
+   "normal": "Common_Kerb_N.jpg",
+   "smooth": "Common_Kerb_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -1195,6 +1277,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.0,
+   "depth": 0.014585452969186018,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -1221,9 +1306,9 @@
   {
    "name": "Station_Asphalt",
    "source": "Asphalt",
-   "albedo": "Station_Asphalt_A.jpg",
-   "normal": "Station_Asphalt_N.jpg",
-   "smooth": "Station_Asphalt_S.png",
+   "albedo": "Common_Asphalt_A.jpg",
+   "normal": "Common_Asphalt_N.jpg",
+   "smooth": "Common_Asphalt_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -1237,6 +1322,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 5.0,
+   "depth": 0.023681632422842085,
+   "upright": false,
    "opacity": 1.0
   }
  ],

@@ -23,7 +23,7 @@ def without(src, parts):
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if w[v.index] > 0.5], context="VERTS"); bm.to_mesh(o.data); bm.free(); return o
 
 
-def finalize(arm, kneel):
+def finalize(arm, kneel, name=""):
     ms = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("Plane")]
     for o in list(bpy.data.objects):
         if o.type in ("LIGHT", "CAMERA") or o.name.startswith("Plane"):
@@ -35,7 +35,7 @@ def finalize(arm, kneel):
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); M_ = o.matrix_world.copy()
         o.modifiers.clear(); o.parent = None; o.data = me; me.transform(M_); o.matrix_world = Matrix.Identity(4)
     src = body.copy(); src.data = body.data.copy(); C.link(src); src.name = "Source"
-    K.cull_hidden(body, arm)
+    K.cull_hidden(body, arm, forearm=-0.25 if name == "Munadi" else 0.45)      # his arms are raised and the sleeves have slid down to the elbow
     dg = bpy.context.evaluated_depsgraph_get()
     for o in ms + [src]:
         freeze(o)
@@ -236,7 +236,7 @@ def save(im, path):
 if __name__ == "__main__":
     src, name, out = sys.argv[1:4]; size = int(sys.argv[4]) if len(sys.argv) > 4 else 2048
     bpy.ops.wm.open_mainfile(filepath=src); arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]; kneel = "Kneel" in name
-    ms = finalize(arm, kneel); print("finalized", {kind(o): len(o.data.polygons) for o in ms}, flush=True)
+    ms = finalize(arm, kneel, name); print("finalized", {kind(o): len(o.data.polygons) for o in ms}, flush=True)
     bake(ms, name, os.path.join(out, "Textures"), size); print("baked", flush=True)
     for o in ms:
         if kind(o) in ("Shemagh", "Hair", "Beard", "Moustache", "Abaya", "Bisht", "Farwa", "Dress", "Thobe"):

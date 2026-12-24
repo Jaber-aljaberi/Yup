@@ -17,7 +17,7 @@ namespace VoiceHorror.EditorTools
         bool Mine => assetPath.StartsWith(Root);
         bool IsCharacter => assetPath.StartsWith(Root + "Characters/");
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPreprocessModel()
         {
@@ -73,9 +73,9 @@ namespace VoiceHorror.EditorTools
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             ti.maxTextureSize = 2048;
             ti.mipmapEnabled = true;
-            ti.anisoLevel = 4;
+            ti.anisoLevel = 8;
             if (file.EndsWith("_N")) ti.textureType = TextureImporterType.NormalMap;
-            else if (file.EndsWith("_S")) { ti.sRGBTexture = false; ti.alphaIsTransparency = false; }
+            else if (file.EndsWith("_S") || file.EndsWith("_Grit")) { ti.sRGBTexture = false; ti.alphaIsTransparency = false; }
             else if (assetPath.EndsWith(".png")) { ti.alphaIsTransparency = true; ti.mipMapsPreserveCoverage = true; ti.alphaTestReferenceValue = 0.4f; }
             if (file.StartsWith("Dahl_MouthWall")) ti.maxTextureSize = 4096; // one picture for the whole wall
             if (file.StartsWith("Sky_")) { ti.mipmapEnabled = false; ti.maxTextureSize = 4096; ti.wrapModeV = TextureWrapMode.Clamp; }

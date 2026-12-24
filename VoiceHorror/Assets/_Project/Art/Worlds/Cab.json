@@ -19,6 +19,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.5,
+   "depth": 0.003445294170523996,
    "opacity": 1.0
   },
   {
@@ -166,14 +168,16 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.5,
+   "depth": 0.0033790781890274957,
    "opacity": 1.0
   },
   {
    "name": "Cab_CabPaint",
    "source": "CabPaint",
-   "albedo": "Cab_CabPaint_A.jpg",
-   "normal": "Cab_CabPaint_N.jpg",
-   "smooth": "Cab_CabPaint_S.png",
+   "albedo": "Common_CabPaint_A.jpg",
+   "normal": "Common_CabPaint_N.jpg",
+   "smooth": "Common_CabPaint_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -187,6 +191,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.0,
+   "depth": 0.009008753835223616,
+   "upright": false,
    "opacity": 1.0
   },
   {

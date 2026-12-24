@@ -8,15 +8,17 @@ Object name prefixes read by the Unity scene builder:
   every marker NAME also has NAME__F one metre ahead of it, so facing survives any axis conversion."""
 import bpy, bmesh, json, math, os, sys
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import garments as C, human as H, scene as S, worlds as W, places, cave, cab
+import garments as C, human as H, scene as S, worlds as W, places, cave, cab, surfaces as Q
 from mathutils import Vector, Matrix
 
 OCC = ("KEEP_OC", "Hut", "W", "Tower", "Rim", "Shop", "Roof", "Door", "Seal", "Cave", "FamAlDahl", "Sabat", "Canopy")
 NOCOL = ("Trim", "Goods", "PalmLeaf", "PalmBoot", "Card", "Kamar", "Loom", "Drag", "Trowel", "Lantern", "Flame", "Vents", "Rope", "PitRope", "Bucket", "Athel", "Sign", "Line", "Tar", "Dallah", "Coal", "Neon", "Fix", "Mark", "Rug", "WoolWall", "Spout", "Shurfa", "Water", "PitVoid", "Stalactites", "Band", "Beams", "Mahhala", "Text", "Tin", "WellRing", "WellMud", "WellRock", "WellWater", "Channel", "TroughStones")
 RATIO = {"W": 0.40, "Band": 0.3, "Shurfa": 0.6, "Seal": 0.22, "Tower": 0.5, "Athel": 0.34, "Roof": 0.3, "Stair": 0.25, "Deck": 0.35, "Step": 0.25, "Parapet": 0.3, "Kamar": 0.4, "Tools": 0.4, "Stalactites": 0.6, "Tar": 0.5, "Dallah": 0.6}
 FLOORLIKE = ("Jareed", "Soil", "Sand", "Asphalt", "Concrete", "ShopFloor", "Kerb", "BlackWater", "RoadLine")
-TILE = {"Mud": 4.0, "HouseMud": 4.5, "Juss": 2.0, "Jareed": 1.0, "Sand": 5.0, "SandHijra": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}
+TILE = {"Mud": 4.0, "HouseMud": 4.5, "Juss": 2.0, "Jareed": 1.0, "Sand": 5.0, "SandHijra": 5.0, "Soil": 5.0, "PalmBark": 1.5, "PalmBoot": 0.6, "WellStoneA": 2.0, "WellStoneB": 2.0, "WellStoneWet": 2.0, "WellRope": 0.12, "WellHide": 0.8, "Sadu0": 20 / 9, "Sadu1": 20 / 9, "Asphalt": 5.0, "Concrete": 5.0, "StationWall": 5.0, "Canopy": 5.0}; TILE.update(Q.SIDE)
 BIG = ("HouseMud", "Soil", "Mud", "Sand", "SandHijra", "StationWall", "Concrete", "Asphalt")
 CELL = 16.0
 
@@ -51,7 +53,16 @@ def box_uv(o):
             v = np.zeros((len(co), 3)); np.add.at(v, vi, w[pv]); v /= np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None]; q = np.zeros((P, 3)); np.add.at(q, pv, v[vi]); w = q / np.maximum(np.linalg.norm(q, axis=1), 1e-9)[:, None]
         no = w
     ax = np.repeat(no.argmax(1), tot); p = co[vi]; t = np.array([TILE.get(m.name if m else "", 2.5) for m in me.materials] or [2.5])[np.clip(np.repeat(mi, tot), 0, max(0, len(me.materials) - 1))]
+    grain = [bool(m and m.name.split(".")[0] in ("Wood", "ChestWood")) for m in me.materials]; ext = np.zeros(3)
+    if any(grain) and len(co):       # the grain runs along each beam, however many beams the mesh holds
+        ed = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", ed); ed = ed.reshape(-1, 2); k, piece = connected_components(coo_matrix((np.ones(len(ed)), (ed[:, 0], ed[:, 1])), (len(co),) * 2), directed=False)
+        lo, hi = np.full((k, 3), 1e9), np.full((k, 3), -1e9); np.minimum.at(lo, piece, co); np.maximum.at(hi, piece, co); ext = (hi - lo)[piece[vi]]; L = ext[:, :2].argmax(1); flat = ext[:, :2].max(1) > ext[:, 2] * 1.15; i = np.arange(n); along, wide = p[i, L], p[i, 1 - L]
+        g = flat & np.array(grain)[np.clip(np.repeat(mi, tot), 0, len(grain) - 1)]; q_uv = np.stack([np.where(ax == 2, wide, p[:, 2]), along], 1) / t[:, None]
+    else:
+        g = None
     uv = np.where((ax == 0)[:, None], p[:, [1, 2]], np.where((ax == 1)[:, None], p[:, [0, 2]], p[:, [0, 1]])) / t[:, None]
+    if g is not None:
+        uv = np.where(g[:, None], q_uv, uv)
     while me.uv_layers:
         me.uv_layers.remove(me.uv_layers[0])
     l = me.uv_layers.new(name="UVMap"); l.uv.foreach_set("vector", uv.astype(np.float32).ravel())
@@ -93,12 +104,74 @@ def bake_tile(m, out, tag):
     g = np.zeros((n // 2, n // 2, 4), np.float32); g[..., 3] = 1 - r["R"][::2, ::2, 0]; g[..., 0] = keep; write(g, os.path.join(out, tag + "_S.png"), False)
 
 
+def depth_of(out, tag, side):
+    """How deep a surface is, in metres; kept beside its maps."""
+    f = os.path.join(out, tag + ".depth")
+    if not os.path.exists(f):
+        json.dump(Q.repack(out, tag, side, None), open(f, "w"))
+    return json.load(open(f))
+
+
+def common(m, tag, out, d):
+    k = Q.key(m.name)
+    if not all(os.path.exists(os.path.join(out, f"Common_{k}{e}")) for e in ("_A.jpg", "_N.jpg", "_S.png", ".depth")):
+        Q.write([k], out)
+    c = "Common_" + k; d.update(albedo=c + "_A.jpg", normal=c + "_N.jpg", smooth=c + "_S.png", side=TILE.get(m.name, Q.side(k)), depth=depth_of(out, c, 1), upright=k in Q.UPRIGHT)
+
+
+def bounce(obs, lights):
+    """What the eye misses first in a hand-lit room: every vertex learns how much of the sky it does not see, and how much light
+    from the fixed lamps reaches it after touching something else. Written to two UV sets that Surface.shader reads."""
+    sc = bpy.context.scene; still = [o for o in obs if o.name not in ("NC_Flame", "NC_LanternGlass") and not o.name.startswith("BD_") and len(o.data.vertices)]; white = bpy.data.materials.new("Bounce"); white.use_nodes = True
+    b = white.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (0.36, 0.25, 0.155, 1); b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = 0
+    V, T, at = [], [], 0
+    for o in still:                          # one plain copy of the whole world: one bake instead of hundreds
+        me = o.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3) + np.array(o.location); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int64); me.loop_triangles.foreach_get("vertices", t); V.append(co); T.append(t.reshape(-1, 3) + at); at += len(co)
+    V, T = np.concatenate(V), np.concatenate(T); me = bpy.data.meshes.new("All"); me.vertices.add(len(V)); me.vertices.foreach_set("co", V.astype(np.float32).ravel()); me.loops.add(len(T) * 3); me.loops.foreach_set("vertex_index", T.astype(np.int32).ravel()); me.polygons.add(len(T)); me.polygons.foreach_set("loop_start", np.arange(0, len(T) * 3, 3, dtype=np.int32)); me.polygons.foreach_set("use_smooth", np.ones(len(T), bool)); me.update(calc_edges=True); me.materials.append(white); a = C.link(bpy.data.objects.new("All", me))
+    ca = me.color_attributes.new("Bake", "FLOAT_COLOR", "POINT"); me.color_attributes.active_color = ca; hid = [(o, o.hide_render) for o in bpy.data.objects if o is not a]
+    for o, _ in hid:
+        o.hide_render = True
+    lamps = []
+    for l in lights:                         # as strong at two metres as ArtKit.AddLight makes it
+        q = bpy.data.objects.get(l["name"]); k = math.sqrt(max(1, l["energy"])); I = min(2.4, max(0.42, 0.32 + k * 0.092)); rng = min(20, max(6, 4 + k * 0.75)); d = bpy.data.lights.new("Lamp", l["type"] if l["type"] == "SPOT" else "POINT"); d.color = l["color"]; d.energy = 4 * math.pi ** 2 * 4 * I ** 2.2 / (1 + 25 * 4 / rng ** 2); d.shadow_soft_size = 0.12
+        o = C.link(bpy.data.objects.new("Lamp", d)); o.location = q.location; lamps.append(o)
+        if d.type == "SPOT":
+            d.spot_size = math.radians(min(120, max(10, l["angle"] * 1.15))); o.rotation_euler = (bpy.data.objects[l["name"] + "__F"].location - q.location).to_track_quat("-Z", "Y").to_euler()
+    C.activate(a); sc.render.engine = "CYCLES"; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 4; w = sc.world or bpy.data.worlds.new("W"); sc.world = w; w.light_settings.distance = 3.0; bg = w.node_tree.nodes.get("Background") if w.use_nodes else None
+    def bake(typ, n, **kw):
+        sc.cycles.samples = n; bpy.ops.object.bake(type=typ, target="VERTEX_COLORS", **kw); q = np.empty(len(V) * 4, np.float32); ca.data.foreach_get("color", q); return q.reshape(-1, 4)[:, :3].copy()
+    for n in (w.node_tree.nodes if w.node_tree else []):
+        if n.type == "BACKGROUND":
+            n.inputs[1].default_value = 0
+    # every corner of every triangle is sampled, so a vertex gets some six times these numbers; interpenetrating pieces hide vertices inside each other: those take their neighbours' value
+    ao = bake("AO", 20).mean(1); ind = bake("DIFFUSE", 32, pass_filter={"INDIRECT"}) if lamps else np.zeros((len(V), 3), np.float32); e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+    def ease(x, rounds, keep):
+        for _ in range(rounds):
+            wt = np.where(ao < 0.02, 0.02, 1.0); s_, c_ = np.zeros_like(x), np.zeros(len(V)); np.add.at(s_, e[:, 0], x[e[:, 1]] * (wt[e[:, 1]] if x.ndim == 1 else wt[e[:, 1]][:, None])); np.add.at(c_, e[:, 0], wt[e[:, 1]]); m = s_ / np.maximum(c_, 1e-6).reshape((-1,) + (1,) * (x.ndim - 1)); k = np.where(ao < 0.02, 0.0, keep).reshape((-1,) + (1,) * (x.ndim - 1)); x = np.where(c_.reshape(k.shape) > 0, x * k + m * (1 - k), x)
+        return x
+    ind = ease(ease(ind, 3, 0.4), 1, 0.6); ao = ease(ao, 1, 0.6); X = np.concatenate([np.sqrt(np.clip(ind, 0, 4)), 1 - np.clip(ao, 0, 1)[:, None]], 1).astype(np.float32); at = 0
+    for o in still:
+        me2 = o.data; n = len(me2.vertices); vi = np.empty(len(me2.loops), np.int64); me2.loops.foreach_get("vertex_index", vi); x = X[at:at + n][vi]; at += n
+        while len(me2.uv_layers) > 1:
+            me2.uv_layers.remove(me2.uv_layers[-1])
+        if not me2.uv_layers:
+            me2.uv_layers.new(name="UVMap")
+        me2.uv_layers.new(name="Bounce1").uv.foreach_set("vector", x[:, :2].ravel()); me2.uv_layers.new(name="Bounce2").uv.foreach_set("vector", x[:, 2:].ravel()); me2.uv_layers.active_index = 0
+    for o in lamps + [a]:
+        bpy.data.objects.remove(o)
+    for o, h in hid:
+        o.hide_render = h
+    print("bounce", len(V), "vertices", len(lights), "lamps, ao", ao.mean().round(3), "ind max", ind.max().round(3), "mean", ind.mean().round(4), flush=True)
+
+
 def materials(used, name, out, keep):
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.render.bake.margin = 2; rep = []
     for m in used:
         p = m.node_tree.nodes["Principled BSDF"]; tag = f"{name}_{m.name}"; d = dict(name=tag, source=m.name, albedo="", normal="", smooth="", alpha=False, color=[1, 1, 1], emission=[0, 0, 0], metallic=p.inputs["Metallic"].default_value, smoothness=0.1)
         lk = p.inputs["Base Color"].is_linked; ims = [n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE"]
-        if m.name in cave.MAPS:              # painted or baked where it was made
+        if Q.key(m.name) and not p.inputs["Transmission Weight"].default_value > 0.5:
+            common(m, tag, out, d)
+        elif m.name in cave.MAPS:              # painted or baked where it was made
             if cave.MAPS[m.name]:
                 a, nr, gl = (q[::-1].astype(np.float32) for q in cave.MAPS[m.name]); h, w = gl.shape; one = np.ones((h, w, 1), np.float32); write(np.dstack([a, one]), os.path.join(out, tag + "_A.jpg"), True); write(np.dstack([nr, one]), os.path.join(out, tag + "_N.jpg"), False)
                 g = np.zeros((h // 2, w // 2, 4), np.float32); g[..., 3] = gl[::2, ::2]; write(g, os.path.join(out, tag + "_S.png"), False)
@@ -118,6 +191,8 @@ def materials(used, name, out, keep):
             d["color"] = list(p.inputs["Base Color"].default_value)[:3]; d["smoothness"] = 1 - p.inputs["Roughness"].default_value; e = p.inputs["Emission Strength"].default_value
             if e > 0:
                 d["emission"] = [float(x) * min(e, 12) for x in list(p.inputs["Emission Color"].default_value)[:3]]
+        if d["smooth"] and "side" not in d:
+            d["side"] = TILE.get(m.name, 2.5); d["depth"] = depth_of(out, tag, d["side"])
         d.setdefault("opacity", 1.0); d["metallic"] = float(d["metallic"]); d["smoothness"] = float(d["smoothness"]); d["color"] = [float(x) for x in d["color"]]; m.name = tag; rep.append(d); print("mat", tag, flush=True)
     return rep
 
@@ -174,7 +249,7 @@ def main(world, name, outdir, keep=""):
     rep = materials(used, name, tex, keep)
     for o in ms:
         o.hide_render = False
-    json.dump(dict(materials=rep, lights=lights), open(os.path.join(outdir, name + ".json"), "w"), indent=1)
+    bounce(ms, lights); json.dump(dict(materials=rep, lights=lights), open(os.path.join(outdir, name + ".json"), "w"), indent=1)
     bpy.ops.object.select_all(action="DESELECT")
     bpy.ops.export_scene.fbx(filepath=os.path.join(outdir, name + ".fbx"), object_types={"EMPTY", "MESH"}, bake_anim=False, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", path_mode="STRIP", colors_type="LINEAR", mesh_smooth_type="FACE")
     print("ok", os.path.getsize(os.path.join(outdir, name + ".fbx")) // 1024, "KB", flush=True)

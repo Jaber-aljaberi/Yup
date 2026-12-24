@@ -91,6 +91,13 @@ python tools/blender/export_chars.py <مجلد>/radeed_stand.blend Radeed <مج�
 
 يدين نايف من `hands.py`: `python hands.py preview <مجلد>` يصوّرها من عين اللاعب، و`python hands.py export Assets/_Project/Art/Characters` يصدّرها. الفانوس والمشعاب والطار من `props.py` بنفس الطريقة (`export <المجلد> Stick` يصدّر واحد بس). القليب من `well.py` (`python well.py preview <مجلد>` يصوّره)، ويدخل مع تصدير النخل والهجرة، ودلوه `Bucket` من `props.py`. النخل من `palm.py` (`python palm.py preview <مجلد>`)، ويدخل مع تصدير عالم النخل. حركة الريح تشتغل مع Built-in، ومع URP يوقف السعف ثابت. بيوت الهجرة من `najdi.py` (`python najdi.py <بداية اسم الصورة>` يرسم شارع من أربع بيوت للمعاينة، ومع `45` يرسم المرقب)، وتدخل مع تصدير عالم الهجرة. الأثاث من `household.py` (`python household.py <صورة> home|yard|station`).
 
+**الأسطح والجلد والقماش** كلها مرسومة بالكود، بدون صور جاهزة ولا تنزيل:
+
+- `surfaces.py` يبني كل سطح كتضاريس حقيقية بالملّي (طين مضروب باليد وفيه تبن، رمل، صخر نحته المويه، خشب أثل، جص…)، وبعدها يطلّع منها اللون والبروز والظل واللمعة. للمعاينة: `python surfaces.py HouseMud Wood <مجلد>`، وللكتابة: `python surfaces.py write HouseMud Assets/_Project/Art/Worlds/Textures`.
+- `skins.py` يرسم المسام والتجاعيد والعروق والطين الناشف وثنيات القماش على الجسم نفسه: `python skins.py Radeed Assets/_Project/Art/Characters`. يقرأ الصور الموجودة ويكتب فوقها، فلو تبي تعيدها عطه مجلد الصور الأصلية في الآخر.
+- `export_worlds.py` يحسب كم ضوء يوصل لكل ركن ويحفظه داخل الموديل.
+- في Unity: `Surface.shader` للأماكن، و`Figure.shader` للشخصيات واليدين، و`BounceLight.cs` يخلي نور الفانوس يرتد من الجدران.
+
 **المصادر:** شبكة الجسم الأساسية من MakeHuman (رخصة CC0)، وخط لوحة البقالة Lalezar وخط الكرتونة Aref Ruqaa (رخصة OFL). الباقي كله (الملابس، الوجوه، المباني، الخامات) مصنوع للمشروع.
 
 ## خطوات الاختبار اليدوي لكل مرحلة
@@ -113,7 +120,7 @@ python tools/blender/export_chars.py <مجلد>/radeed_stand.blend Radeed <مج�
 ```bash
 cd VoiceHorror/dsp-tests && dotnet test
 ```
-المتوقع: `Passed! - Failed: 0, Passed: 82`. (لو جهازك مشغول بشي ثقيل ممكن يفشل اختبار السرعة `TenSecondPerformance` لحاله. أعده والجهاز فاضي.)
+المتوقع: `Passed! - Failed: 0, Passed: 93`. (لو جهازك مشغول بشي ثقيل ممكن يفشل اختبار السرعة `TenSecondPerformance` لحاله. أعده والجهاز فاضي.)
 
 **يدوي:** **Build Score Lab (M1)** ثم Play.
 1. «سجّل المرجع» ← دندن لحن 2–4 ث واسكت (يوقف تلقائياً بعد 0.4 ث صمت).

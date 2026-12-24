@@ -3,9 +3,9 @@
   {
    "name": "Masarib_TunnelRock",
    "source": "TunnelRock",
-   "albedo": "Masarib_TunnelRock_A.jpg",
-   "normal": "Masarib_TunnelRock_N.jpg",
-   "smooth": "Masarib_TunnelRock_S.png",
+   "albedo": "Common_TunnelRock_A.jpg",
+   "normal": "Common_TunnelRock_N.jpg",
+   "smooth": "Common_TunnelRock_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -19,14 +19,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 4.0,
+   "depth": 0.09064981039986014,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Masarib_Gullet",
    "source": "Gullet",
-   "albedo": "Masarib_Gullet_A.jpg",
-   "normal": "Masarib_Gullet_N.jpg",
-   "smooth": "Masarib_Gullet_S.png",
+   "albedo": "Common_Gullet_A.jpg",
+   "normal": "Common_Gullet_N.jpg",
+   "smooth": "Common_Gullet_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -40,14 +43,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 3.0,
+   "depth": 0.06063474523926529,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Masarib_Cardboard",
    "source": "Cardboard",
-   "albedo": "Masarib_Cardboard_A.jpg",
-   "normal": "Masarib_Cardboard_N.jpg",
-   "smooth": "Masarib_Cardboard_S.png",
+   "albedo": "Common_Cardboard_A.jpg",
+   "normal": "Common_Cardboard_N.jpg",
+   "smooth": "Common_Cardboard_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -61,6 +67,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.0,
+   "depth": 0.00592464499614833,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -87,9 +96,9 @@
   {
    "name": "Masarib_Flowstone",
    "source": "Flowstone",
-   "albedo": "Masarib_Flowstone_A.jpg",
-   "normal": "Masarib_Flowstone_N.jpg",
-   "smooth": "Masarib_Flowstone_S.png",
+   "albedo": "Common_Flowstone_A.jpg",
+   "normal": "Common_Flowstone_N.jpg",
+   "smooth": "Common_Flowstone_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -103,14 +112,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.04690232389876742,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Masarib_Clay",
    "source": "Clay",
-   "albedo": "Masarib_Clay_A.jpg",
-   "normal": "Masarib_Clay_N.jpg",
-   "smooth": "Masarib_Clay_S.png",
+   "albedo": "Common_Clay_A.jpg",
+   "normal": "Common_Clay_N.jpg",
+   "smooth": "Common_Clay_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -124,6 +136,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.9,
+   "depth": 0.0041272727278992526,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -150,9 +165,9 @@
   {
    "name": "Masarib_DripRock",
    "source": "DripRock",
-   "albedo": "Masarib_DripRock_A.jpg",
-   "normal": "Masarib_DripRock_N.jpg",
-   "smooth": "Masarib_DripRock_S.png",
+   "albedo": "Common_DripRock_A.jpg",
+   "normal": "Common_DripRock_N.jpg",
+   "smooth": "Common_DripRock_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -166,14 +181,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 4.0,
+   "depth": 0.09676394113898279,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Masarib_CaveFloor",
    "source": "CaveFloor",
-   "albedo": "Masarib_CaveFloor_A.jpg",
-   "normal": "Masarib_CaveFloor_N.jpg",
-   "smooth": "Masarib_CaveFloor_S.png",
+   "albedo": "Common_CaveFloor_A.jpg",
+   "normal": "Common_CaveFloor_N.jpg",
+   "smooth": "Common_CaveFloor_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -187,14 +205,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.05822677141986787,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Masarib_Tin",
    "source": "Tin",
-   "albedo": "Masarib_Tin_A.jpg",
-   "normal": "Masarib_Tin_N.jpg",
-   "smooth": "Masarib_Tin_S.png",
+   "albedo": "Common_Tin_A.jpg",
+   "normal": "Common_Tin_N.jpg",
+   "smooth": "Common_Tin_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -208,6 +229,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.8,
+   "depth": 0.00845458789402619,
+   "upright": false,
    "opacity": 1.0
   },
   {
@@ -229,6 +253,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.020943731069564875,
    "opacity": 1.0
   },
   {
@@ -276,9 +302,9 @@
   {
    "name": "Masarib_Wood",
    "source": "Wood",
-   "albedo": "Masarib_Wood_A.jpg",
-   "normal": "Masarib_Wood_N.jpg",
-   "smooth": "Masarib_Wood_S.png",
+   "albedo": "Common_Wood_A.jpg",
+   "normal": "Common_Wood_N.jpg",
+   "smooth": "Common_Wood_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -292,6 +318,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.012520294147844578,
+   "upright": true,
    "opacity": 1.0
   },
   {
@@ -313,14 +342,16 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.00022046589052479235,
    "opacity": 1.0
   },
   {
    "name": "Masarib_Iron",
    "source": "Iron",
-   "albedo": "Masarib_Iron_A.jpg",
-   "normal": "Masarib_Iron_N.jpg",
-   "smooth": "Masarib_Iron_S.png",
+   "albedo": "Common_Iron_A.jpg",
+   "normal": "Common_Iron_N.jpg",
+   "smooth": "Common_Iron_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -334,6 +365,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.8,
+   "depth": 0.008193502852693197,
+   "upright": false,
    "opacity": 1.0
   },
   {

@@ -130,6 +130,7 @@ namespace VoiceHorror.Gameplay.Player
             }
             var ahead = transform.Find("Lantern");
             if (ahead != null) ahead.GetComponent<Light>().cookie = SoftEdge();
+            gameObject.AddComponent<World.BounceLight>().source = lanternLight;
             lanternLight.transform.SetParent(lantern, false);
             lanternLight.transform.position = _flame.GetComponent<Renderer>().bounds.center;
 

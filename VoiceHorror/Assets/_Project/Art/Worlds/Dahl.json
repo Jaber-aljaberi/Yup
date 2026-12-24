@@ -3,9 +3,9 @@
   {
    "name": "Dahl_Limestone",
    "source": "Limestone",
-   "albedo": "Dahl_Limestone_A.jpg",
-   "normal": "Dahl_Limestone_N.jpg",
-   "smooth": "Dahl_Limestone_S.png",
+   "albedo": "Common_Limestone_A.jpg",
+   "normal": "Common_Limestone_N.jpg",
+   "smooth": "Common_Limestone_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -19,14 +19,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 5.0,
+   "depth": 0.09269553973898292,
+   "upright": true,
    "opacity": 1.0
   },
   {
    "name": "Dahl_CaveFloor",
    "source": "CaveFloor",
-   "albedo": "Dahl_CaveFloor_A.jpg",
-   "normal": "Dahl_CaveFloor_N.jpg",
-   "smooth": "Dahl_CaveFloor_S.png",
+   "albedo": "Common_CaveFloor_A.jpg",
+   "normal": "Common_CaveFloor_N.jpg",
+   "smooth": "Common_CaveFloor_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -40,14 +43,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.05822677141986787,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Dahl_Flowstone",
    "source": "Flowstone",
-   "albedo": "Dahl_Flowstone_A.jpg",
-   "normal": "Dahl_Flowstone_N.jpg",
-   "smooth": "Dahl_Flowstone_S.png",
+   "albedo": "Common_Flowstone_A.jpg",
+   "normal": "Common_Flowstone_N.jpg",
+   "smooth": "Common_Flowstone_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -61,6 +67,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.04690232389876742,
+   "upright": true,
    "opacity": 1.0
   },
   {
@@ -82,6 +91,8 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.015311223628930747,
    "opacity": 1.0
   },
   {
@@ -103,14 +114,16 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.017815251433290543,
    "opacity": 1.0
   },
   {
    "name": "Dahl_Gullet",
    "source": "Gullet",
-   "albedo": "Dahl_Gullet_A.jpg",
-   "normal": "Dahl_Gullet_N.jpg",
-   "smooth": "Dahl_Gullet_S.png",
+   "albedo": "Common_Gullet_A.jpg",
+   "normal": "Common_Gullet_N.jpg",
+   "smooth": "Common_Gullet_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -124,6 +137,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 3.0,
+   "depth": 0.06063474523926529,
+   "upright": true,
    "opacity": 1.0
   },
   {
@@ -150,9 +166,9 @@
   {
    "name": "Dahl_Tin",
    "source": "Tin",
-   "albedo": "Dahl_Tin_A.jpg",
-   "normal": "Dahl_Tin_N.jpg",
-   "smooth": "Dahl_Tin_S.png",
+   "albedo": "Common_Tin_A.jpg",
+   "normal": "Common_Tin_N.jpg",
+   "smooth": "Common_Tin_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -166,14 +182,17 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.8,
+   "depth": 0.00845458789402619,
+   "upright": false,
    "opacity": 1.0
   },
   {
    "name": "Dahl_Wood",
    "source": "Wood",
-   "albedo": "Dahl_Wood_A.jpg",
-   "normal": "Dahl_Wood_N.jpg",
-   "smooth": "Dahl_Wood_S.png",
+   "albedo": "Common_Wood_A.jpg",
+   "normal": "Common_Wood_N.jpg",
+   "smooth": "Common_Wood_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -187,6 +206,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 1.6,
+   "depth": 0.012520294147844578,
+   "upright": true,
    "opacity": 1.0
   },
   {
@@ -208,14 +230,16 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 2.5,
+   "depth": 0.00022046589052479235,
    "opacity": 1.0
   },
   {
    "name": "Dahl_Iron",
    "source": "Iron",
-   "albedo": "Dahl_Iron_A.jpg",
-   "normal": "Dahl_Iron_N.jpg",
-   "smooth": "Dahl_Iron_S.png",
+   "albedo": "Common_Iron_A.jpg",
+   "normal": "Common_Iron_N.jpg",
+   "smooth": "Common_Iron_S.png",
    "alpha": false,
    "color": [
     1.0,
@@ -229,6 +253,9 @@
    ],
    "metallic": 0.0,
    "smoothness": 0.1,
+   "side": 0.8,
+   "depth": 0.008193502852693197,
+   "upright": false,
    "opacity": 1.0
   },
   {

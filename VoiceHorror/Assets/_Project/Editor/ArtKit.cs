@@ -120,12 +120,27 @@ namespace VoiceHorror.EditorTools
             return b;
         }
 
+        /// <summary>The parts of a person that tools/blender/skins.py treats as cloth.</summary>
+        static readonly string[] Cloths = { "Thobe", "Dress", "Farwa", "Bisht", "Abaya", "Shemagh", "Sleeve" };
+
         static Material CharacterMaterial(string name)
         {
             string t = $"{CharDir}/Textures/{name}";
             bool cutout = File.Exists(t + "_A.png");
-            return Make(name, Tex(t + (cutout ? "_A.png" : "_A.jpg")), Tex(t + "_N.jpg"), Tex(t + "_S.png"),
-                        Color.white, Color.black, 0f, 0.15f, cutout ? Blend.Cutout : Blend.Opaque);
+            var m = Make(name, Tex(t + (cutout ? "_A.png" : "_A.jpg")), Tex(t + "_N.jpg"), Tex(t + "_S.png"),
+                         Color.white, Color.black, 0f, 0.15f, cutout ? Blend.Cutout : Blend.Opaque);
+            string part = name.Substring(name.LastIndexOf('_') + 1);
+            bool skin = part == "Body" || part == "Hands", cloth = Array.IndexOf(Cloths, part) >= 0;
+            var sh = Srp || !(skin || cloth) ? null : Shader.Find("VoiceHorror/Figure");
+            if (sh == null) return m;
+            m.shader = sh;
+            m.SetFloat("_Skin", skin ? 1f : 0f);
+            m.SetTexture("_Grit", Tex($"{CharDir}/Textures/{(skin ? "Pores" : "Yarn")}_Grit.png"));
+            m.SetFloat("_GritSize", skin ? 34f : part == "Sleeve" ? 26f : part == "Shemagh" ? 40f : 48f);
+            m.SetFloat("_GritDeep", skin ? 0.9f : 1.3f);
+            m.renderQueue = -1;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         // ------------------------------------------------------------ Worlds
@@ -136,7 +151,8 @@ namespace VoiceHorror.EditorTools
             public string name, albedo, normal, smooth;
             public bool alpha;
             public float[] color, emission;
-            public float metallic, smoothness, opacity = 1f;
+            public float metallic, smoothness, opacity = 1f, depth, side;
+            public bool upright;
         }
         [Serializable] sealed class LightSpec { public string name, kind, type; public float[] color; public float energy, angle; }
 
@@ -199,6 +215,7 @@ namespace VoiceHorror.EditorTools
                 float peak = Mathf.Max(e.r, e.g, e.b);
                 if (peak > 3f) e *= 3f / peak;
                 mats[m.name] = Make(m.name, Tex(t + m.albedo), Tex(t + m.normal), Tex(t + m.smooth), c, e, m.metallic, m.smoothness, blend);
+                if (m.side > 0f && blend != Blend.Fade && !m.name.EndsWith("Water")) Surface(mats[m.name], m, blend == Blend.Cutout);
             }
 
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
@@ -228,6 +245,24 @@ namespace VoiceHorror.EditorTools
             }
             foreach (var l in file.lights) if (w.Has(l.name)) AddLight(w, l);
             return w;
+        }
+
+        /// <summary>Gives a world material the Surface shader. Under URP it stays a plain Lit one.</summary>
+        static void Surface(Material m, MatSpec s, bool cut)
+        {
+            var sh = Srp ? null : Shader.Find("VoiceHorror/Surface");
+            if (sh == null || m.shader.name != "Standard") return;
+            m.shader = sh;
+            m.SetFloat("_Depth", Mathf.Min(s.depth / s.side * 0.8f, 0.03f));
+            Key(m, "_DEEP", !cut && s.depth > 0.004f);
+            // A picture that repeats every few metres is laid twice; walls only slide sideways, for their foot is at the ground.
+            Key(m, "_TWICE", !cut && s.side >= 1.9f);
+            m.SetVector("_Shift", new Vector4(0.43f, s.upright ? 0f : 0.31f));
+            m.SetFloat("_Tone", s.side >= 1.9f ? 0.42f : 0.18f);
+            m.SetTexture("_Grit", Tex($"{WorldDir}/Textures/Common_Grit.png"));
+            m.SetFloat("_GritSize", s.side >= 1.9f ? Mathf.Round(s.side / 0.42f) : 0f);
+            m.renderQueue = cut ? (int)RenderQueue.AlphaTest : -1;
+            EditorUtility.SetDirty(m);
         }
 
         static void AddLight(World w, LightSpec s)
