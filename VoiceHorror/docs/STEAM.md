@@ -14,9 +14,9 @@
 
 ## باقي ما انربط (يحتاج AppID)
 - **إنجازات Steam:** الـ15 إنجاز شغّالة داخل اللعبة وتنحفظ محليًا. `Marks.Earned` ينطلق مع كل إنجاز، وفيه ينربط Steamworks. المعرّفات في `Marks.All`.
-- **الحفظ السحابي:** Auto-Cloud في Steamworks على مجلد `Al-Dahl/Al-Dahl` داخل `LocalLow`، للملفات `save.json` و`chapter_*.json` و`marks.json`. **لا ترفع** `calibration.json` ولا `references` (بصمة الصوت: وعدنا اللاعب إنها ما تطلع من جهازه).
+- **الحفظ السحابي:** Auto-Cloud في Steamworks على مجلد `Al-Dahl/Al-Dahl/VoiceHorror` داخل `LocalLow`، للملفات `save.json` و`chapter_*.json` و`marks.json`. **لا ترفع** `calibration.json` ولا `references` (بصمة الصوت: وعدنا اللاعب إنها ما تطلع من جهازه).
 
 ## مواد المتجر (`store/`)
 - `capsules/` كل المقاسات، وتنعاد بـ`node store/src/make_capsules.js`
-- `screenshots/` و`trailer.mp4` من لعب حقيقي
+- `screenshots/` و`trailer.mp4` من اللعبة نفسها وهي تنلعب (لعبها لاعب آلي، والواجهة إنجليزية)
 - `store_page_ar.md` و`store_page_en.md` و`ai_and_content_survey.md` و`launch_plan.md`
