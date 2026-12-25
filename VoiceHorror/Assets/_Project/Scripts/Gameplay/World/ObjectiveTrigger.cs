@@ -49,10 +49,10 @@ namespace VoiceHorror.Gameplay.World
         public static int Falls { get; private set; }
 
         /// <summary>
-        /// 1, then less for each fall in the same place (never under 0.55): how sharp their ears are and how hard they
+        /// The chosen difficulty, then less for each fall in the same place (never under 0.55 of it): how sharp their ears are and how hard they
         /// strike. Dying once is fear, dying six times on one step is only a wall.
         /// </summary>
-        public static float Edge => Mathf.Max(0.55f, 1f - 0.15f * Falls);
+        public static float Edge => Core.Nerve.Edge * (Core.Nerve.Mercy ? Mathf.Max(0.55f, 1f - 0.15f * Falls) : 1f);
         public static void Fell() => Falls++;
 
         public static void Store(Vector3 p, Quaternion r)

@@ -57,12 +57,27 @@ namespace VoiceHorror.UI
         void LateUpdate()
         {
             if (exhibits.Count == 0 || cam == null) return;
+            Pad();
             var e = exhibits[_index];
             if (e.target == null) return;
             _orbit += Time.deltaTime * 0.18f;
             _camPos = Vector3.Lerp(_camPos, TargetCamPos(e), 1f - Mathf.Exp(-Time.deltaTime * 2.5f));
             cam.transform.position = _camPos;
             cam.transform.LookAt(e.target.position + Vector3.up * e.viewHeight * 0.85f);
+        }
+
+        Vector2 _lastDir;
+
+        void Pad()
+        {
+            Vector2 d = Core.InputReader.MenuDirection;
+            if (d != _lastDir)
+            {
+                if (d.x != 0f) _index = (_index + (int)d.x + exhibits.Count) % exhibits.Count;
+                if (d.y > 0f) Puppet()?.Next(); else if (d.y < 0f) Puppet()?.Previous();
+            }
+            _lastDir = d;
+            if (Core.InputReader.MenuBack || Core.InputReader.WasPressed(Core.InputReader.Action.Pause)) Core.GameFlow.ToTitle();
         }
 
         void OnGUI()
@@ -95,7 +110,7 @@ namespace VoiceHorror.UI
                 Ui.Text(new Rect(panel.x + 24, panel.yMax - 62, panel.width - 48, 30), (ar ? "الحركة: " : "Animation: ") + (ar ? names[0] : names[1]) + (puppet.paused ? (ar ? "  (متوقف)" : "  (paused)") : ""), 22, TextAnchor.UpperLeft, Ui.Voice);
                 Ui.Bar(new Rect(panel.x + 24, panel.yMax - 24, panel.width - 48, 5), puppet.paused ? 1f : puppet.ActProgress, Ui.Voice);
             }
-            string help = ar ? "← → الشخصية · ↑ ↓ الحركة · مسافة إيقاف · L اللغة" : "← → character · ↑ ↓ animation · Space pause · L language";
+            string help = ar ? "← → الشخصية · ↑ ↓ الحركة · مسافة إيقاف · Esc رجوع" : "← → character · ↑ ↓ animation · Space pause · Esc back";
             Ui.Text(new Rect(30, Ui.H - 50, Ui.W - 60, 30), help + $"   ({_index + 1}/{exhibits.Count})", 20, TextAnchor.UpperCenter, Ui.InkDim);
         }
 

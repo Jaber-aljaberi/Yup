@@ -1,0 +1,17 @@
+"AppBuild"
+{
+	"AppID" "APPID_DEMO"        // from Steamworks
+	"Desc" "Ad-Dahl demo"
+	"ContentRoot" "../../Builds/steam/demo/"
+	"BuildOutput" "../../Builds/steam/logs/"
+	"Depots"
+	{
+		"DEPOTID_DEMO"          // usually AppID + 1
+		{
+			"FileMapping" { "LocalPath" "*" "DepotPath" "." "recursive" "1" }
+			"FileExclusion" "*_DoNotShip*"
+			"FileExclusion" "*_BackUpThisFolder_ButDontShipItWithYourGame*"
+			"FileExclusion" "*.pdb"
+		}
+	}
+}

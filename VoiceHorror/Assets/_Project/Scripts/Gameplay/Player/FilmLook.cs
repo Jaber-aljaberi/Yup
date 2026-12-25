@@ -52,13 +52,17 @@ namespace VoiceHorror.Gameplay.Player
             int w = src.width, h = src.height;
             float tan = Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             _mat.SetVector(Ray, new Vector4(tan * w / h, tan));
-            _mat.SetVector(Look, new Vector4(exposure, glow, shade, grain));
+            _mat.SetVector(Look, new Vector4(exposure * Persistence.PlayerSettingsData.Current.brightness, glow, Core.Picture.Level == Core.Picture.Light ? 0f : shade, grain));
             _mat.SetVector(Mood, new Vector4(vignette, _fear, _health != null ? _health.HurtFlash : 0f, Time.unscaledTime % 64f));
 
             var raw = RenderTexture.GetTemporary(w / 2, h / 2, 0, RenderTextureFormat.R8, RenderTextureReadWrite.Linear);
             var soft = RenderTexture.GetTemporary(w / 2, h / 2, 0, RenderTextureFormat.R8, RenderTextureReadWrite.Linear);
-            Graphics.Blit(src, raw, _mat, Shade);
-            Graphics.Blit(raw, soft, _mat, ShadeBlur);
+            if (Core.Picture.Level == Core.Picture.Light) Graphics.Blit(Texture2D.whiteTexture, soft);
+            else
+            {
+                Graphics.Blit(src, raw, _mat, Shade);
+                Graphics.Blit(raw, soft, _mat, ShadeBlur);
+            }
             RenderTexture.ReleaseTemporary(raw);
 
             RenderTexture from = src;

@@ -75,6 +75,10 @@ namespace VoiceHorror.Persistence
         public Vector3 position;
         public Quaternion rotation = Quaternion.identity;
         public string objective = "";
+        /// <summary>Times the player fell tonight, and the easiest setting the night was played on.</summary>
+        public int falls;
+        public int easiest = 2;
+        public int chapter;
         public List<string> flags = new List<string>();
         public List<string> tapes = new List<string>();
         public List<string> weapons = new List<string>();

@@ -76,6 +76,7 @@ namespace VoiceHorror.Gameplay.World
             Feel.Juice.Punch(-2f);
             if (ThreatMeter.Instance != null) ThreatMeter.Instance.Add(-20f);
             Feel.Moments.Toast("toast.knock");
+            Core.Marks.Earn(Core.Marks.Knock);
         }
 
         /// <summary>Felt in the floor, and the mud over the door comes down a little.</summary>

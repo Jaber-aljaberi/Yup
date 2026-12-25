@@ -152,6 +152,31 @@ namespace VoiceHorror.Persistence
         public float screenShake = 1f;
         public bool showDebugOverlay = false;
 
+        [Header("Picture")]
+        [Tooltip("-1 = chosen from the graphics card, 0 light, 1 balanced, 2 full.")]
+        public int quality = -1;
+        public bool fullscreen = true;
+        [Tooltip("0 = the monitor's own size.")]
+        public int screenWidth, screenHeight;
+        public bool vsync = true;
+        public int fpsCap = 0;
+        public float fieldOfView = 70f;
+        [Tooltip("Multiplies the exposure of the picture.")]
+        public float brightness = 1f;
+
+        [Header("Play")]
+        [Tooltip("0 listener, 1 night, 2 no mercy.")]
+        public int difficulty = 1;
+        public float padSensitivity = 1f;
+        public bool invertY = false;
+        public bool crouchToggle = false;
+        [Tooltip("Size of subtitles, prompts and hints: 1 = as made.")]
+        public float textScale = 1f;
+
+        /// <summary>The language was picked by the player, not by the system.</summary>
+        public bool languageChosen = false;
+        public bool contentNoticeSeen = false;
+
         static PlayerSettingsData _current;
         static string PathFor => Path.Combine(Storage.Root, "settings.json");
 
@@ -166,7 +191,8 @@ namespace VoiceHorror.Persistence
                 {
                     try { _current = JsonUtility.FromJson<PlayerSettingsData>(json); } catch { _current = null; }
                 }
-                if (_current == null) _current = new PlayerSettingsData();
+                if (_current == null)
+                    _current = new PlayerSettingsData { language = Application.systemLanguage == SystemLanguage.Arabic ? "ar" : "en" };
                 return _current;
             }
         }

@@ -42,6 +42,7 @@ namespace VoiceHorror.Core
         public static bool RestartFromCheckpoint;
         /// <summary>Set when a night is begun again from inside it: the opening is not shown twice.</summary>
         public static bool SkipOpening;
+        static int _falls, _chapter, _easiest = Nerve.NoMercy;
         static readonly HashSet<string> SessionUnlocked = new HashSet<string>();
 
         /// <summary>Loads the saved night (title screen: "continue").</summary>
@@ -60,17 +61,29 @@ namespace VoiceHorror.Core
             Journal.Restore(save.tapes);
             SessionUnlocked.Clear();
             foreach (var w in save.weapons) SessionUnlocked.Add(w);
+            _falls = save.falls;
+            _easiest = Mathf.Min(save.easiest, Nerve.Level);
+            _chapter = save.chapter;
             Checkpoint.Restore(save.position, save.rotation, save.objective, save.scene);
         }
 
         void WriteSave()
         {
             if (mode != SceneMode.VerticalSlice || _ended) return;
-            new SaveGame
+            _easiest = Mathf.Min(_easiest, Nerve.Level);
+            var zone = ZoneMood.At(Checkpoint.Position);
+            int chapter = Chapters.Of(Checkpoint.ObjectiveKey, new List<string>(StoryProgress.All), SessionUnlocked,
+                zone != null && zone.place == ZoneMood.Place.Village, zone != null && zone.place == ZoneMood.Place.Palms);
+            bool entered = chapter > 0 && chapter != _chapter;
+            if (entered) _chapter = chapter;
+            var save = new SaveGame
             {
+                falls = _falls, easiest = _easiest, chapter = _chapter,
                 scene = Checkpoint.SceneName, position = Checkpoint.Position, rotation = Checkpoint.Rotation, objective = Checkpoint.ObjectiveKey,
                 flags = new List<string>(StoryProgress.All), tapes = new List<string>(Journal.Items), weapons = new List<string>(SessionUnlocked),
-            }.Write();
+            };
+            save.Write();
+            if (entered) Chapters.Keep(chapter, save);
         }
 
         public bool Playing { get; private set; }
@@ -109,24 +122,67 @@ namespace VoiceHorror.Core
         {
             CreatureBrain.AnyDied += OnCreatureDied;
             Checkpoint.Stored += WriteSave;
+            StoryProgress.Changed += OnStory;
+            Journal.TapeCollected += OnTape;
         }
 
         void OnDisable()
         {
             CreatureBrain.AnyDied -= OnCreatureDied;
             Checkpoint.Stored -= WriteSave;
+            StoryProgress.Changed -= OnStory;
+            Journal.TapeCollected -= OnTape;
         }
+
+        void OnTape(string id) => Marks.Look();
+
+        void OnStory(string flag)
+        {
+            if (mode != SceneMode.VerticalSlice) return;
+            Marks.Look();
+            if (Edition.Demo && !_ended && StoryProgress.HousesAtRest == 3) StartCoroutine(DemoEnds());
+        }
+
+        /// <summary>The free part stops where the watchtower begins to call.</summary>
+        IEnumerator DemoEnds()
+        {
+            _ended = true;
+            yield return new WaitForSeconds(7f);
+            while (GameState.InputBlocked || RadioView.IsSpeaking) yield return null;
+            Playing = false;
+            GameState.Block(this, true);
+            yield return ScreenFade.To(1f, 3f);
+            MessageView.Show(Loc.T("demo.title"), Loc.T("demo.body"), Loc.T("btn.title"), ToTitle, pause: true);
+        }
+
+        static bool HasTitle => Application.CanStreamedLevelBeLoaded("Title");
+
+        /// <summary>Back to the first screen. The last checkpoint is already on disk.</summary>
+        public static void ToTitle()
+        {
+            GameState.Reset();
+            if (HasTitle) SceneManager.LoadScene("Title"); else Quit();
+        }
+
+#if !UNITY_EDITOR
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused && Playing && mode == SceneMode.VerticalSlice && _pause != null) _pause.OpenIfPlaying();
+        }
+#endif
 
         void Start()
         {
             if (_pause != null)
             {
+                if (HasTitle) _pause.onTitle = ToTitle;
                 _pause.onRecalibrate = () => StartCoroutine(Recalibrate());
                 _pause.onRerecord = () => OpenRecording(AllUnlockedWeapons(), null, true);
                 if (mode == SceneMode.VerticalSlice || mode == SceneMode.CreatureGreybox)
                 {
                     _pause.onRestartCheckpoint = () => Reload(true);
                     _pause.onRestartLevel = () => Reload(false);
+
                 }
             }
             if (_health != null) _health.Died += OnPlayerDied;
@@ -135,7 +191,14 @@ namespace VoiceHorror.Core
             {
                 _weapons.NeedsRecording += OnNeedsRecording;
                 _weapons.Unlocked += OnWeaponUnlocked;
-                _weapons.Fired += (def, score, dmg) => BestScore = Mathf.Max(BestScore, score.Final);
+                _weapons.Fired += (def, score, dmg) =>
+                {
+                    BestScore = Mathf.Max(BestScore, score.Final);
+                    if (mode != SceneMode.VerticalSlice) return;
+                    if (score.Final >= Gameplay.Feel.SamriRow.Tarab) Marks.Earn(Marks.Tarab);
+                    if (_row != null && _row.Clapping >= 5) Marks.Earn(Marks.Row);
+                    Marks.Look();
+                };
             }
 
             bool fromCheckpoint = RestartFromCheckpoint && Checkpoint.Has && Checkpoint.SceneName == SceneManager.GetActiveScene().name;
@@ -148,6 +211,8 @@ namespace VoiceHorror.Core
                 Checkpoint.Clear();
                 SessionUnlocked.Clear();
                 Gameplay.Feel.Relief.Escapes = 0;
+                _falls = _chapter = 0;
+                _easiest = Nerve.NoMercy;
             }
             RestoreSession(fromCheckpoint);
             StartCoroutine(Sequence(fromCheckpoint));
@@ -306,6 +371,16 @@ namespace VoiceHorror.Core
             if (ThreatMeter.Instance != null) PeakThreat = Mathf.Max(PeakThreat, ThreatMeter.Instance.threat);
         }
 
+        /// <summary>A fall counts even if the game is closed on the death card.</summary>
+        static void WriteFalls()
+        {
+            _falls++;
+            var save = SaveGame.Load();
+            if (save == null) return;
+            save.falls = _falls;
+            save.Write();
+        }
+
         void OnPlayerDied()
         {
             if (_ended) return;
@@ -313,6 +388,7 @@ namespace VoiceHorror.Core
             Playing = false;
             string tip = Tip();
             Checkpoint.Fell();
+            if (mode == SceneMode.VerticalSlice) WriteFalls();
             StartCoroutine(DeathScreenAfterFall(tip));
         }
 
@@ -332,9 +408,9 @@ namespace VoiceHorror.Core
             GameState.Block(this, true);
             yield return new WaitForSecondsRealtime(1.8f);
             bool checkpoint = Checkpoint.Has && (mode == SceneMode.VerticalSlice || mode == SceneMode.CreatureGreybox);
-            MessageView.Show(Loc.T("end.dead_title"), Loc.T("end.dead_body") + "\n\n" + Loc.T(tip) + (checkpoint ? "\n" + Loc.T("tip.mercy") : "") + "\n\n" + Stats(),
+            MessageView.Show(Loc.T("end.dead_title"), Loc.T("end.dead_body") + "\n\n" + Loc.T(tip) + (checkpoint && Nerve.Mercy ? "\n" + Loc.T("tip.mercy") : "") + "\n\n" + Stats(),
                 checkpoint ? Loc.T("btn.restart_checkpoint") : Loc.T("btn.restart_level"), () => Reload(checkpoint),
-                checkpoint ? Loc.T("btn.restart_level") : null, checkpoint ? (System.Action)(() => Reload(false)) : null,
+                checkpoint ? Loc.T("btn.title") : null, checkpoint ? (System.Action)ToTitle : null,
                 pause: true, accent: Ui.Threat);
         }
 
@@ -355,7 +431,7 @@ namespace VoiceHorror.Core
             RadioView.Say("radio.win");
             yield return new WaitForSecondsRealtime(9f);
             Playing = false;
-            MessageView.Show(Loc.T("end.win_title"), Loc.T("end.win_body") + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: Ui.Gold);
+            MessageView.Show(Loc.T("end.win_title"), Loc.T("end.win_body") + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.title"), ToTitle, pause: true, accent: Ui.Gold);
         }
 
         /// <summary>The wall is silent; now the father calls, and the microphone decides (docs/STORY.md §6).</summary>
@@ -369,6 +445,9 @@ namespace VoiceHorror.Core
             var ending = FinalCall.Ending.Silent;
             yield return call.Run(e => ending = e);
             SaveGame.Delete(); // the night is over
+            Marks.Earn(ending == FinalCall.Ending.Answered ? Marks.Answered : ending == FinalCall.Ending.Sang ? Marks.Sang : Marks.Silent);
+            if (_chapter > 0 && _falls == 0) Marks.Earn(Marks.NoFall);
+            if (Mathf.Min(_easiest, Nerve.Level) == Nerve.NoMercy) Marks.Earn(Marks.NoMercy);
             string key = ending == FinalCall.Ending.Answered ? "end.answered" : ending == FinalCall.Ending.Sang ? "end.sang" : "end.silent";
             if (ending == FinalCall.Ending.Answered)
             {
@@ -378,7 +457,7 @@ namespace VoiceHorror.Core
                 yield return new WaitForSecondsRealtime(VoiceEcho.SayAt(ears + Vector3.forward * 2f, 0, 1f, 0.9f, 30f, true) + 1.5f);
             }
             else yield return new WaitForSecondsRealtime(2.5f);
-            MessageView.Show(Loc.T(key + "_title"), Loc.T(key + (StoryProgress.KnowsTheEmir ? "_body_truth" : "_body")) + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.quit"), Quit, pause: true, accent: ending == FinalCall.Ending.Answered ? Ui.Threat : Ui.Gold);
+            MessageView.Show(Loc.T(key + "_title"), Loc.T(key + (StoryProgress.KnowsTheEmir ? "_body_truth" : "_body")) + "\n\n" + Stats(), Loc.T("btn.restart_level"), () => Reload(false), Loc.T("btn.title"), ToTitle, pause: true, accent: ending == FinalCall.Ending.Answered ? Ui.Threat : Ui.Gold);
         }
 
         string Stats() => Loc.F("end.stats", BestScore, PeakThreat, Journal.Items.Count, Story.Tapes.Count, StoryProgress.Evidence, StoryProgress.EvidenceTotal)

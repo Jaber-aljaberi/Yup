@@ -23,9 +23,7 @@ namespace VoiceHorror.Gameplay.World
 
         void Start()
         {
-            // The worlds are merged into a few big meshes, each touched by many lanterns.
-            QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 12);
-            QualitySettings.shadowDistance = Mathf.Max(QualitySettings.shadowDistance, 60f);
+            Core.Picture.Apply();
             _drone = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Drone, true, 0.15f, 0f);
             _heart = ProceduralAudio.MakeSource(gameObject, ProceduralAudio.Heartbeat, true, 0f, 0f);
             _dread = ProceduralAudio.MakeSource(gameObject, NightAudio.Dread, true, 0f, 0f);

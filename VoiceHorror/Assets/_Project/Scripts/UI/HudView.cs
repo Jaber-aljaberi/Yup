@@ -271,7 +271,7 @@ namespace VoiceHorror.UI
             r.x += (Ui.Rtl ? 1f : -1f) * 60f * (1f - Ui.OutCubic((Time.time - Objectives.ChangedAt) / 0.45f));
             Ui.Shade(new Rect(r.x - 60f, r.y - 26f, r.width + 160f, 132f), 0.5f);
             Ui.Text(new Rect(r.x, r.y, r.width, 24), Loc.T("hud.objective"), 18, TextAnchor.UpperLeft, Color.Lerp(Ui.InkDim, Ui.Gold, fresh));
-            Ui.Text(new Rect(r.x, r.y + 26, r.width, 54), Loc.T(Objectives.CurrentKey), 24, TextAnchor.UpperLeft, Ui.Ink);
+            Ui.Text(new Rect(r.x, r.y + 26, r.width, 54), Loc.T(Objectives.CurrentKey), Ui.Sub(24), TextAnchor.UpperLeft, Ui.Ink);
             string bag = "";
             foreach (var i in Persistence.StoryProgress.Items)
                 if (Persistence.StoryProgress.Carries(i)) bag += (bag.Length > 0 ? Loc.T("hud.bag_and") : "") + Loc.T("item." + i);
@@ -318,7 +318,7 @@ namespace VoiceHorror.UI
                 return;
             }
             Ui.Text(new Rect(r.x + 20, r.y + 8, r.width - 40, 26), Loc.T(p.titleKey), 18, TextAnchor.UpperCenter, Ui.InkDim);
-            Ui.Text(new Rect(r.x + 20, r.y + 34, r.width - 40, 48), Loc.T(p.HintKey), 24, TextAnchor.UpperCenter, Ui.Ink);
+            Ui.Text(new Rect(r.x + 20, r.y + 34, r.width - 40, 48), Loc.T(p.HintKey), Ui.Sub(24), TextAnchor.UpperCenter, Ui.Ink);
             float stepped = Mathf.Clamp01(1f - (Time.time - p.SteppedAt) / 0.7f), slipped = Mathf.Clamp01(1f - (Time.time - p.SlippedAt) / 0.7f);
             if (stepped > 0f) Ui.Fill(r, Ui.Gold * new Color(1, 1, 1, 0.22f * stepped));
             if (slipped > 0f) Ui.Fill(r, Ui.Bad * new Color(1, 1, 1, 0.22f * slipped));
@@ -359,7 +359,7 @@ namespace VoiceHorror.UI
             else if (_interactor != null && _interactor.Focus != null)
             {
                 Ui.Shade(new Rect(cx - 220, cy + 32, 440, 52), 0.45f);
-                Ui.Text(new Rect(cx - 400, cy + 40, 800, 36), _interactor.Focus.Prompt, 24, TextAnchor.UpperCenter, Ui.Ink);
+                Ui.Text(new Rect(cx - 400, cy + 40, 800, 36), _interactor.Focus.Prompt, Ui.Sub(24), TextAnchor.UpperCenter, Ui.Ink);
             }
 
             if (_weapons == null) return;

@@ -67,7 +67,8 @@ namespace VoiceHorror.Gameplay.Player
             if (!GameState.InputBlocked)
             {
                 float sens = b.mouseSensitivity * PlayerSettingsData.Current.mouseSensitivity;
-                Vector2 look = InputReader.Look * sens;
+                Vector2 look = InputReader.Look * sens + InputReader.PadLook * (165f * PlayerSettingsData.Current.padSensitivity * Time.deltaTime);
+                if (PlayerSettingsData.Current.invertY) look.y = -look.y;
                 transform.Rotate(0f, look.x, 0f, Space.Self);
                 _pitch = Mathf.Clamp(_pitch - look.y, -85f, 85f);
                 if (cameraPivot != null) cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);

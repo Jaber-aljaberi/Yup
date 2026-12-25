@@ -76,6 +76,7 @@ namespace VoiceHorror.Gameplay.Player
         {
             if (_player != null) _player.Stepped -= OnStep;
             if (Instance == this) Instance = null;
+            InputReader.Rumble(0f);
         }
 
         void Update() => GameState.ApplyTime();
@@ -89,13 +90,14 @@ namespace VoiceHorror.Gameplay.Player
             {
                 // Collapse: drop to the floor and roll onto the side.
                 _deathT += dt;
+                InputReader.Rumble(0f);
                 float f = Mathf.SmoothStep(0f, 1f, _deathT / 1.1f);
                 float eye = _player != null ? _player.standHeight - _player.eyeOffset : 1.6f;
                 transform.localPosition = new Vector3(0.1f * f, -(eye - 0.15f) * f, 0.15f * f);
                 transform.localRotation = Quaternion.Euler(-15f * f, 10f * f, 72f * f);
                 return;
             }
-            if (Time.timeScale <= 0f) return;
+            if (Time.timeScale <= 0f) { InputReader.Rumble(0f); return; }
             dt = Time.deltaTime;
 
             Pace = Mathf.SmoothDamp(Pace, _player != null ? _player.Velocity.magnitude : 0f, ref _paceVel, 0.12f);
@@ -124,6 +126,7 @@ namespace VoiceHorror.Gameplay.Player
             Rumble = 0f;
             float shake = Mathf.Max(Trauma * Trauma, _rumble * _rumble) * PlayerSettingsData.Current.screenShake;
             float s = Time.unscaledTime * shakeHz;
+            InputReader.Rumble(shake);
             Vector3 turn = Vector3.zero, move = Vector3.zero;
             if (shake > 0.0001f)
             {
@@ -140,7 +143,8 @@ namespace VoiceHorror.Gameplay.Player
             if (_cam != null)
             {
                 bool performing = _weapons != null && _weapons.Current == WeaponController.Phase.Performing;
-                _fov = Mathf.SmoothDamp(_fov, performing ? performFov : baseFov + 3f * Run01, ref _fovVel, 0.35f);
+                float wide = PlayerSettingsData.Current.fieldOfView;
+                _fov = Mathf.SmoothDamp(_fov, performing ? wide - (baseFov - performFov) : wide + 3f * Run01, ref _fovVel, 0.35f);
                 _cam.fieldOfView = _fov + Mathf.Clamp(_punch, -8f, 8f) * PlayerSettingsData.Current.screenShake;
             }
         }

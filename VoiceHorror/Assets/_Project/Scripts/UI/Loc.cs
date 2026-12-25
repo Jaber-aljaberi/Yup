@@ -10,9 +10,22 @@ namespace VoiceHorror.UI
 
         public static string T(string key)
         {
-            if (Strings.TryGetValue(key, out var s)) return IsArabic ? s[0] : s[1];
-            if (Story.Lines.TryGetValue(key, out s)) return IsArabic ? s[0] : s[1];
-            return key;
+            bool pad = Core.InputReader.UsingPad;
+            if (pad && Strings.TryGetValue(key + ".pad", out var s)) return IsArabic ? s[0] : s[1];
+            if (!Strings.TryGetValue(key, out s) && !Story.Lines.TryGetValue(key, out s)) return key;
+            string t = IsArabic ? s[0] : s[1];
+            return pad ? ForPad(t) : t;
+        }
+
+        static readonly Dictionary<string, string> PadTexts = new Dictionary<string, string>();
+
+        /// <summary>The same words with the controller's buttons in them.</summary>
+        static string ForPad(string t)
+        {
+            if (PadTexts.TryGetValue(t, out var p)) return p;
+            p = t.Replace("[E]", "[A]").Replace("(Ctrl)", "(B)");
+            PadTexts[t] = p;
+            return p;
         }
 
         public static string F(string key, params object[] args) => string.Format(T(key), args);
@@ -31,7 +44,7 @@ namespace VoiceHorror.UI
             { "btn.quit", new[] { "خروج", "Quit" } },
             { "btn.resume", new[] { "استئناف", "Resume" } },
             { "btn.restart_checkpoint", new[] { "من آخر نقطة", "From checkpoint" } },
-            { "btn.restart_level", new[] { "إعادة المستوى", "Restart level" } },
+            { "btn.restart_level", new[] { "الليلة من أولها", "Restart the night" } },
             { "btn.record", new[] { "سجّل", "Record" } },
             { "btn.stop", new[] { "إيقاف", "Stop" } },
             { "btn.skip", new[] { "تخطّي", "Skip" } },
@@ -168,6 +181,103 @@ namespace VoiceHorror.UI
             { "prompt.take_relic", new[] { "[E] خذه", "[E] Take it" } },
             { "prompt.read_sign", new[] { "[E] اسأل الشايب", "[E] Ask the old man" } },
             { "prompt.record_here", new[] { "[E] سجّل أغاني الأسلحة", "[E] Record weapon songs" } },
+
+            // ---------------- Controller wording
+            { "hud.hint_fire.pad", new[] { "RT: أدِّ أغنية السلاح · الأسهم: تبديل · LT كتم", "RT: perform weapon song · D-pad: switch · LT mute" } },
+            { "hud.perform_cancel.pad", new[] { "X للإلغاء", "X to cancel" } },
+            { "set.mute_hint.pad", new[] { "كتم فوري: اضغط مطوّلاً على LT (يُحتسب صمت).", "Instant mute: hold LT (counts as silence)." } },
+            { "open.skip.pad", new[] { "اضغط A مطوّلاً للتخطي", "Hold A to skip" } },
+
+            // ---------------- Title screen
+            { "title.new", new[] { "ابدأ القصة", "Begin the story" } },
+            { "title.chapters", new[] { "الفصول", "Chapters" } },
+            { "title.marks", new[] { "الإنجازات", "Achievements" } },
+            { "title.training", new[] { "ساحة التدريب", "Training yard" } },
+            { "title.gallery", new[] { "معرض الشخصيات", "Character gallery" } },
+            { "title.credits", new[] { "عن اللعبة", "Credits" } },
+            { "title.headphones", new[] { "العب بالسماعات · الميكروفون إلزامي", "Play with headphones · a microphone is required" } },
+            { "title.replace", new[] { "عندك ليلة ما كملت. إذا بديت من جديد راحت.", "You have an unfinished night. Beginning again replaces it." } },
+            { "title.pick", new[] { "كيف تبي ليلتك؟", "How should the night be?" } },
+            { "nerve.0", new[] { "أبي أسمع القصة", "Tell me the story" } },
+            { "nerve.0_hint", new[] { "سمعهم أخف وضربتهم أهون", "They hear less and strike softer" } },
+            { "nerve.1", new[] { "ليلة", "Night" } },
+            { "nerve.1_hint", new[] { "مثل ما صُممت اللعبة. إذا طحت بنفس المكان كذا مرة يخفّون عليك", "As it was made. If you keep falling in one place, they ease off" } },
+            { "nerve.2", new[] { "بلا رحمة", "No mercy" } },
+            { "nerve.2_hint", new[] { "يسمعون أبعد ويضربون أقوى، وما يخفّون عليك أبد", "They hear farther, strike harder, and never ease off" } },
+            { "chapter.locked", new[] { "ما وصلته للحين", "Not reached yet" } },
+            { "chapter.1", new[] { "بوابة الهجرة", "The village gate" } },
+            { "chapter.2", new[] { "البيوت الثلاث", "The three houses" } },
+            { "chapter.3", new[] { "المرقب", "The watchtower" } },
+            { "chapter.4", new[] { "بيت الأمير", "The emir's house" } },
+            { "chapter.5", new[] { "النخل والقليب", "The palms and the well" } },
+            { "chapter.6", new[] { "وضحى", "Wadha" } },
+            { "chapter.7", new[] { "المسارب", "The passages" } },
+            { "chapter.8", new[] { "الماء الأسود", "The black water" } },
+            { "chapter.9", new[] { "الدحل يتنفس", "It breathes" } },
+            { "chapter.10", new[] { "السامري الأخير", "The last samri" } },
+            { "chapter.hint", new[] { "كل فصل وصلته تقدر ترجع له، ومعك اللي كان معك وقتها.", "Return to any chapter you have reached, carrying what you carried then." } },
+            { "chapter.replace", new[] { "ليلتك المحفوظة بتبدأ من هذا الفصل.", "Your saved night will start from this chapter." } },
+            { "btn.go", new[] { "ابدأ", "Begin" } },
+            { "btn.title", new[] { "القائمة الرئيسية", "Title screen" } },
+            { "btn.yes_restart", new[] { "إيه، من الأول", "Yes, from the start" } },
+            { "pause.restart_sure", new[] { "بترجع لأول الليلة ويروح اللي سويته.", "The night begins again and what you did is lost." } },
+            { "pause.saved", new[] { "ليلتك محفوظة من آخر نقطة.", "Your night is saved from the last checkpoint." } },
+            { "notice.title", new[] { "قبل ما تدخل", "Before you go in" } },
+            { "notice.body", new[] {
+                "هذي لعبة رعب للكبار. فيها موتى وأطفال ضايعين وأصوات مفاجئة ومطاردة في الظلام، وأنوار ترتجف قد تضايق اللي عنده حساسية من الوميض.\n\nما تحتاج تصرخ ولا مرة: الهمس والدندنة بصوت مريح تكفي. إذا تعب حلقك وقّف وارتاح.\n\nصوتك ما يطلع من جهازك.",
+                "This is a horror game for adults. It holds the dead, lost children, sudden sounds, a chase in the dark, and lights that tremble, which may trouble people sensitive to flicker.\n\nYou never need to scream: a whisper and a comfortable hum are enough. If your throat is tired, stop and rest.\n\nYour voice never leaves your computer." } },
+            { "credits.body", new[] {
+                "الدحل\n\nقصة من هجرة ما هي على الخريطة. الهجرة وأهلها والأمير من الخيال، وأي تشابه صدفة.\n\nالأبيات اللي يغنونها من الشعر النبطي القديم المتداول.\nالخط: Vazirmatn، رخصة SIL Open Font License 1.1.\nصُنعت بمحرك Unity.\nالرسوم والأصوات مولّدة بالكود، وانكتبت بمساعدة الذكاء الاصطناعي.\n\nشكراً لأنك عطيتنا صوتك.",
+                "AD-DAHL\n\nA story from a village that is on no map. The village, its people and its emir are invented; any likeness is chance.\n\nThe verses they sing are old Nabati poetry handed down by word of mouth.\nTypeface: Vazirmatn, SIL Open Font License 1.1.\nMade with Unity.\nPictures and sounds are generated by code that was written with the help of AI.\n\nThank you for lending us your voice." } },
+            { "demo.title", new[] { "الباقي في النسخة الكاملة", "The night goes on in the full game" } },
+            { "demo.body", new[] {
+                "ارتاحت البيوت الثلاث، وفي الساحة ما بقى إلا الصفين.\n\nمن فوق المرقب واحد بدأ ينادي. يعرف اسمك.\n\nأضف «الدحل» لقائمة أمنياتك في Steam عشان يوصلك خبر نزولها.",
+                "The three houses are at rest, and only the two rows are left in the square.\n\nFrom the watchtower someone has begun to call. He knows your name.\n\nWishlist AD-DAHL on Steam to hear when the full game is out." } },
+
+            // ---------------- Achievements
+            { "toast.mark", new[] { "إنجاز: {0}", "Achievement: {0}" } },
+            { "mark.HOUSES", new[] { "ارتاحوا", "At rest" } }, { "mark.HOUSES_hint", new[] { "ريّح البيوت الثلاث", "Lay the three houses to rest" } },
+            { "mark.SAAD", new[] { "ما بقى إلا اسمك", "Only your name" } }, { "mark.SAAD_hint", new[] { "سكّت سعد في المرقب", "Silence Saad on the watchtower" } },
+            { "mark.WADHA", new[] { "هدت وضحى", "Lullaby" } }, { "mark.WADHA_hint", new[] { "غنّ لوضحى لين تهدا", "Sing to Wadha until she is calm" } },
+            { "mark.LAMPS", new[] { "نوّرت الساحة", "As it used to be" } }, { "mark.LAMPS_hint", new[] { "ولّع السُّرُج الستة في ليلة وحدة", "Light all six lamps in one night" } },
+            { "mark.TAPES", new[] { "صوت أبوك كامل", "Every word he left" } }, { "mark.TAPES_hint", new[] { "اسمع كل الأشرطة في ليلة وحدة", "Find every tape in one night" } },
+            { "mark.TRUTH", new[] { "عرفت الأمير", "The emir's name" } }, { "mark.TRUTH_hint", new[] { "اجمع الأدلة واعرف وش صار", "Gather the evidence and learn what happened" } },
+            { "mark.TARAB", new[] { "طرب!", "Tarab!" } }, { "mark.TARAB_hint", new[] { "أدِّ أغنية بدرجة 90 أو أعلى", "Perform a song at 90 or better" } },
+            { "mark.ROW", new[] { "الصف كامل", "The full row" } }, { "mark.ROW_hint", new[] { "خلّ خمسة يصفّقون وراك", "Have five clapping behind you" } },
+            { "mark.ESCAPES", new[] { "ما يلحقونك", "Not tonight" } }, { "mark.ESCAPES_hint", new[] { "انج من خمس مطاردات في ليلة وحدة", "Get away five times in one night" } },
+            { "mark.KNOCK", new[] { "ما رديت", "Nobody home" } }, { "mark.KNOCK_hint", new[] { "اسمع الدق واسكت لين يروح", "Hear the knocking and stay silent until it leaves" } },
+            { "mark.END_ANSWERED", new[] { "الرديد", "The Answer" } }, { "mark.END_ANSWERED_hint", new[] { "رد عليه", "Answer it" } },
+            { "mark.END_SILENT", new[] { "الفجر", "Dawn" } }, { "mark.END_SILENT_hint", new[] { "اسكت للآخر", "Stay silent to the end" } },
+            { "mark.END_SANG", new[] { "السقيا", "The Watering" } }, { "mark.END_SANG_hint", new[] { "غنّ له بدل ما ترد", "Sing to it instead" } },
+            { "mark.NO_FALL", new[] { "ما طحت", "Never one of them" } }, { "mark.NO_FALL_hint", new[] { "خلّص الليلة بدون ما تموت", "Finish the night without dying" } },
+            { "mark.NO_MERCY", new[] { "بلا رحمة", "No mercy" } }, { "mark.NO_MERCY_hint", new[] { "خلّص الليلة كاملة على «بلا رحمة»", "Finish a whole night on No mercy" } },
+
+            // ---------------- Picture and play settings
+            { "tab.picture", new[] { "الصورة", "Picture" } },
+            { "tab.sound", new[] { "الصوت والمايك", "Sound and mic" } },
+            { "tab.play", new[] { "اللعب", "Play" } },
+            { "tab.data", new[] { "صوتي وبياناتي", "My voice data" } },
+            { "set.quality", new[] { "جودة الرسوم", "Graphics quality" } },
+            { "quality.-1", new[] { "تلقائي: {0}", "Auto: {0}" } },
+            { "quality.0", new[] { "خفيفة", "Light" } },
+            { "quality.1", new[] { "متوسطة", "Balanced" } },
+            { "quality.2", new[] { "كاملة", "Full" } },
+            { "set.size", new[] { "دقة الشاشة", "Resolution" } },
+            { "set.window", new[] { "العرض", "Display" } },
+            { "window.full", new[] { "شاشة كاملة", "Full screen" } },
+            { "window.window", new[] { "نافذة", "Window" } },
+            { "set.vsync", new[] { "مزامنة الشاشة (VSync)", "VSync" } },
+            { "set.fps", new[] { "حد الإطارات", "Frame rate limit" } },
+            { "set.none", new[] { "بدون حد", "None" } },
+            { "set.fov", new[] { "مجال الرؤية: {0:F0}", "Field of view: {0:F0}" } },
+            { "set.brightness", new[] { "السطوع: {0:P0}", "Brightness: {0:P0}" } },
+            { "set.text", new[] { "حجم الترجمة والتلميحات: {0:P0}", "Subtitle and hint size: {0:P0}" } },
+            { "set.difficulty", new[] { "الصعوبة", "Difficulty" } },
+            { "set.pad", new[] { "حساسية يد التحكم: {0:F1}", "Controller sensitivity: {0:F1}" } },
+            { "set.invert", new[] { "اعكس النظر فوق وتحت", "Invert vertical look" } },
+            { "set.crouch", new[] { "الانحناء بضغطة وحدة (بدون تثبيت)", "Press once to crouch (no holding)" } },
+            { "set.lang", new[] { "اللغة", "Language" } },
+            { "lang.name", new[] { "العربية", "English" } },
 
             // ---------------- Pause / settings (spec §5)
             { "pause.title", new[] { "متوقف", "Paused" } },
